@@ -12,7 +12,7 @@ export const TEST_CODE = "123456";
 export const testNumber = (n: number) => `07000000${String(n).padStart(2, "0")}`;
 const e164 = (n: number) => `+2547000000${String(n).padStart(2, "0")}`;
 
-function admin() {
+export function admin() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,

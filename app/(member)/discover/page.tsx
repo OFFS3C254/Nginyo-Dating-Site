@@ -3,8 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { AppShell } from "@/components/nginyo/auth-shell";
-import { Blossom } from "@/components/nginyo/brand-mark";
-import { LogOutButton } from "@/components/nginyo/log-out-button";
+import { EmptyState } from "@/components/nginyo/empty-state";
 import { requireLiveMember } from "@/lib/auth/member";
 
 async function Notices() {
@@ -39,15 +38,11 @@ async function Notices() {
 export default async function DiscoverPage() {
   const t = await getTranslations("Discover");
   return (
-    <AppShell actions={<LogOutButton />}>
+    <AppShell tabs>
       <h1 className="sr-only">{t("title")}</h1>
       <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
         <Notices />
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <Blossom className="size-16" petal="var(--jacaranda-mist)" centre="var(--jacaranda)" />
-          <h2 className="font-display text-h2 font-semibold">{t("emptyTitle")}</h2>
-          <p className="max-w-[32ch] text-ink-muted">{t("emptyBody")}</p>
-        </div>
+        <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
       </Suspense>
     </AppShell>
   );

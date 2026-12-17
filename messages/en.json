@@ -201,7 +201,8 @@
       "tooMany": "Too many uploads. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "keepTwo": "Your profile needs at least 2 photos.",
       "unavailable": "Something went wrong saving the photo. Please try again."
-    }
+    },
+    "editTitle": "Your photos"
   },
   "Rules": {
     "title": "Community rules",
@@ -328,5 +329,65 @@
     "title": "What Verified means",
     "body": "This member took a live selfie that matched their main photo. It shows they're a real person, but always take care when you meet someone new.",
     "close": "Close"
+  },
+  "Tabs": {
+    "label": "Main",
+    "discover": "Discover",
+    "likes": "Likes",
+    "chats": "Chats",
+    "profile": "Profile"
+  },
+  "Likes": {
+    "title": "Likes",
+    "emptyTitle": "No likes yet",
+    "emptyBody": "When someone likes you, they'll show up here."
+  },
+  "Chats": {
+    "title": "Chats",
+    "emptyTitle": "No chats yet",
+    "emptyBody": "When you match with someone, you can chat with them here."
+  },
+  "Profile": {
+    "preview": "This is how others see your profile.",
+    "notVerified": "Verify your selfie to get the Verified seal and send messages.",
+    "verify": "Verify now",
+    "edit": "Edit profile",
+    "photos": "Edit photos",
+    "photosDone": "Done",
+    "settings": "Settings",
+    "saved": "Your profile is saved."
+  },
+  "ProfileView": {
+    "nameAge": "{name}, {age}",
+    "photoAlt": "{name}, photo {n}",
+    "pending": "Waiting for a check",
+    "area": "Area",
+    "place": "{town}, {county}",
+    "nearby": "Nearby",
+    "distance": "About {km} km away",
+    "gender": "Gender",
+    "about": "About",
+    "lookingFor": "Looking for",
+    "unavailableTitle": "This profile isn't available",
+    "unavailableBody": "They may have paused or deleted their account.",
+    "back": "Back to Discover"
+  },
+  "EditProfile": {
+    "title": "Edit profile",
+    "intro": "Changes show on your profile straight away. Your date of birth can't be changed.",
+    "bio": "About you",
+    "bioHint": "A few lines about you and what you enjoy. Keep contact details out until you've matched.",
+    "bioCount": "{count} of {max} characters",
+    "submit": "Save changes",
+    "cancel": "Cancel",
+    "errors": {
+      "bioLength": "Keep it to 300 characters or fewer.",
+      "bio": {
+        "contact": "Keep phone numbers, links and social media handles out of your bio. You can share them once you've matched and feel ready.",
+        "money": "Your bio can't mention money or prices.",
+        "sale": "Nothing is for sale on Nginyo. Take out anything about rates, services, sponsors or paying to meet."
+      },
+      "unavailable": "We couldn't save your profile just now. Please try again."
+    }
   }
 }

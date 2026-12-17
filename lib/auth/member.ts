@@ -75,6 +75,14 @@ export async function requireMemberOn(page: MemberPath): Promise<Member> {
   return member;
 }
 
+/** Photos can be changed from onboarding step 2 on, and by live members. */
+export async function requirePhotoEditor(): Promise<Member> {
+  const member = await getMember();
+  if (!member) redirect("/signup");
+  if (member.path !== LIVE && !canOpen(member.path, "/onboarding/photos")) redirect(member.path);
+  return member;
+}
+
 /** For the member app: finished onboarding, not blocked or deleted. */
 export function requireLiveMember(): Promise<Member> {
   return requireMemberOn(LIVE);

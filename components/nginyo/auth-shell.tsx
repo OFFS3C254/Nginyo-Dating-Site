@@ -3,14 +3,18 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { Blossom } from "./brand-mark";
+import { TabBar } from "./tab-bar";
 
 /** Header and 480 px column for sign-up, onboarding and the member app. */
 export async function AppShell({
   children,
   actions,
+  tabs = false,
 }: {
   children: ReactNode;
   actions?: ReactNode;
+  /** The member app's bottom tab bar (Discover, Likes, Chats, Profile). */
+  tabs?: boolean;
 }) {
   const t = await getTranslations("AuthHeader");
   return (
@@ -26,7 +30,10 @@ export async function AppShell({
         </Link>
         {actions}
       </header>
-      <main className="flex flex-1 flex-col px-4 pt-4 pb-12">{children}</main>
+      <main className={`flex flex-1 flex-col px-4 pt-4 ${tabs ? "pb-28" : "pb-12"}`}>
+        {children}
+      </main>
+      {tabs ? <TabBar /> : null}
     </div>
   );
 }

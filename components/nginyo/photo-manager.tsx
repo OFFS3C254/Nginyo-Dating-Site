@@ -8,7 +8,7 @@ import { ArrowLeft, Clock, ImagePlus, Trash2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { FormAlert, FormStatus } from "@/components/nginyo/form";
 import { cn } from "@/lib/utils";
-import { deletePhoto, movePhotoEarlier, uploadPhoto, type PhotoResult } from "../actions";
+import { deletePhoto, movePhotoEarlier, uploadPhoto, type PhotoResult } from "@/lib/photos/actions";
 import { shrinkPhoto } from "./shrink-photo";
 
 export type OwnPhoto = { id: string; position: number; pending: boolean; url: string };
@@ -17,10 +17,13 @@ export function PhotoManager({
   photos,
   min,
   max,
+  done,
 }: {
   photos: OwnPhoto[];
   min: number;
   max: number;
+  /** Where the main button goes once there are enough photos. */
+  done: { href: string; label: string };
 }) {
   const t = useTranslations("Photos");
   const [uploadState, upload, uploading] = useActionState<PhotoResult, FormData>(uploadPhoto, {});
@@ -132,8 +135,8 @@ export function PhotoManager({
       {missing > 0 ? (
         <p className="font-semibold">{t("needMore", { count: missing })}</p>
       ) : (
-        <Link href="/onboarding/rules" className={buttonVariants()}>
-          {t("submit")}
+        <Link href={done.href} className={buttonVariants()}>
+          {done.label}
         </Link>
       )}
     </div>

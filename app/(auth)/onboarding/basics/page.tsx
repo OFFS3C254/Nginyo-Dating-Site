@@ -6,14 +6,14 @@ import { LogOutButton } from "@/components/nginyo/log-out-button";
 import { requireMemberOn } from "@/lib/auth/member";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { StepHeader } from "../step-header";
-import { BasicsForm, type BasicsDefaults, type County } from "./basics-form";
+import { loadCounties } from "@/lib/profile/places";
+import { BasicsForm, type BasicsDefaults } from "./basics-form";
 
 async function BasicsLoader() {
   const member = await requireMemberOn("/onboarding/basics");
   const supabase = await createSupabaseServerClient();
-  const [counties, towns, profile, privateDetails] = await Promise.all([
-    supabase.from("counties").select("code, name").order("name"),
-    supabase.from("towns").select("id, name, county_code").order("name"),
+  const [{ counties, countyOf }, profile, privateDetails] = await Promise.all([
+    loadCounties(),
     supabase
       .from("profiles")
       .select("first_name, gender, gender_self_described, show_me, looking_for, town_id")
@@ -21,16 +21,6 @@ async function BasicsLoader() {
       .maybeSingle(),
     supabase.from("profile_private").select("date_of_birth").eq("user_id", member.id).maybeSingle(),
   ]);
-  if (counties.error || towns.error) throw new Error("Could not load counties and towns");
-
-  const list: County[] = (counties.data ?? []).map((c) => ({
-    code: c.code,
-    name: c.name,
-    towns: (towns.data ?? [])
-      .filter((t) => t.county_code === c.code)
-      .map((t) => ({ id: t.id, name: t.name })),
-  }));
-
   const p = profile.data;
   const defaults: BasicsDefaults = p
     ? {
@@ -40,13 +30,13 @@ async function BasicsLoader() {
         showMe: p.show_me,
         lookingFor: p.looking_for,
         townId: p.town_id,
-        countyCode: (towns.data ?? []).find((t) => t.id === p.town_id)?.county_code ?? null,
+        countyCode: countyOf(p.town_id),
       }
     : null;
 
   return (
     <BasicsForm
-      counties={list}
+      counties={counties}
       defaults={defaults}
       storedDateOfBirth={privateDetails.data?.date_of_birth ?? null}
     />

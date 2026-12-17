@@ -39,29 +39,39 @@ export const dateOfBirthSchema = z
     return iso;
   });
 
-export const basicsSchema = z
-  .object({
-    firstName: plainName,
-    gender: z.enum(GENDERS),
-    genderSelfDescribed: z.string().trim().optional(),
-    showMe: z.array(z.enum(SHOW_ME)).min(1).max(5),
-    lookingFor: z.array(z.enum(LOOKING_FOR)).min(1).max(3),
-    townId: z.uuid(),
-    consent: z.literal("on"),
-  })
-  .superRefine((value, ctx) => {
-    if (
-      value.gender === "self_described" &&
-      !plainName.safeParse(value.genderSelfDescribed).success
-    ) {
-      ctx.addIssue({ code: "custom", path: ["genderSelfDescribed"], message: "required" });
-    }
-  })
-  .transform((value) => ({
+/** Fields shared by the onboarding basics and the edit-profile form. */
+export const profileShape = {
+  firstName: plainName,
+  gender: z.enum(GENDERS),
+  genderSelfDescribed: z.string().trim().optional(),
+  showMe: z.array(z.enum(SHOW_ME)).min(1).max(5),
+  lookingFor: z.array(z.enum(LOOKING_FOR)).min(1).max(3),
+  townId: z.uuid(),
+};
+
+type GenderFields = { gender: string; genderSelfDescribed?: string };
+
+export function checkSelfDescribed(value: GenderFields, ctx: z.RefinementCtx) {
+  if (
+    value.gender === "self_described" &&
+    !plainName.safeParse(value.genderSelfDescribed).success
+  ) {
+    ctx.addIssue({ code: "custom", path: ["genderSelfDescribed"], message: "required" });
+  }
+}
+
+export function cleanSelfDescribed<T extends GenderFields>(value: T): T {
+  return {
     ...value,
     genderSelfDescribed:
       value.gender === "self_described" ? value.genderSelfDescribed?.trim() : undefined,
-  }));
+  };
+}
+
+export const basicsSchema = z
+  .object({ ...profileShape, consent: z.literal("on") })
+  .superRefine(checkSelfDescribed)
+  .transform(cleanSelfDescribed);
 
 export type Basics = z.infer<typeof basicsSchema>;
 

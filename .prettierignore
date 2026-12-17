@@ -7,3 +7,4 @@ CLAUDE.md
 CLAUDE-CODE-PROMPT.md
 supabase/config.jsonc
 app/globals.css
+lib/supabase/database.types.ts

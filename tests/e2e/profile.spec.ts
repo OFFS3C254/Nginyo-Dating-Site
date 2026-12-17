@@ -80,3 +80,19 @@ test("other members' profiles need a login", async ({ page }) => {
   await page.goto("/u/00000000-0000-0000-0000-000000000000");
   await expect(page).toHaveURL(/\/signup$/);
 });
+
+test("the Verified seal explains itself", async ({ page }) => {
+  const id = await seedLiveMember(9, { firstName: "Wambui" });
+  await admin().from("profiles").update({ is_verified: true }).eq("id", id);
+  await signIn(page, 9);
+  await page.goto("/profile");
+  const seal = page.getByRole("button", { name: "Verified" });
+  await seal.click();
+  const sheet = page.getByRole("dialog", { name: "What Verified means" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Close" })).toBeFocused();
+  await expectNoA11yViolations(page);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(seal).toBeFocused();
+});

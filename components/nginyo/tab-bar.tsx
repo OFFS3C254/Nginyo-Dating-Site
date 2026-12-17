@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -14,10 +15,25 @@ const TABS = [
   { href: "/profile", key: "profile", Icon: UserRound },
 ] as const;
 
-/** 64 px bottom tab bar (docs/05). */
+/**
+ * 64 px bottom tab bar (docs/05). The current page is read inside Suspense,
+ * so pages with dynamic URLs can still prerender; the fallback is the same
+ * bar with no tab marked.
+ */
 export function TabBar() {
+  return (
+    <Suspense fallback={<Bar pathname={null} />}>
+      <CurrentBar />
+    </Suspense>
+  );
+}
+
+function CurrentBar() {
+  return <Bar pathname={usePathname()} />;
+}
+
+function Bar({ pathname }: { pathname: string | null }) {
   const t = useTranslations("Tabs");
-  const pathname = usePathname();
   return (
     <nav
       aria-label={t("label")}
@@ -26,9 +42,10 @@ export function TabBar() {
       <ul className="mx-auto grid h-16 max-w-[480px] grid-cols-4">
         {TABS.map(({ href, key, Icon }) => {
           const active =
-            pathname === href ||
-            pathname.startsWith(`${href}/`) ||
-            (key === "profile" && pathname.startsWith("/settings"));
+            pathname !== null &&
+            (pathname === href ||
+              pathname.startsWith(`${href}/`) ||
+              (key === "profile" && pathname.startsWith("/settings")));
           return (
             <li key={key}>
               <Link

@@ -11,7 +11,8 @@ async function Form() {
   return (
     <DeleteForm
       siteKey={process.env.TURNSTILE_SITE_KEY ?? ""}
-      phone={formatKenyanPhone(member.phone)}
+      // Non-breaking spaces keep the number on one line
+      phone={formatKenyanPhone(member.phone).replaceAll(" ", "\u00a0")}
     />
   );
 }

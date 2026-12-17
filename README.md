@@ -37,7 +37,7 @@ Turnstile uses Cloudflare's always-pass test keys, and photos are checked by a s
 
 ## Test accounts
 
-Sign up at `/signup` with a local test number: **0700 000 001** to **0700 000 010**, code
+Sign up at `/signup` with a local test number: **0700 000 001** to **0700 000 020**, code
 **123456**. No SMS is sent to these, and they skip Nginyo's own rate limits in development only. The
 browser tests reset them before each run. Supabase still allows one code per number every 30 seconds.
 
@@ -48,6 +48,16 @@ Any other number gets a real SMS through the Africa's Talking sandbox once `AT_U
 red is refused as explicit, mostly blue is refused as having no face, mostly green waits for a
 moderator, anything else is approved. With `SIGHTENGINE_API_USER` and `SIGHTENGINE_API_SECRET` set,
 the real check runs. In production without them, every photo waits for a moderator.
+
+**Selfie checks without Smile ID:** in development a stand-in uses a plain camera and decides by test
+number: **0700 000 005** is refused, **006** goes to a moderator, **007** fails with an error, and
+any other number passes. With `SMILEID_PARTNER_ID` and `SMILEID_API_KEY` set, Smile ID's own camera
+and the real check run. Its sandbox only accepts its test identities (for example first name
+"Amina Fatou", surname "Clearwater"). In production without keys the selfie screen says checks
+aren't available.
+
+**Erasing deleted accounts** runs daily in production (Vercel Cron). Locally, call it yourself:
+`curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/erase-accounts`.
 
 **Rate limits** use Upstash Redis when it is set up, or memory in development. Under `pnpm start`
 (production mode) without Upstash, sign-up and uploads are refused on purpose.

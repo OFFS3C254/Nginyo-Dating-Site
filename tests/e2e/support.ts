@@ -1,0 +1,97 @@
+import { createHmac } from "node:crypto";
+import { loadEnvConfig } from "@next/env";
+import { createClient } from "@supabase/supabase-js";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+import sharp from "sharp";
+
+loadEnvConfig(process.cwd());
+
+/** Local test numbers with the fixed code 123456 (supabase/config.jsonc). */
+export const TEST_CODE = "123456";
+export const testNumber = (n: number) => `07000000${String(n).padStart(2, "0")}`;
+const e164 = (n: number) => `+2547000000${String(n).padStart(2, "0")}`;
+
+function admin() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false } },
+  );
+}
+
+/** Deletes the test logins, their photos and any under-18 block on the numbers. */
+export async function resetTestNumbers(numbers: number[]) {
+  const db = admin();
+  const { data, error } = await db.auth.admin.listUsers({ perPage: 1000 });
+  if (error) throw error;
+  const phones = new Set(numbers.map((n) => e164(n).slice(1)));
+  for (const user of data.users) {
+    if (!user.phone || !phones.has(user.phone)) continue;
+    const { data: files } = await db.storage.from("photos").list(user.id);
+    if (files?.length) {
+      await db.storage.from("photos").remove(files.map((f) => `${user.id}/${f.name}`));
+    }
+    await db.auth.admin.deleteUser(user.id);
+  }
+  const hashes = numbers.map((n) =>
+    createHmac("sha256", process.env.PHONE_HASH_SECRET!).update(e164(n)).digest("hex"),
+  );
+  await db.from("signup_blocks").delete().in("phone_hash", hashes);
+}
+
+export async function profileFor(n: number) {
+  const db = admin();
+  const { data } = await db.auth.admin.listUsers({ perPage: 1000 });
+  const user = data.users.find((u) => u.phone === e164(n).slice(1));
+  if (!user) return null;
+  const { data: profile } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  return profile;
+}
+
+/** A plain photo. The local photo stand-in decides by colour (lib/moderation). */
+export async function photo(kind: "approved" | "explicit" | "pending") {
+  const background = {
+    approved: { r: 150, g: 120, b: 100 },
+    explicit: { r: 230, g: 20, b: 20 },
+    pending: { r: 20, g: 230, b: 20 },
+  }[kind];
+  const buffer = await sharp({ create: { width: 600, height: 800, channels: 3, background } })
+    .jpeg()
+    .toBuffer();
+  return { name: `${kind}.jpg`, mimeType: "image/jpeg", buffer };
+}
+
+export async function signIn(page: Page, n: number) {
+  await page.goto("/signup");
+  await page.getByLabel("Phone number").fill(testNumber(n));
+  const send = page.getByRole("button", { name: "Send code" });
+  await expect(send).toBeEnabled({ timeout: 20_000 }); // bot check finished
+  await send.click();
+  await expect(page).toHaveURL(/\/signup\/verify$/);
+  // Part-typed first, then the whole code arrives (as SMS autofill does).
+  await page.getByLabel("Digit 1 of 6").fill("1");
+  await page.getByLabel("Digit 1 of 6").fill(TEST_CODE);
+  await page.getByRole("button", { name: "Continue" }).click();
+}
+
+export async function expectNoA11yViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .exclude("iframe") // Cloudflare's bot check
+    .analyze();
+  expect(
+    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+  ).toEqual([]);
+}
+
+/** A date of birth `years` years and `days` days before today in Nairobi. */
+export function birthDate(years: number, days = 0) {
+  const today = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Nairobi" }));
+  const date = new Date(today.getFullYear() - years, today.getMonth(), today.getDate() + days);
+  return {
+    day: String(date.getDate()),
+    month: String(date.getMonth() + 1),
+    year: String(date.getFullYear()),
+  };
+}

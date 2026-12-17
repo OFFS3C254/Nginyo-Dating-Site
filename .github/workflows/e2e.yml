@@ -1,0 +1,43 @@
+name: Database and journeys
+
+# docs/06: database security tests on every push touching supabase/, and
+# Playwright journeys on every pull request.
+on:
+  pull_request:
+  push:
+    paths:
+      - "supabase/**"
+
+jobs:
+  database-and-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Local-only secrets (hook signing, phone hashing, Turnstile test keys)
+      - run: pnpm env:local
+      - run: pnpm supabase start
+      - run: pnpm env:local # adds the local Supabase URL and keys
+
+      - name: Database security tests (pgTAP)
+        run: pnpm supabase test db
+
+      - name: Playwright journeys at 360 px
+        if: github.event_name == 'pull_request'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: test-results/
+          retention-days: 7

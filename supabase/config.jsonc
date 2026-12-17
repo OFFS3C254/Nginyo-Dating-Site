@@ -230,7 +230,8 @@
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
       "email_sent": 2,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
-      "sms_sent": 30,
+      // High on purpose for local tests. Hosted projects set their own limit.
+      "sms_sent": 1000,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
       "anonymous_users": 30,
       // Number of sessions that can be refreshed in a 5 minute interval per IP address.
@@ -244,16 +245,18 @@
     },
 
     // Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-    // "captcha": {
-    //   "enabled": true,
-    //   "provider": "hcaptcha",
-    //   "secret": ""
-    // },
+    // Checked by Supabase itself, so calling the Auth API directly doesn't skip it.
+    "captcha": {
+      "enabled": true,
+      "provider": "turnstile",
+      "secret": "env(TURNSTILE_SECRET_KEY)"
+    },
 
     "email": {
       // Allow/disallow the email provider. When false, users can't sign up or sign in with email.
       // To block new signups only, set enable_signup = false under [auth] instead.
-      "enabled": true,
+      // Off: Nginyo sign-up is by phone only, and email would skip the SMS check.
+      "enabled": false,
       // If enabled, a user will be required to confirm any email change on both the old, and new email
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
@@ -303,27 +306,41 @@
     "sms": {
       // Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
       // To block new signups only, set enable_signup = false under [auth] instead.
-      "enabled": false,
+      "enabled": true,
       // If enabled, users need to confirm their phone number before signing in.
-      "enable_confirmations": false,
-      // Template for sending OTP to users
+      "enable_confirmations": true,
+      // Not used: the send-sms function writes the message.
       "template": "Your code is {{ .Code }}",
       // Controls the minimum amount of time that must pass before sending another sms otp.
-      "max_frequency": "5s",
+      // Matches the resend timer on /signup/verify.
+      "max_frequency": "30s",
+      "otp_length": 6,
+      // 10 minutes: SMS can be slow.
+      "otp_expiry": 600,
 
-      // Use pre-defined map of phone number to OTP for testing.
-      // Keys are the phone number with country code and without the + prefix.
-      // "test_otp": {
-      //   "14152127777": "123456"
-      // },
+      // Local test numbers with fixed codes. No SMS is sent to them.
+      // Never copy these to a hosted project: anyone could log in with them.
+      "test_otp": {
+        "254700000001": "123456",
+        "254700000002": "123456",
+        "254700000003": "123456",
+        "254700000004": "123456",
+        "254700000005": "123456",
+        "254700000006": "123456",
+        "254700000007": "123456",
+        "254700000008": "123456",
+        "254700000009": "123456",
+        "254700000010": "123456"
+      },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+      // Placeholder only: the CLI turns phone sign-in off unless a provider is enabled.
+      // The send_sms hook below replaces it, so Twilio is never called.
       "twilio": {
-        "enabled": false,
-        "account_sid": "",
-        "message_service_sid": "",
-        // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
-        "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+        "enabled": true,
+        "account_sid": "unused",
+        "message_service_sid": "unused",
+        "auth_token": "unused"
       }
     },
 
@@ -334,6 +351,15 @@
     //   // Force log out if the user has been inactive longer than the specified duration.
     //   "inactivity_timeout": "8h"
     // },
+
+    // Codes go out through the send-sms Edge Function (Africa's Talking).
+    "hook": {
+      "send_sms": {
+        "enabled": true,
+        "uri": "http://host.docker.internal:54321/functions/v1/send-sms",
+        "secrets": "env(SEND_SMS_HOOK_SECRET)"
+      }
+    },
 
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
     // "hook": {
@@ -493,6 +519,13 @@
       // formatted with uppercase keywords, indent 2, max width 180, trailing commas,
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
+    }
+  },
+
+  "functions": {
+    "send-sms": {
+      // Called by Supabase Auth, not by members: it checks the webhook signature.
+      "verify_jwt": false
     }
   }
 }

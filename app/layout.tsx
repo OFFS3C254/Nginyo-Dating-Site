@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Familjen_Grotesk } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { ServiceWorker } from "@/components/nginyo/service-worker";
@@ -46,7 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-KE" className={`${familjen.variable} ${atkinson.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-paper font-sans text-body text-ink">
-        <ServiceWorker>{children}</ServiceWorker>
+        <NextIntlClientProvider>
+          <ServiceWorker>{children}</ServiceWorker>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

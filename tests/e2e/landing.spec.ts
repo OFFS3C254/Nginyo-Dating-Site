@@ -4,7 +4,7 @@ import messages from "../../messages/en.json" with { type: "json" };
 
 test.use({ viewport: { width: 360, height: 800 } });
 
-test("landing page shows the headline and the join button at 360 px", async ({ page }) => {
+test("the landing page shows the headline and the join button at 360 px", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { level: 1, name: messages.Hero.headline })).toBeVisible();

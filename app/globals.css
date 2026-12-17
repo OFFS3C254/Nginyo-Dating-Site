@@ -89,6 +89,8 @@ body {
    lightens, so the text switches to the light-mode ink (style preview). */
 :root {
   --on-jacaranda: #FFFFFF;
+  /* Marigold keeps the same shade in both modes, so its text is always light-mode ink. */
+  --on-marigold: #22182E;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -121,6 +123,7 @@ body {
 
 @theme inline {
   --color-on-jacaranda: var(--on-jacaranda);
+  --color-on-marigold: var(--on-marigold);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

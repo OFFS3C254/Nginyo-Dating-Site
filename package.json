@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@serwist/next": "^9.6.0",
+    "@smileid/web-sdk": "12.6.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "class-variance-authority": "^0.7.1",

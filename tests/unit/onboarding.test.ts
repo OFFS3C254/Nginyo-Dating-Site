@@ -4,10 +4,15 @@ import { canOpen, nextPath } from "@/lib/onboarding/steps";
 import { basicsSchema } from "@/lib/validation/onboarding";
 
 describe("nextPath (saved progress)", () => {
-  const base = { status: "onboarding" as const, hasDateOfBirth: true, usablePhotos: 0 };
+  const base = {
+    status: "onboarding" as const,
+    deleted: false,
+    hasDateOfBirth: true,
+    usablePhotos: 0,
+  };
 
   it("starts with the basics", () => {
-    expect(nextPath({ status: null, hasDateOfBirth: false, usablePhotos: 0 })).toBe(
+    expect(nextPath({ status: null, deleted: false, hasDateOfBirth: false, usablePhotos: 0 })).toBe(
       "/onboarding/basics",
     );
   });
@@ -23,6 +28,11 @@ describe("nextPath (saved progress)", () => {
     expect(nextPath({ ...base, status: "suspended" })).toBe("/blocked");
     expect(nextPath({ ...base, status: "banned" })).toBe("/blocked");
   });
+
+  it("offers a deleted account the restore page, unless it is blocked", () => {
+    expect(nextPath({ ...base, status: "active", deleted: true })).toBe("/restore");
+    expect(nextPath({ ...base, status: "banned", deleted: true })).toBe("/blocked");
+  });
 });
 
 describe("canOpen", () => {
@@ -31,6 +41,7 @@ describe("canOpen", () => {
     expect(canOpen("/onboarding/basics", "/onboarding/photos")).toBe(false);
     expect(canOpen("/discover", "/onboarding/basics")).toBe(false);
     expect(canOpen("/blocked", "/discover")).toBe(false);
+    expect(canOpen("/restore", "/discover")).toBe(false);
   });
 });
 

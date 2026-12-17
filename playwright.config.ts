@@ -25,6 +25,11 @@ export default defineConfig({
         viewport: { width: 360, height: 800 },
         isMobile: true,
         hasTouch: true,
+        // A fake front camera for the selfie check
+        permissions: ["camera"],
+        launchOptions: {
+          args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+        },
       },
     },
   ],

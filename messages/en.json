@@ -237,7 +237,11 @@
     "title": "Discover",
     "emptyTitle": "No one new nearby right now",
     "emptyBody": "Your profile is ready. Meeting people opens here soon, so check back.",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "verifyBanner": "Verify your selfie to send messages. It takes about a minute.",
+    "verifyAction": "Verify now",
+    "pausedBanner": "Your account is paused, so others can't see you.",
+    "pausedAction": "Unpause"
   },
   "Blocked": {
     "title": "You can't use Nginyo",
@@ -250,5 +254,79 @@
     "otherBody": "This number can't be used on Nginyo right now.",
     "home": "Back to the home page",
     "logOut": "Log out"
+  },
+  "Selfie": {
+    "title": "Verify your selfie",
+    "intro": "Take a quick selfie and we'll check it matches your main photo. It takes about a minute.",
+    "benefits": "Verified members get a green seal on their profile, and only verified members can send messages.",
+    "lastName": "Surname",
+    "lastNameHint": "Only used for this check. It isn't shown on your profile and Nginyo doesn't keep it.",
+    "consent": "I agree that Smile ID, our verification partner, can use my selfie and main photo to check that I'm a real person and that the photos match.",
+    "start": "Take my selfie",
+    "sending": "Sending your selfie",
+    "notNow": "Not now",
+    "tips": "Find good light, take off sunglasses and look straight at the camera.",
+    "camera": {
+      "title": "Your selfie",
+      "preview": "Camera preview",
+      "take": "Take selfie",
+      "cancel": "Cancel",
+      "starting": "Starting the camera",
+      "denied": "Allow camera access in your browser settings, then try again.",
+      "missing": "We couldn't find a camera on this device. Try on your phone."
+    },
+    "checking": {
+      "title": "Checking your selfie",
+      "body": "This usually takes under a minute. You can leave this page, and we'll keep checking.",
+      "slow": "This is taking longer than usual. We'll keep checking, so you can carry on and come back later."
+    },
+    "passed": {
+      "title": "You're verified",
+      "body": "Your profile now shows the green Verified seal.",
+      "action": "Go to Discover"
+    },
+    "review": {
+      "title": "A person is checking your selfie",
+      "body": "We couldn't decide automatically, so a moderator will look at it, usually within a day. You can carry on using Nginyo meanwhile.",
+      "action": "Go to Discover"
+    },
+    "refused": {
+      "title": "Your selfie didn't match",
+      "body": "We couldn't match your selfie to your main photo. Use good light, face the camera, and make sure your main photo shows your face clearly.",
+      "spoof": "It looked like a photo of a screen or a printed picture. Take a live selfie of yourself."
+    },
+    "error": {
+      "title": "The check didn't finish",
+      "body": "Something went wrong on our side. Please try again."
+    },
+    "triesLeft": "You can try {count, plural, one {# more time} other {# more times}} today.",
+    "limit": {
+      "title": "Try again tomorrow",
+      "body": "You've tried 3 times today. You can try again tomorrow."
+    },
+    "noPhoto": {
+      "title": "Your photos are still being checked",
+      "body": "You can verify once one of your photos is approved. A moderator will look at them soon.",
+      "action": "Go to Discover"
+    },
+    "unavailable": {
+      "title": "Selfie checks aren't available right now",
+      "body": "Please try again later.",
+      "action": "Go to Discover"
+    },
+    "errors": {
+      "lastName": "Enter your surname using letters only.",
+      "consent": "Tick the box to agree, so we can check your selfie.",
+      "unreadable": "We couldn't read that selfie. Please take it again.",
+      "limit": "You've tried 3 times today. You can try again tomorrow.",
+      "unavailable": "Selfie checks aren't available right now. Please try again later.",
+      "sendFailed": "We couldn't send your selfie. Check your connection and try again."
+    }
+  },
+  "Seal": {
+    "label": "Verified",
+    "title": "What Verified means",
+    "body": "This member took a live selfie that matched their main photo. It shows they're a real person, but always take care when you meet someone new.",
+    "close": "Close"
   }
 }

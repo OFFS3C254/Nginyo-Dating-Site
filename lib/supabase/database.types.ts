@@ -260,7 +260,7 @@ isOneToOne: false
 { Args: { "p_paused": boolean,"p_user_id": string }; Returns: undefined
                            },
 "start_verification":
-{ Args: { "p_job_id": string,"p_photo_id": string,"p_provider": string,"p_user_id": string }; Returns: string
+{ Args: { "p_consent_version": string,"p_job_id": string,"p_photo_id": string,"p_provider": string,"p_user_id": string }; Returns: string
                            },
 "text_rule_break":
 { Args: { "p_text": string }; Returns: Database["public"]['Enums']["banned_term_kind"]
@@ -273,7 +273,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "banned_term_kind": "contact"|"money"|"sale","consent_kind": "sensitive_data"|"community_rules","gender": "woman"|"man"|"trans_woman"|"trans_man"|"non_binary"|"self_described","looking_for": "relationship"|"casual_dating"|"friendship","member_status": "onboarding"|"active"|"paused"|"suspended"|"banned","photo_status": "pending"|"approved"|"rejected","verification_status": "submitted"|"passed"|"review"|"refused"|"error"
+            "banned_term_kind": "contact"|"money"|"sale","consent_kind": "sensitive_data"|"community_rules"|"biometric","gender": "woman"|"man"|"trans_woman"|"trans_man"|"non_binary"|"self_described","looking_for": "relationship"|"casual_dating"|"friendship","member_status": "onboarding"|"active"|"paused"|"suspended"|"banned","photo_status": "pending"|"approved"|"rejected","verification_status": "submitted"|"passed"|"review"|"refused"|"error"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -389,7 +389,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "banned_term_kind": ["contact", "money", "sale"],"consent_kind": ["sensitive_data", "community_rules"],"gender": ["woman", "man", "trans_woman", "trans_man", "non_binary", "self_described"],"looking_for": ["relationship", "casual_dating", "friendship"],"member_status": ["onboarding", "active", "paused", "suspended", "banned"],"photo_status": ["pending", "approved", "rejected"],"verification_status": ["submitted", "passed", "review", "refused", "error"]
+            "banned_term_kind": ["contact", "money", "sale"],"consent_kind": ["sensitive_data", "community_rules", "biometric"],"gender": ["woman", "man", "trans_woman", "trans_man", "non_binary", "self_described"],"looking_for": ["relationship", "casual_dating", "friendship"],"member_status": ["onboarding", "active", "paused", "suspended", "banned"],"photo_status": ["pending", "approved", "rejected"],"verification_status": ["submitted", "passed", "review", "refused", "error"]
           }
         }
 } as const

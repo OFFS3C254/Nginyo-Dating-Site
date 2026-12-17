@@ -4,7 +4,7 @@ import { parseCalendarDate } from "@/lib/age";
 
 // Same rule as public.is_plain_name: letters, single spaces, hyphens and
 // apostrophes. No digits, so no phone numbers or prices in names.
-const plainName = z
+export const plainName = z
   .string()
   .trim()
   .min(2)

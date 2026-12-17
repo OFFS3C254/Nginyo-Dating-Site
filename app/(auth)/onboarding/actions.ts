@@ -212,5 +212,6 @@ export async function acceptRules(_prev: RulesResult, form: FormData): Promise<R
     if (error.code === "NG008") redirect("/onboarding/photos");
     return { error: t("unavailable") };
   }
-  redirect("/discover");
+  // Next: the selfie check, which can be skipped for now (docs/04).
+  redirect("/verify");
 }

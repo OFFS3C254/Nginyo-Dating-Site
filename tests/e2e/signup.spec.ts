@@ -62,6 +62,10 @@ test("an adult gets from phone number to an empty Discover screen", async ({ pag
   await expectNoA11yViolations(page);
   await page.getByRole("button", { name: "Agree and continue" }).click();
 
+  // Next comes the selfie check, which can wait.
+  await expect(page).toHaveURL(/\/verify$/);
+  await expect(page.getByRole("heading", { name: "Verify your selfie" })).toBeVisible();
+  await page.getByRole("link", { name: "Not now" }).click();
   await expect(page).toHaveURL(/\/discover$/);
   await expect(page.getByRole("heading", { name: "No one new nearby right now" })).toBeVisible();
   await expectNoA11yViolations(page);

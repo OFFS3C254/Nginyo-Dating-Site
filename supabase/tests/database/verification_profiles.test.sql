@@ -101,11 +101,13 @@ select throws_ok($$select public.set_paused('00000000-0000-0000-0000-0000000000c
 
 -- Verification ------------------------------------------------------------------
 select lives_ok(
-  $$select public.start_verification('00000000-0000-0000-0000-0000000000a1', 'dev', 'job-1', null)$$,
+  $$select public.start_verification('00000000-0000-0000-0000-0000000000a1', 'dev', 'job-1', null, 'v1')$$,
   'a check can start');
+select isnt_empty($$select 1 from public.consents where user_id = '00000000-0000-0000-0000-0000000000a1' and kind = 'biometric'$$,
+  'starting a check records the biometric consent');
 select is(public.verification_blocker('00000000-0000-0000-0000-0000000000a1'), 'waiting', 'it is reported as waiting');
 select throws_ok(
-  $$select public.start_verification('00000000-0000-0000-0000-0000000000a1', 'dev', 'job-2', null)$$,
+  $$select public.start_verification('00000000-0000-0000-0000-0000000000a1', 'dev', 'job-2', null, 'v1')$$,
   'NG011', null, 'no second check while one is waiting');
 select ok(public.record_verification_result('dev', 'job-1', 'refused', 'face_verification_failed'),
   'a refusal is recorded');
@@ -113,9 +115,9 @@ select is((select is_verified from public.profiles where id = '00000000-0000-000
   false, 'a refusal does not verify');
 select is(public.record_verification_result('dev', 'job-1', 'passed', null), false,
   'a finished result never changes');
-select lives_ok($$select public.start_verification('00000000-0000-0000-0000-0000000000a1', 'dev', 'job-2', null)$$, 'retry 2');
+select lives_ok($$select public.start_verification('00000000-0000-0000-0000-0000000000a1', 'dev', 'job-2', null, 'v1')$$, 'retry 2');
 select lives_ok($$select public.record_verification_result('dev', 'job-2', 'error', null)$$, 'error recorded');
-select lives_ok($$select public.start_verification('00000000-0000-0000-0000-0000000000a1', 'dev', 'job-3', null)$$, 'retry 3');
+select lives_ok($$select public.start_verification('00000000-0000-0000-0000-0000000000a1', 'dev', 'job-3', null, 'v1')$$, 'retry 3');
 select lives_ok($$select public.record_verification_result('dev', 'job-3', 'review', 'medium_risk')$$, 'review recorded');
 select is((select is_verified from public.profiles where id = '00000000-0000-0000-0000-0000000000a1'),
   false, 'waiting for review does not verify');
@@ -124,23 +126,23 @@ select is((select is_verified from public.profiles where id = '00000000-0000-000
   true, 'a pass verifies');
 select is(public.verification_blocker('00000000-0000-0000-0000-0000000000a1'), 'verified', 'reported as verified');
 select throws_ok(
-  $$select public.start_verification('00000000-0000-0000-0000-0000000000a1', 'dev', 'job-4', null)$$,
+  $$select public.start_verification('00000000-0000-0000-0000-0000000000a1', 'dev', 'job-4', null, 'v1')$$,
   'NG010', null, 'no check once verified');
 select throws_ok($$select public.record_verification_result('dev', 'nope', 'passed', null)$$,
   'NG012', null, 'an unknown job is refused');
 
-select lives_ok($$select public.start_verification('00000000-0000-0000-0000-0000000000b1', 'dev', 'b-1', null)$$, 'B try 1');
+select lives_ok($$select public.start_verification('00000000-0000-0000-0000-0000000000b1', 'dev', 'b-1', null, 'v1')$$, 'B try 1');
 select lives_ok($$select public.record_verification_result('dev', 'b-1', 'refused', null)$$, 'B refused');
-select lives_ok($$select public.start_verification('00000000-0000-0000-0000-0000000000b1', 'dev', 'b-2', null)$$, 'B try 2');
+select lives_ok($$select public.start_verification('00000000-0000-0000-0000-0000000000b1', 'dev', 'b-2', null, 'v1')$$, 'B try 2');
 select lives_ok($$select public.record_verification_result('dev', 'b-2', 'refused', null)$$, 'B refused');
-select lives_ok($$select public.start_verification('00000000-0000-0000-0000-0000000000b1', 'dev', 'b-3', null)$$, 'B try 3');
+select lives_ok($$select public.start_verification('00000000-0000-0000-0000-0000000000b1', 'dev', 'b-3', null, 'v1')$$, 'B try 3');
 select lives_ok($$select public.record_verification_result('dev', 'b-3', 'refused', null)$$, 'B refused');
 select is(public.verification_blocker('00000000-0000-0000-0000-0000000000b1'), 'limit', 'reported as at the limit');
 select throws_ok(
-  $$select public.start_verification('00000000-0000-0000-0000-0000000000b1', 'dev', 'b-4', null)$$,
+  $$select public.start_verification('00000000-0000-0000-0000-0000000000b1', 'dev', 'b-4', null, 'v1')$$,
   'NG009', null, 'a fourth check in a day is refused');
 select throws_ok(
-  $$select public.start_verification('00000000-0000-0000-0000-0000000000c1', 'dev', 'c-1', null)$$,
+  $$select public.start_verification('00000000-0000-0000-0000-0000000000c1', 'dev', 'c-1', null, 'v1')$$,
   'NG006', null, 'members still onboarding cannot start a check');
 
 -- Deleting an account -------------------------------------------------------------

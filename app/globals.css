@@ -1,0 +1,165 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* ------------------------------------------------------------------
+   Design tokens: copied as-is from docs/05-ui-design.md
+   ("Design tokens for Tailwind CSS v4"). Change them there first.
+   ------------------------------------------------------------------ */
+
+:root {
+  --jacaranda: #5B3E96;
+  --jacaranda-mist: #EDE7F6;
+  --flame: #C8371F;
+  --acacia: #2F7D5B;
+  --marigold: #E9A23B;
+  --ink: #22182E;
+  --ink-muted: #6E6480;
+  --paper: #F7F5FB;
+  --surface: #FFFFFF;
+  --line: #E2DCEC;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --jacaranda: #B9A3E3;
+    --jacaranda-mist: #2A2140;
+    --flame: #F26A4F;
+    --acacia: #4FB58A;
+    --ink: #EDE7F6;
+    --ink-muted: #A89DBA;
+    --paper: #17111F;
+    --surface: #211A2C;
+    --line: #352B47;
+  }
+}
+
+@theme inline {
+  --color-jacaranda: var(--jacaranda);
+  --color-jacaranda-mist: var(--jacaranda-mist);
+  --color-flame: var(--flame);
+  --color-acacia: var(--acacia);
+  --color-marigold: var(--marigold);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+
+  /* set by next/font: variable "--font-familjen" and "--font-atkinson" */
+  --font-display: var(--font-familjen), system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+
+  --text-display: 2.4375rem;
+  --text-display--line-height: 2.75rem;
+  --text-h1: 1.9375rem;
+  --text-h1--line-height: 2.25rem;
+  --text-h2: 1.5625rem;
+  --text-h2--line-height: 1.875rem;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.625rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-tiny: 0.75rem;
+  --text-tiny--line-height: 1rem;
+
+  --radius-card: 24px;
+  --radius-sheet: 20px;
+  --radius-control: 12px;
+  --radius-table: 8px;
+
+  --shadow-card: 0 12px 32px rgb(34 24 46 / 0.18);
+  --shadow-sheet: 0 -4px 16px rgb(34 24 46 / 0.12);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* ------------------------------------------------------------------
+   Nginyo additions. No new colours: everything below points at the
+   tokens above (or at their light/dark pair, as in the style preview).
+   ------------------------------------------------------------------ */
+
+/* Text on a jacaranda fill: white in light mode; in dark mode jacaranda
+   lightens, so the text switches to the light-mode ink (style preview). */
+:root {
+  --on-jacaranda: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --on-jacaranda: #22182E;
+  }
+}
+
+/* shadcn/ui variable names, mapped onto our tokens */
+:root {
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--jacaranda);
+  --primary-foreground: var(--on-jacaranda);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--jacaranda);
+  --muted: var(--jacaranda-mist);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--jacaranda-mist);
+  --accent-foreground: var(--jacaranda);
+  --destructive: var(--flame);
+  --border: var(--line);
+  --input: var(--jacaranda-mist);
+  --ring: var(--jacaranda);
+  --radius: 12px;
+}
+
+@theme inline {
+  --color-on-jacaranda: var(--on-jacaranda);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-line;
+  }
+
+  /* 2 px jacaranda focus ring with a 2 px gap (docs/05, accessibility) */
+  :focus-visible {
+    outline: 2px solid var(--jacaranda);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

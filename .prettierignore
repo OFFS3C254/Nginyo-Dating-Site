@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+.next
+public/sw.js
+docs
+design
+CLAUDE.md
+CLAUDE-CODE-PROMPT.md
+supabase/config.jsonc
+app/globals.css

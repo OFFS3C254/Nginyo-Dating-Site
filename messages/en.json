@@ -1,0 +1,71 @@
+{
+  "Metadata": {
+    "title": "Nginyo Kenya: meet real, verified people",
+    "description": "A dating app for verified adults in Nairobi, Mombasa and Kisumu. Every member passes a selfie check. Pay by M-Pesa."
+  },
+  "Header": {
+    "brand": "Nginyo",
+    "home": "Nginyo home",
+    "logIn": "Log in"
+  },
+  "Hero": {
+    "headline": "Meet real, verified people in Nairobi, Mombasa and Kisumu.",
+    "intro": "Every member passes a selfie check.",
+    "price": "Pay by M-Pesa, from KES {price} a week.",
+    "priceFrom": "Pay by M-Pesa, from KES {price}.",
+    "priceFallback": "Pay by M-Pesa.",
+    "join": "Join with your phone number",
+    "adultsOnly": "For adults 18 and over."
+  },
+  "DemoCard": {
+    "label": "Example of a profile card in Nginyo",
+    "name": "Wanjiru, 29",
+    "place": "Nairobi, 4 km away",
+    "verified": "Verified",
+    "pass": "Pass",
+    "like": "Like"
+  },
+  "HowItWorks": {
+    "title": "How it works",
+    "step1Title": "Join with your phone number",
+    "step1Body": "We send a 6-digit code by SMS. Tell us your date of birth: Nginyo is for adults 18 and over.",
+    "step2Title": "Verify with a selfie",
+    "step2Body": "A quick live selfie earns you the Verified seal. It takes about a minute, and only verified members can send messages.",
+    "step3Title": "Like, match and chat",
+    "step3Body": "When you both like each other, it's a match and a chat opens. Find people in your county or nearby."
+  },
+  "Safety": {
+    "title": "Safety comes first",
+    "intro": "Three rules come before everything else: adults only, real people only, and nothing is for sale.",
+    "adultsTitle": "Adults only",
+    "adultsBody": "Anyone under 18 is blocked at sign-up, and moderators suspend any account that may belong to a minor.",
+    "realTitle": "Real people only",
+    "realBody": "Every member passes a selfie check before they can send messages. The green seal means a verified person.",
+    "notForSaleTitle": "Nothing is for sale",
+    "notForSaleBody": "Members meet as themselves. Anyone who offers or asks for money, gifts or support in exchange for meeting is banned.",
+    "controlTitle": "You stay in control",
+    "controlBody": "Block, report or unmatch from any chat in one tap. Your photos are private and your phone number is never shown."
+  },
+  "Plans": {
+    "title": "Plans",
+    "intro": "Nginyo is free to join. Premium gives you unlimited likes, shows you who already liked you, and adds sharper filters. Pay by M-Pesa. Plans never renew on their own.",
+    "freeName": "Free",
+    "freePrice": "KES 0",
+    "freeBody": "Daily likes, basic filters, chat with your matches and selfie verification.",
+    "price": "KES {price}",
+    "perDay": "KES {perDay} a day",
+    "bestRate": "Best rate",
+    "premium": "Premium",
+    "unavailable": "Plans can't be shown right now. Please try again in a moment.",
+    "loading": "Loading plans"
+  },
+  "Footer": {
+    "rights": "Nginyo Kenya",
+    "adults": "For adults 18 and over. No one may advertise, sell or buy sex on Nginyo."
+  },
+  "Signup": {
+    "title": "Join Nginyo",
+    "comingSoon": "Sign-up with your phone number is coming soon.",
+    "back": "Back to the home page"
+  }
+}

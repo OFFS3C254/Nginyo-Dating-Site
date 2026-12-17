@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError, FormAlert, FormStatus } from "@/components/nginyo/form";
 import { Turnstile, type TurnstileHandle } from "@/components/nginyo/turnstile";
 import { resendCode, verifyCode, type FormResult } from "../actions";
-import { CodeInput } from "./code-input";
+import { CodeInput } from "@/components/nginyo/code-input";
 
 const RESEND_AFTER_SECONDS = 30;
 

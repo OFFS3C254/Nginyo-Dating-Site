@@ -5,6 +5,8 @@ const withNextIntl = createNextIntlPlugin("./lib/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // The idle badge covers the bottom tab bar on phones. Errors still show.
+  devIndicators: false,
   partialPrefetching: true,
   experimental: {
     serverActions: {

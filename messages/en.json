@@ -254,7 +254,9 @@
     "bannedBody": "Your account broke the community rules and has been closed.",
     "otherBody": "This number can't be used on Nginyo right now.",
     "home": "Back to the home page",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "deletedTitle": "Your account is deleted",
+    "deletedBody": "Your profile is hidden now, and everything will be erased in 30 days. Changed your mind? Log in before then to restore it."
   },
   "Selfie": {
     "title": "Verify your selfie",
@@ -389,5 +391,48 @@
       },
       "unavailable": "We couldn't save your profile just now. Please try again."
     }
+  },
+  "Settings": {
+    "title": "Settings",
+    "visibility": "Who can see you",
+    "pause": "Pause my account",
+    "pauseHint": "You're hidden from Discover and Likes. Your chats stay. Unpause any time.",
+    "hideDistance": "Hide my distance",
+    "hideDistanceHint": "Others see your area, but not how far away you are.",
+    "account": "Account",
+    "loggedInAs": "Logged in as {phone}",
+    "delete": "Delete my account"
+  },
+  "DeleteAccount": {
+    "title": "Delete your account",
+    "points": {
+      "hidden": "Your profile disappears from Nginyo straight away.",
+      "erased": "Everything, including your photos, is erased after 30 days.",
+      "restore": "Changed your mind? Log in within 30 days to restore your account.",
+      "payments": "Payment records are kept for as long as the law requires."
+    },
+    "confirmIntro": "To confirm it's you, we'll send a code to {phone}.",
+    "botCheck": "Checking you're a person",
+    "send": "Send me a code",
+    "sending": "Sending the code",
+    "sent": "We sent a 6-digit code to {phone}.",
+    "codeLabel": "SMS code",
+    "submit": "Delete my account",
+    "deleting": "Deleting your account",
+    "cancel": "Keep my account",
+    "errors": {
+      "code": "Enter the 6-digit code from the SMS.",
+      "wrong": "That code isn't right. Check the SMS and try again.",
+      "expired": "That code has run out. Go back and ask for a new one.",
+      "tooMany": "Too many tries. Wait 15 minutes, then try again.",
+      "unavailable": "We couldn't delete your account just now. Please try again."
+    }
+  },
+  "Restore": {
+    "title": "Your account is being deleted",
+    "body": "Your profile is hidden. Everything will be erased on {date}. Restore your account to carry on where you left off.",
+    "submit": "Restore my account",
+    "restoring": "Restoring your account",
+    "unavailable": "We couldn't restore your account. Please try again."
   }
 }

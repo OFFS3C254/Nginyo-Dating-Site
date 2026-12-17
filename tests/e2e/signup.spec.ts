@@ -75,6 +75,8 @@ test("an adult gets from phone number to an empty Discover screen", async ({ pag
   expect(profile).not.toHaveProperty("date_of_birth");
 
   // Logging out closes member pages; logging back in lands on Discover.
+  await page.getByRole("link", { name: "Profile" }).click();
+  await page.getByRole("link", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL("/");
   await page.goto("/discover");

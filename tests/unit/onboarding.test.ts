@@ -100,13 +100,13 @@ describe("basicsSchema", () => {
 
 describe("typedText (SMS code boxes)", () => {
   it("keeps a whole pasted or autofilled code, even over a filled box", async () => {
-    const { typedText } = await import("@/app/(auth)/signup/verify/code-input");
+    const { typedText } = await import("@/components/nginyo/code-input");
     expect(typedText("123456", "1")).toBe("123456");
     expect(typedText("123456", "")).toBe("123456");
   });
 
   it("keeps the new digit when typing over a filled box", async () => {
-    const { typedText } = await import("@/app/(auth)/signup/verify/code-input");
+    const { typedText } = await import("@/components/nginyo/code-input");
     expect(typedText("47", "4")).toBe("7");
     expect(typedText("74", "4")).toBe("7");
     expect(typedText("5", "")).toBe("5");

@@ -30,7 +30,7 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const isMemberPage =
-    /^\/(onboarding|discover|likes|chats|profile|u|settings|verify|restore)(\/|$)/.test(
+    /^\/(onboarding|discover|likes|chats|profile|u|settings|premium|verify|restore)(\/|$)/.test(
       request.nextUrl.pathname,
     );
 
@@ -58,6 +58,7 @@ export const config = {
     "/profile/:path*",
     "/u/:path*",
     "/settings/:path*",
+    "/premium/:path*",
     "/verify/:path*",
     "/restore/:path*",
     "/signup/:path*",

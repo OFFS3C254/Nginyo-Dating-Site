@@ -6,7 +6,7 @@ import { optionalEnv } from "@/lib/server-env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isPushEndpoint } from "./endpoint";
 
-export type PushKind = "match" | "message";
+export type PushKind = "match" | "message" | "premium" | "reminder";
 
 /** The public half of the key pair, for the browser, or null if push isn't set up. */
 export function pushPublicKey(): string | null {
@@ -18,7 +18,7 @@ export function pushPublicKey(): string | null {
  * wording never says who or what: phones are often shared. Call it from
  * after(), so nobody waits for it. It never throws.
  */
-export async function pushToMember(userId: string, kind: PushKind, matchId: string) {
+export async function pushToMember(userId: string, kind: PushKind, matchId?: string) {
   const publicKey = pushPublicKey();
   const privateKey = optionalEnv("VAPID_PRIVATE_KEY");
   if (!publicKey || !privateKey) return;
@@ -32,9 +32,9 @@ export async function pushToMember(userId: string, kind: PushKind, matchId: stri
     const payload = JSON.stringify({
       title: t(`${kind}Title`),
       body: t(`${kind}Body`),
-      url: `/chats/${matchId}`,
+      url: matchId ? `/chats/${matchId}` : "/premium",
       // A later message in the same chat replaces the earlier notification
-      tag: `chat-${matchId}`,
+      tag: matchId ? `chat-${matchId}` : "premium",
     });
     const site = optionalEnv("NEXT_PUBLIC_SITE_URL");
     const subject = site?.startsWith("https://") ? site : "https://example.com";

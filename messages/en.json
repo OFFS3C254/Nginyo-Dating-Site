@@ -62,7 +62,8 @@
   "Footer": {
     "rights": "Nginyo Kenya",
     "adults": "For adults 18 and over. No one may advertise, sell or buy sex on Nginyo.",
-    "rules": "Community rules"
+    "rules": "Community rules",
+    "safety": "Meeting safely"
   },
   "AuthHeader": {
     "brand": "Nginyo",
@@ -281,8 +282,8 @@
     "body": "You and {name} like each other.",
     "myPhoto": "Your photo",
     "theirPhoto": "Photo of {name}",
-    "seeMatches": "See your matches",
-    "keepLooking": "Keep looking"
+    "keepLooking": "Keep looking",
+    "sendMessage": "Send a message"
   },
   "Sheet": {
     "close": "Close"
@@ -380,7 +381,7 @@
     "likes": "Likes",
     "chats": "Chats",
     "profile": "Profile",
-    "newMatch": "New match"
+    "newInChats": "New in chats"
   },
   "Likes": {
     "title": "Likes",
@@ -394,9 +395,11 @@
     "title": "Chats",
     "emptyTitle": "No chats yet",
     "emptyBody": "When you match with someone, you can chat with them here.",
-    "matches": "Your matches",
+    "matches": "New matches",
     "new": "New match",
-    "soon": "You both like each other. Chatting opens here soon; for now, take a look at their profiles."
+    "messages": "Messages",
+    "you": "You: {text}",
+    "unread": "{count, plural, one {# unread message} other {# unread messages}}"
   },
   "Profile": {
     "preview": "This is how others see your profile.",
@@ -421,7 +424,8 @@
     "lookingFor": "Looking for",
     "unavailableTitle": "This profile isn't available",
     "unavailableBody": "They may have paused or deleted their account.",
-    "back": "Back to Discover"
+    "back": "Back to Discover",
+    "message": "Send {name} a message"
   },
   "EditProfile": {
     "title": "Edit profile",
@@ -450,7 +454,10 @@
     "hideDistanceHint": "Others see your area, but not how far away you are.",
     "account": "Account",
     "loggedInAs": "Logged in as {phone}",
-    "delete": "Delete my account"
+    "delete": "Delete my account",
+    "blocked": "Blocked people",
+    "notifications": "Notifications",
+    "safety": "Meeting safely"
   },
   "DeleteAccount": {
     "title": "Delete your account",
@@ -483,5 +490,116 @@
     "submit": "Restore my account",
     "restoring": "Restoring your account",
     "unavailable": "We couldn't restore your account. Please try again."
+  },
+  "Chat": {
+    "title": "Chat",
+    "back": "Back to chats",
+    "messages": "Messages with {name}",
+    "safety": "Keep chatting here until you trust each other, and never send money.",
+    "safetyLink": "Meeting safely",
+    "older": "Show earlier messages",
+    "empty": "You matched with {name}. Say hello.",
+    "youSaid": "You:",
+    "theySaid": "{name}:",
+    "read": "Read",
+    "sending": "Sending…",
+    "notSent": "Not sent.",
+    "tryAgain": "Try again",
+    "label": "Message to {name}",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "verify": "Verify to send messages. It takes a short selfie, and keeps fake profiles out.",
+    "verifyAction": "Verify now",
+    "closedTitle": "This chat is closed",
+    "closedBody": "One of you ended the match, or the account is no longer available."
+  },
+  "SafetyMenu": {
+    "open": "Options for {name}",
+    "openLong": "Block or report {name}",
+    "menuTitle": "{name}",
+    "unmatch": "Unmatch",
+    "block": "Block",
+    "report": "Report",
+    "cancel": "Cancel",
+    "done": "Done",
+    "unmatchTitle": "Unmatch {name}?",
+    "unmatchBody": "The chat disappears for both of you, and you can't match again. They aren't told.",
+    "blockTitle": "Block {name}?",
+    "blockBody": "You won't see each other anywhere on Nginyo, and any chat between you disappears for both of you. They aren't told. You can unblock them in Settings, but the chat won't come back.",
+    "blockedTitle": "{name} is blocked",
+    "blockedBody": "You won't see each other again.",
+    "reportTitle": "Report {name}",
+    "reason": "What's wrong?",
+    "reasonHint": "They aren't told who reported them.",
+    "reasons": {
+      "under_18": "May be under 18",
+      "selling": "Selling or paying for sex",
+      "scam": "Scam or asking for money",
+      "threats": "Threats or blackmail",
+      "harassment": "Harassment or hate",
+      "explicit": "Unwanted sexual messages or photos",
+      "other": "Something else"
+    },
+    "details": "Tell us more (optional)",
+    "alsoBlock": "Also block {name}",
+    "sendReport": "Send report",
+    "reportedTitle": "Report sent",
+    "reportedBody": "Thank you. We'll review it.",
+    "reportedAndBlockedBody": "We'll review it, and you won't see this person again.",
+    "errors": {
+      "reason": "Choose what's wrong.",
+      "limit": "You've sent many reports today. Try again tomorrow, or block this person now.",
+      "failed": "That didn't work. Check your connection and try again."
+    }
+  },
+  "Push": {
+    "label": "New matches and messages",
+    "hint": "Notifications never show names or what was written.",
+    "promptTitle": "Know when someone writes",
+    "turnOn": "Turn on notifications",
+    "notNow": "Not now",
+    "unavailable": "This browser can't show notifications from Nginyo.",
+    "install": "On iPhone, first add Nginyo to your home screen: tap Share, then Add to Home Screen, and open it from there.",
+    "denied": "Notifications are blocked. Allow them for Nginyo in your browser or phone settings.",
+    "failed": "We couldn't change notifications. Try again.",
+    "matchTitle": "Nginyo",
+    "matchBody": "You have a new match",
+    "messageTitle": "Nginyo",
+    "messageBody": "You have a new message"
+  },
+  "BlockedPeople": {
+    "title": "Blocked people",
+    "intro": "You and the people here can't see each other on Nginyo.",
+    "emptyTitle": "No one is blocked",
+    "emptyBody": "You can block someone from their profile or your chat.",
+    "unblock": "Unblock",
+    "unblockName": "Unblock {name}"
+  },
+  "SafetyPage": {
+    "title": "Meeting safely",
+    "intro": "Most people here mean well. These habits protect you from the few who don't.",
+    "tips": {
+      "chatTitle": "Get to know them here first",
+      "chatBody": "Keep chatting on Nginyo until you trust them. Be careful with anyone who rushes you to another app or won't answer simple questions.",
+      "publicTitle": "Meet in a busy, public place",
+      "publicBody": "Choose a café, restaurant or mall in the daytime for the first few meetings. Don't meet at a home, a hotel room or somewhere remote.",
+      "tellTitle": "Tell someone you trust",
+      "tellBody": "Share who you're meeting, where and when. Agree a time to check in, and share your live location.",
+      "travelTitle": "Travel on your own terms",
+      "travelBody": "Use your own way there and back, such as a taxi app, a matatu or a friend. Don't let someone you just met pick you up at home.",
+      "drinkTitle": "Watch your drink",
+      "drinkBody": "Order it yourself and keep it with you. If you suddenly feel unwell, tell the staff and call someone you trust.",
+      "moneyTitle": "Never send money",
+      "moneyBody": "No M-Pesa, fare, airtime or loans, whatever the story. Never share a PIN or a code sent to your phone, or intimate photos someone could use against you."
+    },
+    "wrongTitle": "If something feels wrong",
+    "wrongBody": "You can leave at any time, without explaining. Block or report the person from your chat or their profile. We read every report.",
+    "helpTitle": "In danger? Call now",
+    "numbers": {
+      "police": "Police and emergencies",
+      "mobile": "Emergencies, from a mobile phone",
+      "violence": "Violence and abuse helpline, free, day and night"
+    },
+    "rules": "Read the community rules"
   }
 }

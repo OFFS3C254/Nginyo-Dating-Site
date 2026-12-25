@@ -66,8 +66,9 @@ A match needs two likes, and a message needs a verified sender. Every chat has b
 3. **Match.** If the other person already liked them, a “It’s a match” screen opens with a button to send a message. Both get a push notification.
 4. **Open chat.** An unverified member sees “Verify to send messages” and a button to `/verify`. A verified member can type.
 5. **Send a message.** It arrives in real time if the other person is online, otherwise as a push notification.
-   - A message with a phone number, price, rate or payment request in the first 10 messages of a chat is still sent, but a copy goes to the moderators’ queue.
-6. **Unmatch, block or report** from the chat menu at any time. Block and unmatch remove the chat for both sides at once; a report also asks for a reason and goes to moderators.
+   - A message with contact details in the first 10 messages of a chat, or with a price, rate, payment request or selling words at any time, is still sent, but a copy goes to the moderators’ queue.
+   - Notifications say only that there is a new match or message, never who or what.
+6. **Unmatch, block or report** from the chat menu at any time. Block and unmatch remove the chat for both sides at once; a report also asks for a reason, offers to block in the same step, and goes to moderators. Unmatching is final.
 
 ## Premium upgrade by M-Pesa
 

@@ -5,18 +5,13 @@ import { getTranslations } from "next-intl/server";
 import { getMember } from "@/lib/auth/member";
 import { hasNewMatch } from "@/lib/matches";
 import { Blossom } from "./brand-mark";
+import { ChatsDot } from "./chats-dot";
 import { TabBar } from "./tab-bar";
 
-/** Flame dot on the Chats tab while there is a match the member hasn't seen. */
-async function ChatsDot() {
+async function MemberChatsDot() {
   const member = await getMember();
-  if (!member || !(await hasNewMatch(member.id))) return null;
-  const t = await getTranslations("Tabs");
-  return (
-    <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full bg-flame">
-      <span className="sr-only">{t("newMatch")}</span>
-    </span>
-  );
+  if (!member) return null;
+  return <ChatsDot memberId={member.id} newMatch={await hasNewMatch(member.id)} />;
 }
 
 /** Header and 480 px column for sign-up, onboarding and the member app. */
@@ -51,7 +46,7 @@ export async function AppShell({
         <TabBar
           chatsDot={
             <Suspense fallback={null}>
-              <ChatsDot />
+              <MemberChatsDot />
             </Suspense>
           }
         />

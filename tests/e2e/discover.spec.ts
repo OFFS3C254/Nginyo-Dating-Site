@@ -67,9 +67,9 @@ test("two members like each other and both see the match screen", async ({ page,
   await expect(page.getByRole("heading", { name: "No one new nearby right now" })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  // The match is in Chats, and opens the profile.
-  await moment2.getByRole("link", { name: "See your matches" }).click();
-  await expect(page2).toHaveURL(/\/chats$/);
+  // The match opens the chat, which opens the profile.
+  await moment2.getByRole("link", { name: "Send a message" }).click();
+  await expect(page2).toHaveURL(/\/chats\/[0-9a-f-]+$/);
   await expect(page2.getByRole("dialog")).toHaveCount(0);
   await expectNoA11yViolations(page2);
   await page2.getByRole("link", { name: /Zawadi/ }).click();

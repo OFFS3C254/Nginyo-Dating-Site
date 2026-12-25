@@ -37,7 +37,7 @@ Turnstile uses Cloudflare's always-pass test keys, and photos are checked by a s
 
 ## Test accounts
 
-Sign up at `/signup` with a local test number: **0700 000 001** to **0700 000 020**, code
+Sign up at `/signup` with a local test number: **0700 000 001** to **0700 000 030**, code
 **123456**. No SMS is sent to these, and they skip Nginyo's own rate limits in development only. The
 browser tests reset them before each run. Supabase still allows one code per number every 30 seconds.
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
@@ -9,6 +10,7 @@ import { loadDeck } from "@/lib/discovery/deck";
 import type { DeckCard } from "@/lib/discovery/types";
 import { loadMatchMoment } from "@/lib/matches";
 import type { MatchMomentData } from "@/lib/matches/types";
+import { pushToMember } from "@/lib/push/send";
 import { rateLimit } from "@/lib/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { filtersFromForm, filtersSchema } from "@/lib/validation/filters";
@@ -44,6 +46,7 @@ export async function sendLike(id: string): Promise<LikeResult> {
     return { status: "error" };
   }
   if (!data) return { status: "liked" };
+  after(() => pushToMember(to.data, "match", data));
   // The like is saved: a photo that can't load must not look like a failed like.
   const match = await loadMatchMoment(member.id, data).catch(() => null);
   return { status: "matched", match };

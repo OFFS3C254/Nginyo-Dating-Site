@@ -7,8 +7,10 @@ import { z } from "zod";
 import { AppShell } from "@/components/nginyo/auth-shell";
 import { EmptyState } from "@/components/nginyo/empty-state";
 import { ProfileView } from "@/components/nginyo/profile-view";
+import { SafetyMenu } from "@/components/nginyo/safety-menu";
 import { buttonVariants } from "@/components/ui/button";
 import { requireLiveMember } from "@/lib/auth/member";
+import { openChatWith } from "@/lib/chats";
 import { rateLimit } from "@/lib/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -49,22 +51,34 @@ async function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
     : { data: [], error: null };
   if (signed.error) throw new Error("Could not sign photo links");
 
+  const chatId = await openChatWith(viewer.id, id);
+
   return (
-    <ProfileView
-      profile={{
-        firstName: data.first_name,
-        age: data.age,
-        isVerified: data.is_verified,
-        gender: data.gender,
-        genderSelfDescribed: data.gender_self_described,
-        lookingFor: data.looking_for,
-        bio: data.bio,
-        town: data.town,
-        county: data.county,
-        distanceKm: data.distance_km,
-        photos: signed.data.flatMap((s) => (s.signedUrl ? [{ url: s.signedUrl }] : [])),
-      }}
-    />
+    <>
+      <ProfileView
+        profile={{
+          firstName: data.first_name,
+          age: data.age,
+          isVerified: data.is_verified,
+          gender: data.gender,
+          genderSelfDescribed: data.gender_self_described,
+          lookingFor: data.looking_for,
+          bio: data.bio,
+          town: data.town,
+          county: data.county,
+          distanceKm: data.distance_km,
+          photos: signed.data.flatMap((s) => (s.signedUrl ? [{ url: s.signedUrl }] : [])),
+        }}
+      />
+      <div className="mt-8 flex flex-col gap-3">
+        {chatId ? (
+          <Link href={`/chats/${chatId}`} className={buttonVariants()}>
+            {t("message", { name: data.first_name })}
+          </Link>
+        ) : null}
+        <SafetyMenu variant="button" memberId={id} name={data.first_name} leaveTo="/discover" />
+      </div>
+    </>
   );
 }
 

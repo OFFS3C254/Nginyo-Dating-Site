@@ -119,7 +119,7 @@ test("someone who turns 18 today can join", async ({ page }) => {
 
 test("a wrong code is refused with a written reason", async ({ page }) => {
   await page.goto("/signup");
-  await page.getByLabel("Phone number").fill(testNumber(4));
+  await page.getByLabel("Phone number").fill(testNumber(24));
   await expect(page.getByRole("button", { name: "Send code" })).toBeEnabled({ timeout: 20_000 });
   await page.getByRole("button", { name: "Send code" }).click();
   await page.getByLabel("Digit 1 of 6").fill("000000");

@@ -1,15 +1,15 @@
 import { getTranslations } from "next-intl/server";
 
-import { logOut } from "@/lib/auth/actions";
 import { Button } from "@/components/ui/button";
+import { LogOutForm } from "./log-out-form";
 
 export async function LogOutButton({ variant = "ghost" }: { variant?: "ghost" | "secondary" }) {
   const t = await getTranslations("Onboarding");
   return (
-    <form action={logOut}>
+    <LogOutForm>
       <Button type="submit" variant={variant} size="sm">
         {t("logOut")}
       </Button>
-    </form>
+    </LogOutForm>
   );
 }

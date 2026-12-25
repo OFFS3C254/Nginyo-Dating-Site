@@ -2,6 +2,31 @@
 
 One entry per hard-to-reverse choice, newest first.
 
+## 2026-12-18: Only the server writes member data
+Decision: members can read their own rows through the API but never write them. The server checks the session, then calls database functions with the service role (save_basics, add_photo, finish_onboarding and others).
+Why: the age check, the photo check and the status rules then can't be skipped by calling Supabase directly from a browser.
+Consequence: every new member action is a server action plus a database function, with pgTAP tests showing members can't write the table themselves.
+
+## 2026-12-18: Date of birth in its own table
+Decision: date of birth lives in `profile_private`, not in `profiles`.
+Why: row-level security protects whole rows. When other members can read profiles (Phase 3), they must never be able to read the date of birth.
+Consequence: others will see an age worked out by the server, never the date. The database refuses under-18 dates and any change to a stored date.
+
+## 2026-12-18: Under-18 sign-ups leave no account
+Decision: when someone gives an under-18 date of birth, their login is deleted at once. Only a keyed hash of their phone number is kept, with the date they turn 18, and that number can't sign up again before then.
+Why: we shouldn't hold a minor's data, but the same phone shouldn't be able to try again with another date.
+Consequence: a block is only checked after the SMS code is confirmed, so it is never revealed to someone who doesn't hold the phone. The hash key is PHONE_HASH_SECRET; changing it forgets every block.
+
+## 2026-12-18: Sign-up open in three counties
+Decision: only Nairobi, Mombasa and Kisumu counties can be chosen at sign-up. Counties and their areas live in the `counties` and `towns` tables.
+Why: a member in an area with nobody nearby has a poor first experience.
+Consequence: opening another county is a data change (`is_open` and its towns), not a code release.
+
+## 2026-12-18: Phone sign-in only, codes by our own SMS hook
+Decision: email sign-in is switched off. Supabase Auth sends codes through the send-sms Edge Function, which uses Africa's Talking. The Turnstile bot check is enforced by Supabase Auth itself.
+Why: Nginyo identifies people by phone; email would skip the SMS check. Checking the bot token in Supabase means calling the Auth API directly doesn't skip it.
+Consequence: hosted projects need the Send SMS hook, captcha and SMS code expiry (10 minutes) set in the dashboard to match supabase/config.jsonc, and IP forwarding (Sb-Forwarded-For with a secret key) so Supabase rate limits see members' addresses, not the server's.
+
 ## 2026-12-17: Jacaranda and Flame design
 Decision: the app uses the Jacaranda and Flame look from docs/05-ui-design.md: nine colour tokens, Familjen Grotesk and Atkinson Hyperlegible Next, dark mode from the phone's setting.
 Why: it feels Kenyan and calm, keeps flame red for moments between people, and stays light on budget Android phones.

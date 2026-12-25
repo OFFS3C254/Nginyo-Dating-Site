@@ -83,11 +83,15 @@ nginyo/
 
 ## Database tables
 
-Seventeen tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, phone number, verification results) are readable only by the member themselves and staff.
+Twenty-two tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, phone number, verification results) are readable only by the member themselves and staff.
 
 | Table | Holds | Key rules |
 | --- | --- | --- |
-| `profiles` | Name, date of birth, gender, who they want to see, looking for, bio, county, town, location point, status (active, paused, suspended, banned), verified flag | Others see only public fields of active, verified-or-not profiles; never date of birth or phone |
+| `profiles` | Name, gender, who they want to see, looking for, bio, town, status (onboarding, active, paused, suspended, banned), verified flag. Location comes from the town | Others see only public fields of active, verified-or-not profiles; never date of birth or phone |
+| `profile_private` | Date of birth, kept apart because row-level security protects rows, not columns | Member reads own; written once by the server; a database trigger refuses under-18 dates and any change |
+| `counties`, `towns` | Counties open for sign-up, and the areas in them with an approximate centre point | Members read open ones; staff edit |
+| `consents` | What a member agreed to (sensitive data, community rules), which wording version, when | Member reads own; insert only, by the server |
+| `signup_blocks` | Keyed hash of a phone number blocked as under 18, until the day they turn 18 | Server only |
 | `photos` | Storage path, order, moderation status | Only approved photos are visible to others |
 | `verifications` | Smile ID job, result, date | Member and staff only |
 | `likes` | From, to, created at; passes stored with a flag | A member reads only likes they gave; Premium reads likes received |
@@ -115,6 +119,9 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 
+# Sign-up (scrambles blocked phone numbers)
+PHONE_HASH_SECRET=
+
 # PayHero (M-Pesa)
 PAYHERO_API_USERNAME=
 PAYHERO_API_PASSWORD=
@@ -125,6 +132,7 @@ PAYHERO_CALLBACK_URL=
 AT_USERNAME=sandbox
 AT_API_KEY=
 AT_SENDER_ID=
+SEND_SMS_HOOK_SECRET=
 
 # Smile ID
 SMILEID_PARTNER_ID=

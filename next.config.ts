@@ -6,6 +6,12 @@ const withNextIntl = createNextIntlPlugin("./lib/i18n/request.ts");
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    serverActions: {
+      // Photos are shrunk in the browser first; this covers phones that can't.
+      bodySizeLimit: "5mb",
+    },
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -61,11 +61,194 @@
   },
   "Footer": {
     "rights": "Nginyo Kenya",
-    "adults": "For adults 18 and over. No one may advertise, sell or buy sex on Nginyo."
+    "adults": "For adults 18 and over. No one may advertise, sell or buy sex on Nginyo.",
+    "rules": "Community rules"
+  },
+  "AuthHeader": {
+    "brand": "Nginyo",
+    "home": "Nginyo home"
   },
   "Signup": {
-    "title": "Join Nginyo",
-    "comingSoon": "Sign-up with your phone number is coming soon.",
-    "back": "Back to the home page"
+    "title": "Join with your phone number",
+    "loginTitle": "Join or log in",
+    "intro": "We'll send a 6-digit code by SMS. It's the same for joining and logging in.",
+    "phoneLabel": "Phone number",
+    "phoneHint": "A Kenyan mobile number, like 0712 345 678.",
+    "send": "Send code",
+    "sending": "Sending code",
+    "botCheck": "Checking you're a person",
+    "adultsOnly": "Nginyo is for adults 18 and over.",
+    "rulesLink": "Read the community rules",
+    "errors": {
+      "phone": "Enter a Kenyan mobile number, like 0712 345 678.",
+      "botCheck": "The check that you're a person didn't finish. Wait a moment and try again.",
+      "tooMany": "Too many codes asked for. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "smsFailed": "We couldn't send the SMS. Check the number and try again in a few minutes.",
+      "unavailable": "Sign-up isn't working right now. Please try again in a few minutes."
+    }
+  },
+  "Verify": {
+    "title": "Enter the code",
+    "intro": "We sent a 6-digit code to {phone}.",
+    "codeLabel": "SMS code",
+    "digit": "Digit {n} of 6",
+    "submit": "Continue",
+    "submitting": "Checking the code",
+    "resendIn": "You can ask for a new code in {seconds} seconds.",
+    "resend": "Send a new code",
+    "resent": "New code sent.",
+    "changeNumber": "Change number",
+    "errors": {
+      "code": "Enter the 6 digits from the SMS.",
+      "wrong": "That code didn't match. Check the SMS and try again.",
+      "tooMany": "Too many wrong codes. Wait {minutes, plural, one {# minute} other {# minutes}}, then ask for a new code.",
+      "expired": "That code has expired or was already used. Ask for a new code.",
+      "noPhone": "Your sign-up timed out. Enter your number again."
+    }
+  },
+  "Onboarding": {
+    "step": "Step {current} of {total}",
+    "back": "Back",
+    "logOut": "Log out"
+  },
+  "Basics": {
+    "title": "About you",
+    "intro": "This is what other members will see, apart from your date of birth.",
+    "firstName": "First name",
+    "firstNameHint": "Letters only. You can't put numbers or contact details here.",
+    "dateOfBirth": "Date of birth",
+    "dateOfBirthHint": "Only your age is shown, never the date. You can't change it later.",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "monthPlaceholder": "Choose",
+    "storedDateOfBirth": "Date of birth: {date}",
+    "gender": "I am",
+    "genderSelfDescribed": "Describe your gender",
+    "showMe": "Show me",
+    "showMeHint": "Choose everyone you'd like to see.",
+    "lookingFor": "Looking for",
+    "lookingForHint": "Choose all that fit.",
+    "county": "County",
+    "countyPlaceholder": "Choose county",
+    "town": "Area",
+    "townPlaceholder": "Choose area",
+    "townHint": "Others see your area, not where you live.",
+    "consent": "I agree that Nginyo can use my gender and who I want to meet to show me to the right people. It is kept private and never shared outside Nginyo.",
+    "submit": "Continue",
+    "saving": "Saving",
+    "confirmTitle": "Check your date of birth",
+    "confirmBody": "You were born on {date}. Is that right? You can't change it later.",
+    "confirmYes": "Yes, continue",
+    "confirmChange": "Change it",
+    "genders": {
+      "woman": "Woman",
+      "man": "Man",
+      "trans_woman": "Trans woman",
+      "trans_man": "Trans man",
+      "non_binary": "Non-binary",
+      "self_described": "Let me describe it"
+    },
+    "showMeOptions": {
+      "woman": "Women",
+      "man": "Men",
+      "trans_woman": "Trans women",
+      "trans_man": "Trans men",
+      "non_binary": "Non-binary people"
+    },
+    "lookingForOptions": {
+      "relationship": "A relationship",
+      "casual_dating": "Casual dating",
+      "friendship": "Friendship"
+    },
+    "errors": {
+      "summary": "Some answers need another look.",
+      "firstName": "Enter your first name using letters only.",
+      "dateOfBirth": "Enter a real date of birth.",
+      "gender": "Choose how you describe yourself.",
+      "genderSelfDescribed": "Describe your gender using letters only.",
+      "showMe": "Choose at least one.",
+      "lookingFor": "Choose at least one.",
+      "town": "Choose your county and area.",
+      "consent": "Tick the box to agree, so we can show you to the right people.",
+      "unavailable": "We couldn't save your answers. Please try again."
+    }
+  },
+  "Photos": {
+    "title": "Add your photos",
+    "intro": "Add 2 to 6 photos of yourself where your face is clear. Every photo is checked before others can see it.",
+    "count": "{count} of 6 photos",
+    "add": "Add a photo",
+    "uploading": "Uploading and checking your photo",
+    "uploaded": "Photo added.",
+    "pending": "Waiting for a check",
+    "pendingHint": "A moderator will look at this photo soon. You can carry on.",
+    "main": "Main photo",
+    "photoAlt": "Your photo {n}",
+    "moveEarlier": "Move photo {n} earlier",
+    "delete": "Delete photo {n}",
+    "deleted": "Photo deleted.",
+    "needMore": "Add {count, plural, one {# more photo} other {# more photos}} to continue.",
+    "submit": "Continue",
+    "tips": "Good photos: just you, face clear, recent. No nudity, no children, no contact details.",
+    "errors": {
+      "explicit": "This photo can't be used. Nudity and sexual photos aren't allowed on Nginyo.",
+      "no_face": "We couldn't find a face in this photo. Choose one where your face is clear.",
+      "unreadable": "That file can't be read. Choose a JPG, PNG or WebP photo.",
+      "too_small": "This photo is too small. Choose one at least 320 pixels wide and tall.",
+      "too_large": "This photo is too big. Choose one under 4 MB.",
+      "limit": "You already have 6 photos. Delete one to add another.",
+      "tooMany": "Too many uploads. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "keepTwo": "Your profile needs at least 2 photos.",
+      "unavailable": "Something went wrong saving the photo. Please try again."
+    }
+  },
+  "Rules": {
+    "title": "Community rules",
+    "intro": "Nginyo is for adults who want to meet as themselves. Everyone agrees to these rules before their profile goes live.",
+    "agree": "I agree to follow the community rules. I understand that breaking them can get me banned.",
+    "submit": "Agree and continue",
+    "submitting": "Saving",
+    "errors": {
+      "agree": "Tick the box to agree to the rules.",
+      "unavailable": "We couldn't save that. Please try again."
+    },
+    "pageTitle": "Community rules",
+    "pageIntro": "Nginyo is for adults who want to meet as themselves, for dating, casual dating or friendship. These rules keep it safe.",
+    "items": {
+      "adultsTitle": "Adults only",
+      "adultsBody": "You must be 18 or over. Anyone who may be under 18 is suspended at once while we check.",
+      "realTitle": "Be yourself",
+      "realBody": "Use your own name and recent photos of yourself. No fake profiles and no photos of other people or of children.",
+      "saleTitle": "Nothing is for sale",
+      "saleBody": "Never offer or ask for sex, money, gifts or \"support\" in exchange for meeting. This includes rates, \"services\" and hints. Anyone who does is banned at once, without a warning.",
+      "respectTitle": "Respect people",
+      "respectBody": "No harassment, insults, threats or hate. No means no. Never share someone's photos or messages without their permission.",
+      "explicitTitle": "Keep it clean",
+      "explicitBody": "No nudity or sexual photos anywhere on Nginyo.",
+      "moneyTitle": "Never send money",
+      "moneyBody": "Don't send money or M-Pesa to anyone you meet here, and report anyone who asks.",
+      "contactTitle": "Keep contact details private at first",
+      "contactBody": "Don't put phone numbers or social media handles in your profile or first messages."
+    },
+    "enforcement": "Moderators review reports and can remove content, warn, suspend or ban. Serious breaches end in a permanent ban."
+  },
+  "Discover": {
+    "title": "Discover",
+    "emptyTitle": "No one new nearby right now",
+    "emptyBody": "Your profile is ready. Meeting people opens here soon, so check back.",
+    "logOut": "Log out"
+  },
+  "Blocked": {
+    "title": "You can't use Nginyo",
+    "ageTitle": "Nginyo is only for adults",
+    "ageBody": "You need to be 18 or over to join Nginyo. Your details haven't been saved.",
+    "suspendedTitle": "Your account is suspended",
+    "suspendedBody": "A moderator is reviewing your account. You can't use Nginyo until the review is finished.",
+    "bannedTitle": "Your account is closed",
+    "bannedBody": "Your account broke the community rules and has been closed.",
+    "otherBody": "This number can't be used on Nginyo right now.",
+    "home": "Back to the home page",
+    "logOut": "Log out"
   }
 }

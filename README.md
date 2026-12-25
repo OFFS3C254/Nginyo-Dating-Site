@@ -21,40 +21,58 @@ and domain are final.
 ```bash
 git clone <repo-url> nginyo && cd nginyo
 pnpm install
-cp .env.example .env.local         # then fill in the Supabase values below
+pnpm env:local                      # creates .env.local with local secrets
 pnpm supabase start                 # starts the local database (first run downloads images)
-pnpm supabase db reset              # applies migrations and loads supabase/seed.sql
-pnpm supabase status -o env         # shows the local URL and anon key for .env.local
+pnpm env:local                      # adds the local Supabase URL and keys
 pnpm dev                            # http://localhost:3000
 ```
 
-In `.env.local`, set `NEXT_PUBLIC_SUPABASE_URL` to the local API URL (`http://127.0.0.1:54321`) and
-`NEXT_PUBLIC_SUPABASE_ANON_KEY` to the local anon key from `supabase status`. Never commit
+`pnpm env:local` only fills blanks and never prints a value. It also copies the SMS settings to
+`supabase/functions/.env` for the send-sms function. Add your own keys to `.env.local` (Africa's
+Talking, Sightengine and so on), run `pnpm env:local` again, then restart Supabase. Never commit
 `.env.local`, and never paste real keys into chats or issues.
+
+Without outside accounts everything still works locally: the fixed test numbers below need no SMS,
+Turnstile uses Cloudflare's always-pass test keys, and photos are checked by a stand-in (see below).
 
 ## Test accounts
 
-There are no member, moderator or owner accounts yet: sign-up arrives in Phase 1 and staff roles in
-Phase 6. When they exist, the seeded logins are listed here. SMS codes in development will go through
-the Africa's Talking sandbox, which shows them in its phone simulator.
+Sign up at `/signup` with a local test number: **0700 000 001** to **0700 000 010**, code
+**123456**. No SMS is sent to these, and they skip Nginyo's own rate limits in development only. The
+browser tests reset them before each run. Supabase still allows one code per number every 30 seconds.
+
+Any other number gets a real SMS through the Africa's Talking sandbox once `AT_USERNAME=sandbox` and
+`AT_API_KEY` are set; the code shows in their phone simulator.
+
+**Photos without Sightengine:** in development a stand-in checks photos by their main colour: mostly
+red is refused as explicit, mostly blue is refused as having no face, mostly green waits for a
+moderator, anything else is approved. With `SIGHTENGINE_API_USER` and `SIGHTENGINE_API_SECRET` set,
+the real check runs. In production without them, every photo waits for a moderator.
+
+**Rate limits** use Upstash Redis when it is set up, or memory in development. Under `pnpm start`
+(production mode) without Upstash, sign-up and uploads are refused on purpose.
+
+Moderator and owner accounts arrive with the admin dashboard in Phase 6.
 
 ## Scripts
 
-| Command                              | What it does                                                      |
-| ------------------------------------ | ----------------------------------------------------------------- |
-| `pnpm dev`                           | Development server on localhost:3000 (Turbopack)                  |
-| `pnpm build`                         | Production build, then builds the service worker (`public/sw.js`) |
-| `pnpm start`                         | Serves the production build                                       |
-| `pnpm lint`                          | ESLint                                                            |
-| `pnpm typecheck`                     | Generates route types, then TypeScript with no output             |
-| `pnpm test`                          | Vitest unit tests (`tests/unit`)                                  |
-| `pnpm test:e2e`                      | Playwright at 360 × 800 (`tests/e2e`); starts `pnpm dev` itself   |
-| `pnpm format`                        | Prettier                                                          |
-| `pnpm supabase start`                | Starts local Supabase in Docker                                   |
-| `pnpm supabase stop`                 | Stops it                                                          |
-| `pnpm supabase db reset`             | Rebuilds the local database from migrations and the seed          |
-| `pnpm supabase test db`              | pgTAP tests in `supabase/tests` (row-level security)              |
-| `pnpm supabase migration new <name>` | New empty migration                                               |
+| Command                              | What it does                                                         |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| `pnpm dev`                           | Development server on localhost:3000 (Turbopack)                     |
+| `pnpm build`                         | Production build, then builds the service worker (`public/sw.js`)    |
+| `pnpm start`                         | Serves the production build                                          |
+| `pnpm lint`                          | ESLint                                                               |
+| `pnpm typecheck`                     | Generates route types, then TypeScript with no output                |
+| `pnpm test`                          | Vitest unit tests (`tests/unit`)                                     |
+| `pnpm test:e2e`                      | Playwright at 360 × 800 (`tests/e2e`); uses `pnpm dev` if running    |
+| `pnpm format`                        | Prettier                                                             |
+| `pnpm env:local`                     | Fills in `.env.local` with local secrets and Supabase keys           |
+| `pnpm db:types`                      | Regenerates `lib/supabase/database.types.ts` from the local database |
+| `pnpm supabase start`                | Starts local Supabase in Docker                                      |
+| `pnpm supabase stop`                 | Stops it                                                             |
+| `pnpm supabase db reset`             | Rebuilds the local database from migrations and the seed             |
+| `pnpm supabase test db`              | pgTAP tests in `supabase/tests` (row-level security)                 |
+| `pnpm supabase migration new <name>` | New empty migration                                                  |
 
 First time with Playwright: `pnpm exec playwright install chromium`.
 

@@ -146,6 +146,12 @@ export default async function LandingPage() {
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-8 text-small text-ink-muted lg:px-8">
           <span className="font-semibold text-ink">{footer("rights")}</span>
           <span>{footer("adults")}</span>
+          <Link
+            href="/rules"
+            className="flex min-h-11 items-center self-start font-semibold text-jacaranda underline-offset-4 hover:underline"
+          >
+            {footer("rules")}
+          </Link>
         </div>
       </footer>
     </>

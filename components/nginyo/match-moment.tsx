@@ -98,8 +98,8 @@ export function MatchMoment({ match, onClose }: { match: MatchMomentData; onClos
         </div>
         <p>{t("body", { name: match.firstName })}</p>
         <div className="flex w-full max-w-80 flex-col gap-3">
-          <Link href="/chats" onClick={onClose} className={buttonVariants()}>
-            {t("seeMatches")}
+          <Link href={`/chats/${matchId}`} onClick={onClose} className={buttonVariants()}>
+            {t("sendMessage")}
           </Link>
           <Button variant="secondary" onClick={onClose}>
             {t("keepLooking")}

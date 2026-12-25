@@ -33,6 +33,32 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"blocks": {
+                  Row: {
+                    "blocked_id": string,"blocker_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_id": string,"blocker_id": string,"created_at"?: string
+                  }
+                  Update: {
+                    "blocked_id"?: string,"blocker_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "blocks_blocked_id_fkey"
+      columns: ["blocked_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blocks_blocker_id_fkey"
+      columns: ["blocker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"consents": {
                   Row: {
                     "accepted_at": string,"id": string,"kind": Database["public"]['Enums']["consent_kind"],"user_id": string,"version": string
@@ -145,6 +171,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"message_flags": {
+                  Row: {
+                    "body": string,"closed_at": string | null,"created_at": string,"id": string,"kinds": (Database["public"]['Enums']["banned_term_kind"])[],"message_id": number | null,"sender_id": string | null,"sender_name": string,"sent_at": string,"status": Database["public"]['Enums']["case_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"kinds": (Database["public"]['Enums']["banned_term_kind"])[],"message_id"?: number | null,"sender_id"?: string | null,"sender_name": string,"sent_at": string,"status"?: Database["public"]['Enums']["case_status"]
+                  }
+                  Update: {
+                    "body"?: string,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"kinds"?: (Database["public"]['Enums']["banned_term_kind"])[],"message_id"?: number | null,"sender_id"?: string | null,"sender_name"?: string,"sent_at"?: string,"status"?: Database["public"]['Enums']["case_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "message_flags_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "message_flags_sender_id_fkey"
+      columns: ["sender_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"messages": {
+                  Row: {
+                    "body": string,"client_id": string,"id": number,"match_id": string,"read_at": string | null,"sender_id": string,"sent_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"client_id": string,"id"?: never,"match_id": string,"read_at"?: string | null,"sender_id": string,"sent_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"client_id"?: string,"id"?: never,"match_id"?: string,"read_at"?: string | null,"sender_id"?: string,"sent_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "messages_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_sender_id_fkey"
+      columns: ["sender_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"photos": {
                   Row: {
                     "created_at": string,"id": string,"position": number,"status": Database["public"]['Enums']["photo_status"],"storage_path": string,"user_id": string
@@ -219,6 +297,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"p256dh": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"p256dh": string,"user_id": string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"p256dh"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reports": {
+                  Row: {
+                    "closed_at": string | null,"created_at": string,"details": string | null,"evidence": NonNullable<Json>,"id": string,"reason": Database["public"]['Enums']["report_reason"],"reported_bio": string | null,"reported_id": string | null,"reported_name": string,"reporter_id": string | null,"status": Database["public"]['Enums']["case_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"created_at"?: string,"details"?: string | null,"evidence"?: NonNullable<Json>,"id"?: string,"reason": Database["public"]['Enums']["report_reason"],"reported_bio"?: string | null,"reported_id"?: string | null,"reported_name": string,"reporter_id"?: string | null,"status"?: Database["public"]['Enums']["case_status"]
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"created_at"?: string,"details"?: string | null,"evidence"?: NonNullable<Json>,"id"?: string,"reason"?: Database["public"]['Enums']["report_reason"],"reported_bio"?: string | null,"reported_id"?: string | null,"reported_name"?: string,"reporter_id"?: string | null,"status"?: Database["public"]['Enums']["case_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_reported_id_fkey"
+      columns: ["reported_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"signup_blocks": {
                   Row: {
                     "blocked_until": string,"created_at": string,"phone_hash": string,"reason": string
@@ -282,7 +406,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "moderation_queue": {
+                  Row: {
+                    "created_at": string | null,"id": string | null,"kind": string | null,"member_id": string | null,"member_name": string | null,"reason": string | null,"urgent": boolean | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             "accounts_to_erase":
@@ -296,8 +428,25 @@ isOneToOne: false
 "age_from":
 { Args: { "p_date_of_birth": string }; Returns: number
                            },
+"block_member":
+{ Args: { "p_member_id": string,"p_user_id": string }; Returns: undefined
+                           },
 "block_underage_signup":
 { Args: { "p_date_of_birth": string,"p_phone_hash": string,"p_user_id": string }; Returns: undefined
+                           },
+"blocked_between":
+{ Args: { "p_a": string,"p_b": string }; Returns: boolean
+                           },
+"blocked_members":
+{ Args: { "p_user_id": string }; Returns: {
+              "blocked_at": string,"first_name": string,"member_id": string
+            }[]
+                           },
+"chat_partner":
+{ Args: { "p_match_id": string,"p_user_id": string }; Returns: string
+                           },
+"close_match":
+{ Args: { "p_a": string,"p_b": string }; Returns: undefined
                            },
 "delete_photo":
 { Args: { "p_photo_id": string,"p_user_id": string }; Returns: string
@@ -319,8 +468,16 @@ isOneToOne: false
 "likes_used_today":
 { Args: { "p_user_id": string }; Returns: number
                            },
+"mark_chat_read":
+{ Args: { "p_match_id": string,"p_user_id": string }; Returns: undefined
+                           },
 "mark_matches_seen":
 { Args: { "p_match_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"member_chats":
+{ Args: { "p_user_id": string }; Returns: {
+              "first_name": string,"is_new": boolean,"is_verified": boolean,"last_at": string,"last_body": string,"last_is_mine": boolean,"match_id": string,"matched_at": string,"member_id": string,"photo_path": string,"unread": number
+            }[]
                            },
 "member_matches":
 { Args: { "p_user_id": string }; Returns: {
@@ -341,8 +498,19 @@ isOneToOne: false
 "open_to_meet":
 { Args: { "p_member_id": string,"p_viewer_id": string }; Returns: boolean
                            },
+"purge_closed_cases":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"push_devices":
+{ Args: { "p_user_id": string }; Returns: {
+              "auth": string,"endpoint": string,"p256dh": string
+            }[]
+                           },
 "record_verification_result":
 { Args: { "p_job_id": string,"p_provider": string,"p_reason": string,"p_status": Database["public"]['Enums']["verification_status"] }; Returns: boolean
+                           },
+"report_member":
+{ Args: { "p_block": boolean,"p_details": string,"p_member_id": string,"p_reason": Database["public"]['Enums']["report_reason"],"p_user_id": string }; Returns: string
                            },
 "request_account_deletion":
 { Args: { "p_user_id": string }; Returns: undefined
@@ -356,9 +524,28 @@ isOneToOne: false
 "save_filters":
 { Args: { "p_all_counties": boolean,"p_county_code": number,"p_max_age": number,"p_min_age": number,"p_show_me": (Database["public"]['Enums']["gender"])[],"p_user_id": string,"p_verified_only": boolean }; Returns: undefined
                            },
+"save_push_subscription":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_id": string }; Returns: undefined
+                           },
 "send_like":
 { Args: { "p_from_id": string,"p_to_id": string }; Returns: string
                            },
+"send_message":
+{ Args: { "p_body": string,"p_client_id": string,"p_match_id": string,"p_sender_id": string }; Returns: {
+              "body": string,
+"client_id": string,
+"id": number,
+"match_id": string,
+"read_at": string | null,
+"sender_id": string,
+"sent_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "messages"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "send_pass":
 { Args: { "p_from_id": string,"p_to_id": string }; Returns: undefined
                            },
@@ -371,14 +558,26 @@ isOneToOne: false
 "shows_gender":
 { Args: { "p_gender": Database["public"]['Enums']["gender"],"p_show_me": (Database["public"]['Enums']["gender"])[] }; Returns: boolean
                            },
+"signal_member":
+{ Args: { "p_event": string,"p_match_id": string,"p_user_id": string }; Returns: undefined
+                           },
 "start_verification":
 { Args: { "p_consent_version": string,"p_job_id": string,"p_photo_id": string,"p_provider": string,"p_user_id": string }; Returns: string
                            },
 "text_rule_break":
 { Args: { "p_text": string }; Returns: Database["public"]['Enums']["banned_term_kind"]
                            },
+"text_rule_breaks":
+{ Args: { "p_text": string }; Returns: (Database["public"]['Enums']["banned_term_kind"])[]
+                           },
 "touch_member":
 { Args: { "p_user_id": string }; Returns: undefined
+                           },
+"unblock_member":
+{ Args: { "p_member_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"unmatch":
+{ Args: { "p_match_id": string,"p_user_id": string }; Returns: undefined
                            },
 "update_profile":
 { Args: { "p_bio": string,"p_first_name": string,"p_gender": Database["public"]['Enums']["gender"],"p_gender_self_described": string,"p_looking_for": (Database["public"]['Enums']["looking_for"])[],"p_show_me": (Database["public"]['Enums']["gender"])[],"p_town_id": string,"p_user_id": string }; Returns: undefined
@@ -391,7 +590,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "banned_term_kind": "contact"|"money"|"sale","consent_kind": "sensitive_data"|"community_rules"|"biometric","gender": "woman"|"man"|"trans_woman"|"trans_man"|"non_binary"|"self_described","looking_for": "relationship"|"casual_dating"|"friendship","member_status": "onboarding"|"active"|"paused"|"suspended"|"banned","photo_status": "pending"|"approved"|"rejected","verification_status": "submitted"|"passed"|"review"|"refused"|"error"
+            "banned_term_kind": "contact"|"money"|"sale","case_status": "open"|"closed","consent_kind": "sensitive_data"|"community_rules"|"biometric","gender": "woman"|"man"|"trans_woman"|"trans_man"|"non_binary"|"self_described","looking_for": "relationship"|"casual_dating"|"friendship","member_status": "onboarding"|"active"|"paused"|"suspended"|"banned","photo_status": "pending"|"approved"|"rejected","report_reason": "under_18"|"selling"|"scam"|"threats"|"harassment"|"explicit"|"other","verification_status": "submitted"|"passed"|"review"|"refused"|"error"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -507,7 +706,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "banned_term_kind": ["contact", "money", "sale"],"consent_kind": ["sensitive_data", "community_rules", "biometric"],"gender": ["woman", "man", "trans_woman", "trans_man", "non_binary", "self_described"],"looking_for": ["relationship", "casual_dating", "friendship"],"member_status": ["onboarding", "active", "paused", "suspended", "banned"],"photo_status": ["pending", "approved", "rejected"],"verification_status": ["submitted", "passed", "review", "refused", "error"]
+            "banned_term_kind": ["contact", "money", "sale"],"case_status": ["open", "closed"],"consent_kind": ["sensitive_data", "community_rules", "biometric"],"gender": ["woman", "man", "trans_woman", "trans_man", "non_binary", "self_described"],"looking_for": ["relationship", "casual_dating", "friendship"],"member_status": ["onboarding", "active", "paused", "suspended", "banned"],"photo_status": ["pending", "approved", "rejected"],"report_reason": ["under_18", "selling", "scam", "threats", "harassment", "explicit", "other"],"verification_status": ["submitted", "passed", "review", "refused", "error"]
           }
         }
 } as const

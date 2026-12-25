@@ -10,7 +10,7 @@ loadEnvConfig(process.cwd());
 /** Local test numbers with the fixed code 123456 (supabase/config.jsonc). */
 export const TEST_CODE = "123456";
 export const testNumber = (n: number) => `0700${String(n).padStart(6, "0")}`;
-/** 1 to 20 can log in; 200 to 299 are for members who only need to exist. */
+/** 1 to 30 can log in; 200 to 299 are for members who only need to exist. */
 const e164 = (n: number) => `+254700${String(n).padStart(6, "0")}`;
 
 export function admin() {
@@ -38,7 +38,14 @@ export async function resetTestNumbers(numbers: number[]) {
   const hashes = numbers.map((n) =>
     createHmac("sha256", process.env.PHONE_HASH_SECRET!).update(e164(n)).digest("hex"),
   );
-  await db.from("signup_blocks").delete().in("phone_hash", hashes);
+  // In parts: the list goes in the URL, which has a length limit
+  for (let i = 0; i < hashes.length; i += 50) {
+    const { error: blockError } = await db
+      .from("signup_blocks")
+      .delete()
+      .in("phone_hash", hashes.slice(i, i + 50));
+    if (blockError) throw blockError;
+  }
 }
 
 export async function profileFor(n: number) {
@@ -79,6 +86,7 @@ export async function signIn(page: Page, n: number) {
 }
 
 export async function expectNoA11yViolations(page: Page) {
+  await expect(page).toHaveTitle(/Nginyo/); // arrives just after a navigation
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .exclude("iframe") // Cloudflare's bot check

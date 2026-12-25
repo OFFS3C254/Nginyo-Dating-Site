@@ -4,6 +4,10 @@ create extension if not exists pgtap with schema extensions;
 
 select no_plan();
 
+-- Rows left by browser tests or by hand; all of this is rolled back
+delete from public.reports;
+delete from public.message_flags;
+
 select policies_are('public', 'messages', array['Members can read messages in their open matches']);
 select policies_are('public', 'blocks', array['Members can read the blocks they made']);
 select policies_are('public', 'reports', array[]::name[]);

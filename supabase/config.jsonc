@@ -237,9 +237,11 @@
       // Number of sessions that can be refreshed in a 5 minute interval per IP address.
       "token_refresh": 150,
       // Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
-      "sign_in_sign_ups": 30,
+      // High on purpose for local browser tests. Hosted projects set their own limit.
+      "sign_in_sign_ups": 300,
       // Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
-      "token_verifications": 30,
+      // High on purpose for local browser tests. Hosted projects set their own limit.
+      "token_verifications": 300,
       // Number of Web3 logins that can be made in a 5 minute interval per IP address.
       "web3": 30
     },
@@ -340,7 +342,17 @@
         "254700000017": "123456",
         "254700000018": "123456",
         "254700000019": "123456",
-        "254700000020": "123456"
+        "254700000020": "123456",
+        "254700000021": "123456",
+        "254700000022": "123456",
+        "254700000023": "123456",
+        "254700000024": "123456",
+        "254700000025": "123456",
+        "254700000026": "123456",
+        "254700000027": "123456",
+        "254700000028": "123456",
+        "254700000029": "123456",
+        "254700000030": "123456"
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.

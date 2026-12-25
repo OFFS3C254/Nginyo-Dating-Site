@@ -6,6 +6,7 @@
 import { execSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { generateVAPIDKeys } from "web-push";
 
 const FILE = ".env.local";
 const read = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
@@ -25,6 +26,12 @@ function fill(key, value) {
 fill("SEND_SMS_HOOK_SECRET", `v1,whsec_${randomBytes(32).toString("base64")}`);
 fill("PHONE_HASH_SECRET", randomBytes(32).toString("hex"));
 fill("CRON_SECRET", randomBytes(32).toString("hex"));
+// Push notifications: the two keys belong together
+if (!get("VAPID_PUBLIC_KEY") && !get("VAPID_PRIVATE_KEY")) {
+  const keys = generateVAPIDKeys();
+  fill("VAPID_PUBLIC_KEY", keys.publicKey);
+  fill("VAPID_PRIVATE_KEY", keys.privateKey);
+}
 fill("NEXT_PUBLIC_SITE_URL", "http://localhost:3000");
 // Cloudflare's public "always passes" test keys
 fill("TURNSTILE_SITE_KEY", "1x00000000000000000000AA");

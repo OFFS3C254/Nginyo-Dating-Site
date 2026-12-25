@@ -68,7 +68,7 @@ A match needs two likes, and a message needs a verified sender. Every chat has b
 5. **Send a message.** It arrives in real time if the other person is online, otherwise as a push notification.
    - A message with contact details in the first 10 messages of a chat, or with a price, rate, payment request or selling words at any time, is still sent, but a copy goes to the moderators’ queue.
    - Notifications say only that there is a new match or message, never who or what.
-6. **Unmatch, block or report** from the chat menu at any time. Block and unmatch remove the chat for both sides at once; a report also asks for a reason, offers to block in the same step, and goes to moderators. Unmatching is final.
+6. **Unmatch, block or report** from the chat menu at any time. Block and unmatch remove the chat for both sides at once; a report also asks for a reason, offers to block in the same step, and goes to moderators. Unmatching is final. For 30 days after a match ends, each can still report or block the other from Settings, whoever ended it.
 
 ## Premium upgrade by M-Pesa
 
@@ -89,16 +89,18 @@ flowchart TD
   I -->|try again| C
 ```
 
+PayHero’s callbacks aren’t signed, so a callback never starts Premium by itself: it makes the server ask PayHero for the payment’s status, and only that answer counts. The waiting screen asks too, every 20 seconds, and an hourly job checks payments still pending. After a day without an answer a payment is marked unconfirmed; a later confirmation still counts.
+
 The waiting screen shows “Check your phone and enter your M-Pesa PIN” with a countdown. A payment confirmed after the member left the screen still starts Premium, and a push notification tells them.
 
 ## Plan expiry and renewal
 
-Premium never renews by itself. A scheduled job runs every hour to send reminders and end expired plans.
+Premium never renews by itself. Premium is on exactly until its end time, whatever the scheduled jobs do. A job runs every hour to send reminders, between 8:00 and 20:00 Kenyan time.
 
 1. **3 days before expiry:** SMS and push “Your Premium ends on \[date\]. Renew with M-Pesa.” with a link to `/premium`.
 2. **1 day before expiry:** the same reminder again.
 3. **Member renews early:** the new plan starts when the current one ends, so no paid days are lost.
-4. **Expiry time passes:** the plan is marked expired, Free limits apply again, and a banner on Discover offers renewal.
+4. **Expiry time passes:** Free limits apply again, Premium filters are kept but do nothing, matches and chats stay, and a banner on Discover offers renewal for 14 days.
 5. **Admin changes a price:** members already on a plan keep what they paid for; the new price applies from their next purchase.
 
 ## Moderation

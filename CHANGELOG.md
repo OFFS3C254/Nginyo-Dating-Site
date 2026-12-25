@@ -37,3 +37,8 @@ All notable changes members or moderators would notice. Newest release first.
 - A report that a match may be under 18 suspends that account until a moderator has looked
 - Notifications for new matches and messages, off until you turn them on; they never show names or what was written
 - Safety page with tips for meeting and Kenyan emergency numbers, linked from every chat
+- Report or block someone for 30 days after a match ends, even if they unmatched first
+- Premium, paid by M-Pesa: choose a plan, approve on your phone, and it starts once the payment is confirmed. It never renews on its own; paying early adds the new plan to the end
+- With Premium: unlimited likes, the full list of who likes you with like back, undo your last pass, and filters for distance, looking for and active in the last 7 days
+- SMS receipt for each payment, and reminders 3 days and 1 day before Premium ends, never at night
+- Discover offers a renewal for 14 days after Premium ends

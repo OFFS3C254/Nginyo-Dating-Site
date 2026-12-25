@@ -94,9 +94,20 @@ First time with Playwright: `pnpm exec playwright install chromium`.
 
 ## Testing payments and webhooks locally
 
-Arrives with Phase 5. The plan: start a tunnel (`ngrok http 3000` or Cloudflare Tunnel), set
-`PAYHERO_CALLBACK_URL` in `.env.local` to `https://<tunnel>/api/payhero/callback`, then make a
-KES 1 test payment and watch Premium start only after the callback.
+Without PayHero keys, a local stand-in is used and no money moves. The number you "pay" from decides
+the outcome: **0700 000 901** cancels, **902** has too little money, **903** never answers, **904** is
+refused, and any other Kenyan number pays after about 5 seconds.
+
+For a real KES 1 payment:
+
+1. Fill in `PAYHERO_API_USERNAME`, `PAYHERO_API_PASSWORD` and `PAYHERO_CHANNEL_ID` in `.env.local`.
+2. Start a tunnel (`ngrok http 3000` or Cloudflare Tunnel) and set `PAYHERO_CALLBACK_URL` to
+   `https://<tunnel>/api/payhero/callback`.
+3. In Supabase Studio, set the price of one plan to 1, then restart `pnpm dev` and pay at `/premium`.
+4. Pay once and cancel once: only the paid one may start Premium. Put the price back.
+
+The hourly job (`/api/cron/premium`) checks payments whose callback never came and sends reminders.
+Locally, call it with `Authorization: Bearer <CRON_SECRET>`. Hourly jobs need a paid Vercel plan.
 
 ## Project rules
 

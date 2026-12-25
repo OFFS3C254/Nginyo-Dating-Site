@@ -14,6 +14,9 @@ const valid = {
   maxAge: "100",
   county: "mine",
   verifiedOnly: false,
+  maxDistanceKm: null,
+  lookingFor: [],
+  activeRecently: false,
 };
 
 describe("filtersSchema", () => {
@@ -37,6 +40,11 @@ describe("filtersSchema", () => {
     expect(filtersSchema.safeParse({ ...valid, showMe: [] }).success).toBe(false);
   });
 
+  it("offers only the listed distances", () => {
+    expect(filtersSchema.safeParse({ ...valid, maxDistanceKm: "10" }).success).toBe(true);
+    expect(filtersSchema.safeParse({ ...valid, maxDistanceKm: "1" }).success).toBe(false);
+  });
+
   it("refuses anything else as a county", () => {
     expect(filtersSchema.safeParse({ ...valid, county: "everywhere" }).success).toBe(false);
   });
@@ -50,11 +58,16 @@ it("reads the form, with the top age meaning no upper limit", () => {
   form.set("maxAge", String(MAX_AGE_CHOICES.at(-1)));
   form.set("county", "all");
   form.set("verifiedOnly", "on");
+  form.set("maxDistanceKm", "25");
+  form.append("lookingFor", "friendship");
   expect(filtersSchema.parse(filtersFromForm(form))).toEqual({
     showMe: ["woman", "non_binary"],
     minAge: 25,
     maxAge: MAX_AGE,
     county: "all",
     verifiedOnly: true,
+    maxDistanceKm: 25,
+    lookingFor: ["friendship"],
+    activeRecently: false,
   });
 });

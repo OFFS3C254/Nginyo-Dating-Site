@@ -30,7 +30,7 @@ export function SafetyMenu({
   /** Only in a chat: adds "Unmatch". */
   matchId?: string;
   /** Where to go once this person is out of reach. */
-  leaveTo: "/chats" | "/discover";
+  leaveTo: "/chats" | "/discover" | "/settings/past-matches";
   variant: "icon" | "button";
 }) {
   const t = useTranslations("SafetyMenu");
@@ -49,6 +49,7 @@ export function SafetyMenu({
     const gone = step === "blocked" || step === "reportedAndBlocked";
     go(null);
     if (gone) router.replace(leaveTo);
+    if (gone || step === "reported") router.refresh(); // when already on that page
   };
 
   function run(action: () => Promise<SafetyResult>, onDone: () => void) {

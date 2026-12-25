@@ -35,7 +35,18 @@ async function ChatScreen({ params }: { params: Promise<{ id: string }> }) {
         <header className="flex h-16 items-center px-2">{back}</header>
         <main className="flex flex-1 flex-col px-4 pb-12">
           <h1 className="sr-only">{t("title")}</h1>
-          <EmptyState title={t("closedTitle")} body={t("closedBody")} />
+          <EmptyState
+            title={t("closedTitle")}
+            body={t("closedBody")}
+            action={
+              <Link
+                href="/settings/past-matches"
+                className="flex min-h-11 items-center font-semibold text-jacaranda underline"
+              >
+                {t("closedReport")}
+              </Link>
+            }
+          />
         </main>
       </>
     );

@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { SlidersHorizontal } from "lucide-react";
 
@@ -8,12 +9,13 @@ import { Chip, ChipGroup, FieldError, FormAlert, inputClass } from "@/components
 import { Sheet } from "@/components/nginyo/sheet";
 import { Button } from "@/components/ui/button";
 import {
+  DISTANCES_KM,
   MAX_AGE,
   MAX_AGE_CHOICES,
   MIN_AGE_CHOICES,
   type FiltersData,
 } from "@/lib/validation/filters";
-import { SHOW_ME } from "@/lib/validation/onboarding";
+import { LOOKING_FOR, SHOW_ME } from "@/lib/validation/onboarding";
 import { saveFilters, type FiltersResult } from "./actions";
 
 /** Opens the filters: an icon in the header, or a full button when the deck is empty. */
@@ -63,7 +65,7 @@ function FiltersForm({ filters, onSaved }: { filters: FiltersData; onSaved: () =
     if ("saved" in result && result.saved) onSaved();
     return result;
   }, {});
-  const { values, ownCounty, otherCounties } = filters;
+  const { values, ownCounty, otherCounties, premium } = filters;
   const errors = state.fieldErrors ?? {};
   const ageError = {
     "aria-invalid": errors.age ? true : undefined,
@@ -163,6 +165,57 @@ function FiltersForm({ filters, onSaved }: { filters: FiltersData; onSaved: () =
           defaultChecked={values.verifiedOnly}
         />
       </ChipGroup>
+
+      {premium ? (
+        <>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="maxDistanceKm" className="font-semibold">
+              {t("distance")}
+            </label>
+            <select
+              id="maxDistanceKm"
+              name="maxDistanceKm"
+              defaultValue={values.maxDistanceKm ?? ""}
+              className={inputClass}
+            >
+              <option value="">{t("anyDistance")}</option>
+              {DISTANCES_KM.map((km) => (
+                <option key={km} value={km}>
+                  {t("within", { km })}
+                </option>
+              ))}
+            </select>
+          </div>
+          <ChipGroup id="filterLookingFor" legend={t("lookingFor")} hint={t("lookingForHint")}>
+            {LOOKING_FOR.map((value) => (
+              <Chip
+                key={value}
+                type="checkbox"
+                name="lookingFor"
+                value={value}
+                label={basics(`lookingForOptions.${value}`)}
+                defaultChecked={values.lookingFor.includes(value)}
+              />
+            ))}
+          </ChipGroup>
+          <ChipGroup id="filterActive" legend={t("activity")}>
+            <Chip
+              type="checkbox"
+              name="activeRecently"
+              value="on"
+              label={t("activeRecently")}
+              defaultChecked={values.activeRecently}
+            />
+          </ChipGroup>
+        </>
+      ) : (
+        <p className="rounded-control border border-line p-3">
+          {t("premiumOnly")}{" "}
+          <Link href="/premium" className="font-semibold text-jacaranda underline">
+            {t("seePremium")}
+          </Link>
+        </p>
+      )}
 
       <p className="text-small text-ink-muted">{t("bothWays")}</p>
 

@@ -8,13 +8,18 @@ import { FormStatus } from "@/components/nginyo/form";
 import { ProfileView } from "@/components/nginyo/profile-view";
 import { buttonVariants } from "@/components/ui/button";
 import { requireLiveMember } from "@/lib/auth/member";
+import { loadPremium } from "@/lib/premium";
+import { formatDate } from "@/lib/premium/format";
 import { loadOwnProfile } from "@/lib/profile/own";
 
 async function OwnProfile({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const member = await requireLiveMember();
   const { saved } = await searchParams;
   const t = await getTranslations("Profile");
-  const { view } = await loadOwnProfile(member.id);
+  const [{ view }, premium] = await Promise.all([
+    loadOwnProfile(member.id),
+    loadPremium(member.id),
+  ]);
   return (
     <div className="flex flex-col gap-6">
       <FormStatus>{saved ? t("saved") : undefined}</FormStatus>
@@ -28,6 +33,16 @@ async function OwnProfile({ searchParams }: { searchParams: Promise<{ saved?: st
           </Link>
         </p>
       )}
+      <p className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-line bg-surface p-3">
+        <span>
+          {premium.active && premium.endsAt
+            ? t("premiumUntil", { date: formatDate(premium.endsAt) })
+            : t("premiumOffer")}
+        </span>
+        <Link href="/premium" className="flex min-h-11 items-center font-semibold text-jacaranda">
+          {t(premium.active ? "premiumRenew" : "premiumSee")}
+        </Link>
+      </p>
       <div className="flex flex-col gap-3">
         <Link href="/profile/edit" className={buttonVariants()}>
           {t("edit")}

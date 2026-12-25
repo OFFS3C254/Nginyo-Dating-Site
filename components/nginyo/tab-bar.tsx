@@ -45,7 +45,7 @@ function Bar({ pathname, chatsDot }: { pathname: string | null; chatsDot?: React
             pathname !== null &&
             (pathname === href ||
               pathname.startsWith(`${href}/`) ||
-              (key === "profile" && pathname.startsWith("/settings")));
+              (key === "profile" && /^\/(settings|premium)(\/|$)/.test(pathname)));
           return (
             <li key={key}>
               <Link

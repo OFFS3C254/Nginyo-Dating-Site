@@ -10,8 +10,8 @@ const FOREVER = "9999-12-31";
  * Erases accounts deleted more than 30 days ago (docs/04): photo files,
  * then the login, which removes every row that belongs to it. The number of
  * a suspended or banned member is kept as a keyed hash, so they can't come
- * back under a new account. Payment records will be kept as the law
- * requires once they exist (Phase 5).
+ * back under a new account. Payment records stay, without the member,
+ * as the law requires.
  */
 export async function eraseDueAccounts(limit = 50): Promise<{ erased: number; failed: number }> {
   const admin = createSupabaseAdminClient();

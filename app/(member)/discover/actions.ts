@@ -64,6 +64,19 @@ export async function sendPass(id: string): Promise<{ ok: boolean }> {
   return { ok: !error };
 }
 
+/** Takes back the last pass. Premium only, checked in the database. */
+export async function undoPass(id: string): Promise<{ ok: boolean }> {
+  const member = await requireLiveMember();
+  const to = memberId.safeParse(id);
+  if (!to.success || !(await allowed(member.id))) return { ok: false };
+  const { data, error } = await createSupabaseAdminClient().rpc("undo_pass", {
+    p_user_id: member.id,
+    p_member_id: to.data,
+  });
+  if (error) console.error("Undoing a pass failed:", error.code);
+  return { ok: data === true };
+}
+
 export async function loadMoreCards(exclude: string[]): Promise<DeckCard[] | null> {
   const member = await requireLiveMember();
   const ids = z.array(memberId).max(200).safeParse(exclude);
@@ -101,6 +114,10 @@ export async function saveFilters(_prev: FiltersResult, form: FormData): Promise
     p_all_counties: f.county === "all",
     p_county_code: f.county === "mine" || f.county === "all" ? null! : Number(f.county),
     p_verified_only: f.verifiedOnly,
+    // Ignored by the database without Premium
+    p_max_distance_km: f.maxDistanceKm ?? undefined,
+    p_looking_for: f.lookingFor,
+    p_active_recently: f.activeRecently,
   });
   if (error) {
     console.error("Saving filters failed:", error.code);

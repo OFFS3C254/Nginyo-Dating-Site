@@ -8,6 +8,7 @@ import { requireLiveMember } from "@/lib/auth/member";
 import { loadDeck } from "@/lib/discovery/deck";
 import { loadFilters } from "@/lib/discovery/filters";
 import { loadMatchMoment } from "@/lib/matches";
+import { loadPremium } from "@/lib/premium";
 import { Deck } from "./deck";
 import { FiltersButton } from "./filters-button";
 
@@ -49,19 +50,24 @@ async function DiscoverContent() {
     );
   }
 
-  const [filters, cards, newMatch] = await Promise.all([
+  const [filters, cards, newMatch, premium] = await Promise.all([
     loadFilters(member.id),
     loadDeck(member.id),
     loadMatchMoment(member.id),
+    loadPremium(member.id),
   ]);
   return (
     <>
-      {verifyBanner}
+      {verifyBanner ??
+        (premium.justEnded ? (
+          <Banner text={t("premiumEnded")} href="/premium" action={t("renew")} />
+        ) : null)}
       <Deck
         // Different filters are a different deck
-        key={JSON.stringify([filters.values, filters.ownCounty])}
+        key={JSON.stringify([filters.values, filters.ownCounty, filters.premium])}
         initialCards={cards}
         newMatch={newMatch}
+        premium={premium.active}
         changeFilters={<FiltersButton variant="button" filters={filters} />}
       />
     </>

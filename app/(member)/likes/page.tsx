@@ -7,16 +7,22 @@ import { AppShell } from "@/components/nginyo/auth-shell";
 import { EmptyState } from "@/components/nginyo/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { requireLiveMember } from "@/lib/auth/member";
-import { countWaitingLikes } from "@/lib/matches";
+import { countWaitingLikes, loadLikers } from "@/lib/matches";
+import { loadPremium } from "@/lib/premium";
+import { Likers } from "./likers";
 
 /**
  * Free members see how many people like them, not who. The tiles are only
- * drawings: no one's photo, blurred or not, is sent to the browser. The
- * full list comes with Premium (Phase 5).
+ * drawings: no one's photo, blurred or not, is sent to the browser. Premium
+ * members get the list.
  */
 async function LikesContent() {
   const member = await requireLiveMember();
   const t = await getTranslations("Likes");
+  if ((await loadPremium(member.id)).active) {
+    const likers = await loadLikers(member.id);
+    return <Likers people={likers} />;
+  }
   const count = await countWaitingLikes(member.id);
   if (count === 0) return <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />;
 
@@ -36,7 +42,13 @@ async function LikesContent() {
           </li>
         ))}
       </ul>
-      <Link href="/discover" className={buttonVariants()}>
+      <div className="flex flex-col gap-3">
+        <p>{t("premiumBody")}</p>
+        <Link href="/premium" className={buttonVariants()}>
+          {t("seePremium")}
+        </Link>
+      </div>
+      <Link href="/discover" className={buttonVariants({ variant: "secondary" })}>
         {t("goToDiscover")}
       </Link>
     </div>

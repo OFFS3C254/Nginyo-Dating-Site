@@ -12,17 +12,19 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 async function Notice({ searchParams }: { searchParams: PageProps<"/blocked">["searchParams"] }) {
   const t = await getTranslations("Blocked");
   const { reason } = await searchParams;
-  const member = reason === "age" ? null : await getMember();
+  const member = reason === "age" || reason === "deleted" ? null : await getMember();
   const status = member?.progress.status;
 
   const [title, body] =
     reason === "age"
       ? [t("ageTitle"), t("ageBody")]
-      : status === "suspended"
-        ? [t("suspendedTitle"), t("suspendedBody")]
-        : status === "banned"
-          ? [t("bannedTitle"), t("bannedBody")]
-          : [t("title"), t("otherBody")];
+      : reason === "deleted"
+        ? [t("deletedTitle"), t("deletedBody")]
+        : status === "suspended"
+          ? [t("suspendedTitle"), t("suspendedBody")]
+          : status === "banned"
+            ? [t("bannedTitle"), t("bannedBody")]
+            : [t("title"), t("otherBody")];
 
   return (
     <div className="flex flex-col gap-6">

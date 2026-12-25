@@ -24,6 +24,8 @@ function fill(key, value) {
 
 fill("SEND_SMS_HOOK_SECRET", `v1,whsec_${randomBytes(32).toString("base64")}`);
 fill("PHONE_HASH_SECRET", randomBytes(32).toString("hex"));
+fill("CRON_SECRET", randomBytes(32).toString("hex"));
+fill("NEXT_PUBLIC_SITE_URL", "http://localhost:3000");
 // Cloudflare's public "always passes" test keys
 fill("TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
 fill("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA");

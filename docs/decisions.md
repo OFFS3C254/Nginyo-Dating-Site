@@ -2,6 +2,21 @@
 
 One entry per hard-to-reverse choice, newest first.
 
+## 2026-12-19: Selfie compared with the main photo by Smile ID
+Decision: the selfie check uses Smile ID SmartSelfie Compare: a live selfie (with Smile ID's liveness steps) compared with the member's first approved photo. The member gives a surname for the check, which goes to Smile ID only and isn't stored, and ticks a biometric consent, recorded in `consents`.
+Why: it stops people verifying with someone else's face, which a liveness-only check can't. Smile ID requires a surname.
+Consequence: Nginyo never stores selfies, but Smile ID does: their sample consent shows about 5 years in Ireland, and their docs show no way to delete images. Before launch, agree retention and deletion with Smile ID, and say so in the privacy policy. The privacy policy must be online at NEXT_PUBLIC_SITE_URL/privacy, because Smile ID is sent that link.
+
+## 2026-12-19: Verification results only from Smile ID's status API
+Decision: a result is saved only after our server asks Smile ID for the job's status. A callback only prompts that check. The callback's signature covers a timestamp, not the body, so the body is never trusted for the result.
+Why: the Verified seal must never depend on what a browser or a forged callback says, the same rule as for payments.
+Consequence: results arrive by polling while the member waits, on their next visit to /verify, or by callback once the site has a public https address.
+
+## 2026-12-19: Deleted accounts kept hidden for 30 days, then erased
+Decision: deleting an account (confirmed by SMS code) hides it at once and ends every session. A daily job erases it after 30 days: photos, then the login, which removes every row that belongs to it. Logging in within 30 days offers a restore. The number of a suspended or banned member is kept as a keyed hash so they can't rejoin.
+Why: members who change their mind can come back, and moderators keep evidence for open reports for a while, within docs/04's "within 30 days".
+Consequence: the job runs on Vercel Cron (vercel.json) with CRON_SECRET. Payment records will need to survive erasure (Phase 5), so they must not cascade from the login.
+
 ## 2026-12-18: Only the server writes member data
 Decision: members can read their own rows through the API but never write them. The server checks the session, then calls database functions with the service role (save_basics, add_photo, finish_onboarding and others).
 Why: the age check, the photo check and the status rules then can't be skipped by calling Supabase directly from a browser.

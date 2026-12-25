@@ -2,12 +2,20 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 
-import { canOpen, nextPath, type MemberPath, type MemberProgress } from "@/lib/onboarding/steps";
+import {
+  canOpen,
+  LIVE,
+  nextPath,
+  type MemberPath,
+  type MemberProgress,
+} from "@/lib/onboarding/steps";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type Member = {
   id: string;
   phone: string; // E.164, for the member's own screens only
+  firstName: string | null;
+  isVerified: boolean;
   progress: MemberProgress;
   path: MemberPath;
 };
@@ -24,7 +32,11 @@ export const getMember = cache(async (): Promise<Member | null> => {
   if (!user) return null;
 
   const [profile, privateDetails, photos] = await Promise.all([
-    supabase.from("profiles").select("status").eq("id", user.id).maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("status, first_name, is_verified, deleted_at")
+      .eq("id", user.id)
+      .maybeSingle(),
     supabase.from("profile_private").select("user_id").eq("user_id", user.id).maybeSingle(),
     supabase
       .from("photos")
@@ -38,12 +50,15 @@ export const getMember = cache(async (): Promise<Member | null> => {
 
   const progress: MemberProgress = {
     status: profile.data?.status ?? null,
+    deleted: Boolean(profile.data?.deleted_at),
     hasDateOfBirth: privateDetails.data !== null,
     usablePhotos: photos.count ?? 0,
   };
   return {
     id: user.id,
     phone: user.phone ? `+${user.phone.replace(/^\+/, "")}` : "",
+    firstName: profile.data?.first_name ?? null,
+    isVerified: profile.data?.is_verified ?? false,
     progress,
     path: nextPath(progress),
   };
@@ -58,4 +73,17 @@ export async function requireMemberOn(page: MemberPath): Promise<Member> {
   if (!member) redirect("/signup");
   if (!canOpen(member.path, page)) redirect(member.path);
   return member;
+}
+
+/** Photos can be changed from onboarding step 2 on, and by live members. */
+export async function requirePhotoEditor(): Promise<Member> {
+  const member = await getMember();
+  if (!member) redirect("/signup");
+  if (member.path !== LIVE && !canOpen(member.path, "/onboarding/photos")) redirect(member.path);
+  return member;
+}
+
+/** For the member app: finished onboarding, not blocked or deleted. */
+export function requireLiveMember(): Promise<Member> {
+  return requireMemberOn(LIVE);
 }

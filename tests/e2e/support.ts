@@ -12,7 +12,7 @@ export const TEST_CODE = "123456";
 export const testNumber = (n: number) => `07000000${String(n).padStart(2, "0")}`;
 const e164 = (n: number) => `+2547000000${String(n).padStart(2, "0")}`;
 
-function admin() {
+export function admin() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
@@ -73,6 +73,8 @@ export async function signIn(page: Page, n: number) {
   await page.getByLabel("Digit 1 of 6").fill("1");
   await page.getByLabel("Digit 1 of 6").fill(TEST_CODE);
   await page.getByRole("button", { name: "Continue" }).click();
+  // Logged in once the code screen is left behind
+  await page.waitForURL((url) => !url.pathname.startsWith("/signup"));
 }
 
 export async function expectNoA11yViolations(page: Page) {
@@ -94,4 +96,63 @@ export function birthDate(years: number, days = 0) {
     month: String(date.getMonth() + 1),
     year: String(date.getFullYear()),
   };
+}
+
+/**
+ * A member who has finished onboarding (2 approved photos), made straight in
+ * the database so tests can start from Discover. Sign in with signIn().
+ */
+export async function seedLiveMember(
+  n: number,
+  {
+    firstName = "Akinyi",
+    town = "Westlands",
+    photos = 2,
+  }: { firstName?: string; town?: string; photos?: number } = {},
+) {
+  const db = admin();
+  const { data: created, error } = await db.auth.admin.createUser({
+    phone: e164(n).slice(1),
+    phone_confirm: true,
+  });
+  if (error) throw error;
+  const id = created.user.id;
+  const { data: townRow } = await db.from("towns").select("id").eq("name", town).limit(1).single();
+  const check = (r: { error: unknown }) => {
+    if (r.error) throw r.error;
+  };
+  check(
+    await db.rpc("save_basics", {
+      p_user_id: id,
+      p_first_name: firstName,
+      p_date_of_birth: "1996-05-20",
+      p_gender: "woman",
+      p_gender_self_described: null,
+      p_show_me: ["man"],
+      p_looking_for: ["relationship"],
+      p_town_id: townRow!.id,
+      p_consent_version: "test",
+    }),
+  );
+  for (let i = 0; i < photos; i++) {
+    const photoId = crypto.randomUUID();
+    const webp = await sharp({
+      create: {
+        width: 600,
+        height: 800,
+        channels: 3,
+        background: { r: 150, g: 120 + i * 10, b: 100 },
+      },
+    })
+      .webp()
+      .toBuffer();
+    check(
+      await db.storage
+        .from("photos")
+        .upload(`${id}/${photoId}.webp`, webp, { contentType: "image/webp" }),
+    );
+    check(await db.rpc("add_photo", { p_user_id: id, p_photo_id: photoId, p_status: "approved" }));
+  }
+  check(await db.rpc("finish_onboarding", { p_user_id: id, p_rules_version: "test" }));
+  return id;
 }

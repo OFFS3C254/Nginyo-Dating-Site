@@ -6,6 +6,7 @@ export type MemberStatus = "onboarding" | "active" | "paused" | "suspended" | "b
 
 export type MemberProgress = {
   status: MemberStatus | null; // null: no profile yet
+  deleted: boolean; // asked to delete; can restore within 30 days
   hasDateOfBirth: boolean;
   usablePhotos: number; // approved or waiting for a check
 };
@@ -14,10 +15,16 @@ export const MIN_PHOTOS = 2;
 export const MAX_PHOTOS = 6;
 
 export type MemberPath =
-  "/onboarding/basics" | "/onboarding/photos" | "/onboarding/rules" | "/discover" | "/blocked";
+  | "/onboarding/basics"
+  | "/onboarding/photos"
+  | "/onboarding/rules"
+  | "/discover"
+  | "/restore"
+  | "/blocked";
 
 export function nextPath(progress: MemberProgress): MemberPath {
   if (progress.status === "suspended" || progress.status === "banned") return "/blocked";
+  if (progress.deleted) return "/restore";
   if (progress.status === "active" || progress.status === "paused") return "/discover";
   if (progress.status === null || !progress.hasDateOfBirth) return "/onboarding/basics";
   if (progress.usablePhotos < MIN_PHOTOS) return "/onboarding/photos";
@@ -25,6 +32,9 @@ export function nextPath(progress: MemberProgress): MemberPath {
 }
 
 const ORDER: MemberPath[] = ["/onboarding/basics", "/onboarding/photos", "/onboarding/rules"];
+
+/** The member app (Discover, profile, settings, verify) is open to these. */
+export const LIVE: MemberPath = "/discover";
 
 /**
  * Whether a member on `current` may open `wanted`: earlier onboarding steps

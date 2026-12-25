@@ -83,17 +83,17 @@ nginyo/
 
 ## Database tables
 
-Twenty-two tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, phone number, verification results) are readable only by the member themselves and staff.
+Twenty-two tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, phone number, verification results) are readable only by the member themselves and staff. Other members see a profile only through `member_profile()`, which gives an age, the area and approved photos.
 
 | Table | Holds | Key rules |
 | --- | --- | --- |
-| `profiles` | Name, gender, who they want to see, looking for, bio, town, status (onboarding, active, paused, suspended, banned), verified flag. Location comes from the town | Others see only public fields of active, verified-or-not profiles; never date of birth or phone |
+| `profiles` | Name, gender, who they want to see, looking for, bio, town, status (onboarding, active, paused, suspended, banned), verified flag, hide distance, deleted at. Location comes from the town | Others see only public fields of active, verified-or-not profiles; never date of birth or phone |
 | `profile_private` | Date of birth, kept apart because row-level security protects rows, not columns | Member reads own; written once by the server; a database trigger refuses under-18 dates and any change |
 | `counties`, `towns` | Counties open for sign-up, and the areas in them with an approximate centre point | Members read open ones; staff edit |
 | `consents` | What a member agreed to (sensitive data, community rules), which wording version, when | Member reads own; insert only, by the server |
 | `signup_blocks` | Keyed hash of a phone number blocked as under 18, until the day they turn 18 | Server only |
 | `photos` | Storage path, order, moderation status | Only approved photos are visible to others |
-| `verifications` | Smile ID job, result, date | Member and staff only |
+| `verifications` | Smile ID job, result (submitted, passed, review, refused, error), reason, which photo was compared, date. No images | Member reads own; written only by the server from Smile ID's answer; 3 tries a day |
 | `likes` | From, to, created at; passes stored with a flag | A member reads only likes they gave; Premium reads likes received |
 | `matches` | The two members, created at, unmatched at | Only the two members |
 | `messages` | Match, sender, body, sent at, read at, flagged | Only the two members of the match; insert only when sender is verified |
@@ -103,7 +103,7 @@ Twenty-two tables in Supabase Postgres, each with row-level security on from its
 | `subscriptions` | Member, plan, starts, ends, status | Member reads own; written only by the payment callback or staff |
 | `payments` | Member, plan, amount, phone, PayHero reference, M-Pesa receipt, status, raw callback | Member reads own; server writes; refunds by staff |
 | `app_settings` | Free daily likes, reminder days and other admin-set values | Staff edit |
-| `banned_terms` | Word or pattern, category, action | Staff only |
+| `banned_terms` | Word or phrase and its kind (contact, money, sale). Patterns for phone numbers, links, handles and prices are in `text_rule_break()` | Staff only; checked by the database when a bio is saved |
 | `moderation_actions` | Staff member, target, action, reason, date | Staff read; insert only |
 | `staff` | User, role (owner, admin, moderator) | Owner manages |
 | `audit_log` | Who did what to which record, when | Insert only; owner reads |
@@ -114,6 +114,9 @@ Twenty-two tables in Supabase Postgres, each with row-level security on from its
 These go in `.env.local` on your PC and in Vercel and Supabase settings later. The repository only ever holds `.env.example` with empty values.
 
 ```
+# Site (the public https address, for callbacks and links)
+NEXT_PUBLIC_SITE_URL=
+
 # Supabase
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
@@ -143,6 +146,9 @@ SMILEID_ENVIRONMENT=sandbox
 SIGHTENGINE_API_USER=
 SIGHTENGINE_API_SECRET=
 ANTHROPIC_API_KEY=
+
+# Scheduled jobs (Vercel Cron sends it; erases deleted accounts daily)
+CRON_SECRET=
 
 # Notifications, security, analytics
 VAPID_PUBLIC_KEY=

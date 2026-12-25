@@ -29,7 +29,10 @@ export async function proxy(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getClaims();
-  const isMemberPage = /^\/(onboarding|discover)(\/|$)/.test(request.nextUrl.pathname);
+  const isMemberPage =
+    /^\/(onboarding|discover|likes|chats|profile|u|settings|verify|restore)(\/|$)/.test(
+      request.nextUrl.pathname,
+    );
 
   if (isMemberPage) {
     // Member pages are private: never indexed, never cached by the browser.
@@ -47,5 +50,17 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/onboarding/:path*", "/discover/:path*", "/signup/:path*", "/blocked"],
+  matcher: [
+    "/onboarding/:path*",
+    "/discover/:path*",
+    "/likes/:path*",
+    "/chats/:path*",
+    "/profile/:path*",
+    "/u/:path*",
+    "/settings/:path*",
+    "/verify/:path*",
+    "/restore/:path*",
+    "/signup/:path*",
+    "/blocked",
+  ],
 };

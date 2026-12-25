@@ -29,6 +29,11 @@ jobs:
       - name: Database security tests (pgTAP)
         run: pnpm supabase test db
 
+      # Catches what the dev server allows but a production build refuses
+      - name: Production build
+        if: github.event_name == 'pull_request'
+        run: pnpm build
+
       - name: Playwright journeys at 360 px
         if: github.event_name == 'pull_request'
         run: |

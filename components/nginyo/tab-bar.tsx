@@ -1,0 +1,68 @@
+"use client";
+
+import { Suspense } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Heart, Layers, MessageCircle, UserRound } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+const TABS = [
+  { href: "/discover", key: "discover", Icon: Layers },
+  { href: "/likes", key: "likes", Icon: Heart },
+  { href: "/chats", key: "chats", Icon: MessageCircle },
+  { href: "/profile", key: "profile", Icon: UserRound },
+] as const;
+
+/**
+ * 64 px bottom tab bar (docs/05). The current page is read inside Suspense,
+ * so pages with dynamic URLs can still prerender; the fallback is the same
+ * bar with no tab marked.
+ */
+export function TabBar() {
+  return (
+    <Suspense fallback={<Bar pathname={null} />}>
+      <CurrentBar />
+    </Suspense>
+  );
+}
+
+function CurrentBar() {
+  return <Bar pathname={usePathname()} />;
+}
+
+function Bar({ pathname }: { pathname: string | null }) {
+  const t = useTranslations("Tabs");
+  return (
+    <nav
+      aria-label={t("label")}
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+    >
+      <ul className="mx-auto grid h-16 max-w-[480px] grid-cols-4">
+        {TABS.map(({ href, key, Icon }) => {
+          const active =
+            pathname !== null &&
+            (pathname === href ||
+              pathname.startsWith(`${href}/`) ||
+              (key === "profile" && pathname.startsWith("/settings")));
+          return (
+            <li key={key}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-full flex-col items-center justify-center gap-1 rounded-control text-small font-semibold",
+                  active ? "text-jacaranda" : "text-ink-muted hover:text-ink",
+                )}
+              >
+                <Icon aria-hidden="true" className="size-6" strokeWidth={active ? 2.4 : 2} />
+                {t(key)}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

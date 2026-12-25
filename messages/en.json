@@ -201,7 +201,8 @@
       "tooMany": "Too many uploads. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "keepTwo": "Your profile needs at least 2 photos.",
       "unavailable": "Something went wrong saving the photo. Please try again."
-    }
+    },
+    "editTitle": "Your photos"
   },
   "Rules": {
     "title": "Community rules",
@@ -237,7 +238,11 @@
     "title": "Discover",
     "emptyTitle": "No one new nearby right now",
     "emptyBody": "Your profile is ready. Meeting people opens here soon, so check back.",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "verifyBanner": "Verify your selfie to send messages. It takes about a minute.",
+    "verifyAction": "Verify now",
+    "pausedBanner": "Your account is paused, so others can't see you.",
+    "pausedAction": "Unpause"
   },
   "Blocked": {
     "title": "You can't use Nginyo",
@@ -249,6 +254,185 @@
     "bannedBody": "Your account broke the community rules and has been closed.",
     "otherBody": "This number can't be used on Nginyo right now.",
     "home": "Back to the home page",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "deletedTitle": "Your account is deleted",
+    "deletedBody": "Your profile is hidden now, and everything will be erased in 30 days. Changed your mind? Log in before then to restore it."
+  },
+  "Selfie": {
+    "title": "Verify your selfie",
+    "intro": "Take a quick selfie and we'll check it matches your main photo. It takes about a minute.",
+    "benefits": "Verified members get a green seal on their profile, and only verified members can send messages.",
+    "lastName": "Surname",
+    "lastNameHint": "Only used for this check. It isn't shown on your profile and Nginyo doesn't keep it.",
+    "consent": "I agree that Smile ID, our verification partner, can use my selfie and main photo to check that I'm a real person and that the photos match.",
+    "start": "Take my selfie",
+    "sending": "Sending your selfie",
+    "notNow": "Not now",
+    "tips": "Find good light, take off sunglasses and look straight at the camera.",
+    "camera": {
+      "title": "Your selfie",
+      "preview": "Camera preview",
+      "take": "Take selfie",
+      "cancel": "Cancel",
+      "starting": "Starting the camera",
+      "denied": "Allow camera access in your browser settings, then try again.",
+      "missing": "We couldn't find a camera on this device. Try on your phone."
+    },
+    "checking": {
+      "title": "Checking your selfie",
+      "body": "This usually takes under a minute. You can leave this page, and we'll keep checking.",
+      "slow": "This is taking longer than usual. We'll keep checking, so you can carry on and come back later."
+    },
+    "passed": {
+      "title": "You're verified",
+      "body": "Your profile now shows the green Verified seal.",
+      "action": "Go to Discover"
+    },
+    "review": {
+      "title": "A person is checking your selfie",
+      "body": "We couldn't decide automatically, so a moderator will look at it, usually within a day. You can carry on using Nginyo meanwhile.",
+      "action": "Go to Discover"
+    },
+    "refused": {
+      "title": "Your selfie didn't match",
+      "body": "We couldn't match your selfie to your main photo. Use good light, face the camera, and make sure your main photo shows your face clearly.",
+      "spoof": "It looked like a photo of a screen or a printed picture. Take a live selfie of yourself."
+    },
+    "error": {
+      "title": "The check didn't finish",
+      "body": "Something went wrong on our side. Please try again."
+    },
+    "triesLeft": "You can try {count, plural, one {# more time} other {# more times}} today.",
+    "limit": {
+      "title": "Try again tomorrow",
+      "body": "You've tried 3 times today. You can try again tomorrow."
+    },
+    "noPhoto": {
+      "title": "Your photos are still being checked",
+      "body": "You can verify once one of your photos is approved. A moderator will look at them soon.",
+      "action": "Go to Discover"
+    },
+    "unavailable": {
+      "title": "Selfie checks aren't available right now",
+      "body": "Please try again later.",
+      "action": "Go to Discover"
+    },
+    "errors": {
+      "lastName": "Enter your surname using letters only.",
+      "consent": "Tick the box to agree, so we can check your selfie.",
+      "unreadable": "We couldn't read that selfie. Please take it again.",
+      "limit": "You've tried 3 times today. You can try again tomorrow.",
+      "unavailable": "Selfie checks aren't available right now. Please try again later.",
+      "sendFailed": "We couldn't send your selfie. Check your connection and try again."
+    }
+  },
+  "Seal": {
+    "label": "Verified",
+    "title": "What Verified means",
+    "body": "This member took a live selfie that matched their main photo. It shows they're a real person, but always take care when you meet someone new.",
+    "close": "Close"
+  },
+  "Tabs": {
+    "label": "Main",
+    "discover": "Discover",
+    "likes": "Likes",
+    "chats": "Chats",
+    "profile": "Profile"
+  },
+  "Likes": {
+    "title": "Likes",
+    "emptyTitle": "No likes yet",
+    "emptyBody": "When someone likes you, they'll show up here."
+  },
+  "Chats": {
+    "title": "Chats",
+    "emptyTitle": "No chats yet",
+    "emptyBody": "When you match with someone, you can chat with them here."
+  },
+  "Profile": {
+    "preview": "This is how others see your profile.",
+    "notVerified": "Verify your selfie to get the Verified seal and send messages.",
+    "verify": "Verify now",
+    "edit": "Edit profile",
+    "photos": "Edit photos",
+    "photosDone": "Done",
+    "settings": "Settings",
+    "saved": "Your profile is saved."
+  },
+  "ProfileView": {
+    "nameAge": "{name}, {age}",
+    "photoAlt": "{name}, photo {n}",
+    "pending": "Waiting for a check",
+    "area": "Area",
+    "place": "{town}, {county}",
+    "nearby": "Nearby",
+    "distance": "About {km} km away",
+    "gender": "Gender",
+    "about": "About",
+    "lookingFor": "Looking for",
+    "unavailableTitle": "This profile isn't available",
+    "unavailableBody": "They may have paused or deleted their account.",
+    "back": "Back to Discover"
+  },
+  "EditProfile": {
+    "title": "Edit profile",
+    "intro": "Changes show on your profile straight away. Your date of birth can't be changed.",
+    "bio": "About you",
+    "bioHint": "A few lines about you and what you enjoy. Keep contact details out until you've matched.",
+    "bioCount": "{count} of {max} characters",
+    "submit": "Save changes",
+    "cancel": "Cancel",
+    "errors": {
+      "bioLength": "Keep it to 300 characters or fewer.",
+      "bio": {
+        "contact": "Keep phone numbers, links and social media handles out of your bio. You can share them once you've matched and feel ready.",
+        "money": "Your bio can't mention money or prices.",
+        "sale": "Nothing is for sale on Nginyo. Take out anything about rates, services, sponsors or paying to meet."
+      },
+      "unavailable": "We couldn't save your profile just now. Please try again."
+    }
+  },
+  "Settings": {
+    "title": "Settings",
+    "visibility": "Who can see you",
+    "pause": "Pause my account",
+    "pauseHint": "You're hidden from Discover and Likes. Your chats stay. Unpause any time.",
+    "hideDistance": "Hide my distance",
+    "hideDistanceHint": "Others see your area, but not how far away you are.",
+    "account": "Account",
+    "loggedInAs": "Logged in as {phone}",
+    "delete": "Delete my account"
+  },
+  "DeleteAccount": {
+    "title": "Delete your account",
+    "points": {
+      "hidden": "Your profile disappears from Nginyo straight away.",
+      "erased": "Everything, including your photos, is erased after 30 days.",
+      "restore": "Changed your mind? Log in within 30 days to restore your account.",
+      "payments": "Payment records are kept for as long as the law requires."
+    },
+    "confirmIntro": "To confirm it's you, we'll send a code to {phone}.",
+    "botCheck": "Checking you're a person",
+    "send": "Send me a code",
+    "sending": "Sending the code",
+    "sent": "We sent a 6-digit code to {phone}.",
+    "codeLabel": "SMS code",
+    "submit": "Delete my account",
+    "deleting": "Deleting your account",
+    "cancel": "Keep my account",
+    "errors": {
+      "code": "Enter the 6-digit code from the SMS.",
+      "wrong": "That code isn't right. Check the SMS and try again.",
+      "expired": "That code has run out. Go back and ask for a new one.",
+      "tooMany": "Too many tries. Wait 15 minutes, then try again.",
+      "unavailable": "We couldn't delete your account just now. Please try again."
+    }
+  },
+  "Restore": {
+    "title": "Your account is being deleted",
+    "body": "Your profile is hidden. Everything will be erased on {date}. Restore your account to carry on where you left off.",
+    "submit": "Restore my account",
+    "restoring": "Restoring your account",
+    "unavailable": "We couldn't restore your account. Please try again."
   }
 }

@@ -2,6 +2,21 @@
 
 One entry per hard-to-reverse choice, newest first.
 
+## 2026-12-25: Discovery works both ways
+Decision: a member sees someone only if each fits the other's "Show me" and age range (public.open_to_meet). A like is checked against the other person's choices again when it is sent. County and verified only are the viewer's own filters and don't work both ways.
+Why: fewer unwanted likes, which matters most for women's safety and comfort.
+Consequence: each member sees fewer people than with one-way filters. Blocking (Phase 4) is added in the same function.
+
+## 2026-12-25: Self-described genders are shown under "Non-binary people and other genders"
+Decision: "Show me" has one choice covering non-binary members and members who described their own gender.
+Why: without it, members who described their own gender would never appear to anyone.
+Consequence: people who had already chosen "Non-binary people" now see both.
+
+## 2026-12-25: Likes received are a count, never a blurred photo
+Decision: free members are sent only the number of people who like them. The blurred tiles are drawings. Someone the member passed still counts.
+Why: a blurred photo can be un-blurred or its link opened, and a number that dropped after a pass would show who it was.
+Consequence: the list for Premium (Phase 5) needs its own server check that Premium is active.
+
 ## 2026-12-19: Selfie compared with the main photo by Smile ID
 Decision: the selfie check uses Smile ID SmartSelfie Compare: a live selfie (with Smile ID's liveness steps) compared with the member's first approved photo. The member gives a surname for the check, which goes to Smile ID only and isn't stored, and ticks a biometric consent, recorded in `consents`.
 Why: it stops people verifying with someone else's face, which a liveness-only check can't. Smile ID requires a surname.

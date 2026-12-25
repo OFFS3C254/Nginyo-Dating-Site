@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "env:local": "node scripts/setup-env.mjs",
+    "seed:members": "node scripts/seed-members.mjs",
     "db:types": "supabase gen types typescript --schema public > lib/supabase/database.types.ts"
   },
   "dependencies": {

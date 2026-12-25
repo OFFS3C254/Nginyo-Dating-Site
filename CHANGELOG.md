@@ -19,6 +19,14 @@ All notable changes members or moderators would notice. Newest release first.
 - Bios can't contain phone numbers, links, handles, prices or anything offered for sale
 - Other members' profiles show an age, never a date of birth, with only approved photos and an approximate distance
 - Tapping the Verified seal explains what it means
-- A tab bar for Discover, Likes, Chats and Profile (Likes and Chats are empty for now)
+- A tab bar for Discover, Likes, Chats and Profile
 - Settings: pause your account, hide your distance, log out
 - Delete your account with an SMS code: hidden at once, erased after 30 days, and you can restore it before then
+- Discover: a deck of people nearby. Swipe or use the buttons to like or pass; a pass hides someone for 30 days
+- You only see people who would also want to see you, by gender and age
+- Filters: who to see, age, county and verified members only
+- "Show me" now offers "Non-binary people and other genders", so members who describe their own gender can be found
+- A daily like limit for free members, set by admins, that resets at midnight Nairobi time
+- "It's a match" when two people like each other, and a list of matches in Chats
+- Likes shows how many people like you, not who
+- While your account is paused, Discover shows no one and you can't like

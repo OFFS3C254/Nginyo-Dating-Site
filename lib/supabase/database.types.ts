@@ -67,6 +67,84 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"discovery_filters": {
+                  Row: {
+                    "all_counties": boolean,"county_code": number | null,"max_age": number,"min_age": number,"updated_at": string,"user_id": string,"verified_only": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "all_counties"?: boolean,"county_code"?: number | null,"max_age"?: number,"min_age"?: number,"updated_at"?: string,"user_id": string,"verified_only"?: boolean
+                  }
+                  Update: {
+                    "all_counties"?: boolean,"county_code"?: number | null,"max_age"?: number,"min_age"?: number,"updated_at"?: string,"user_id"?: string,"verified_only"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "discovery_filters_county_code_fkey"
+      columns: ["county_code"]
+isOneToOne: false
+      referencedRelation: "counties"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "discovery_filters_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"likes": {
+                  Row: {
+                    "created_at": string,"from_id": string,"is_pass": boolean,"to_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"from_id": string,"is_pass"?: boolean,"to_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"from_id"?: string,"is_pass"?: boolean,"to_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "likes_from_id_fkey"
+      columns: ["from_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "likes_to_id_fkey"
+      columns: ["to_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"matches": {
+                  Row: {
+                    "a_seen_at": string | null,"b_seen_at": string | null,"created_at": string,"id": string,"member_a": string,"member_b": string,"unmatched_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "a_seen_at"?: string | null,"b_seen_at"?: string | null,"created_at"?: string,"id"?: string,"member_a": string,"member_b": string,"unmatched_at"?: string | null
+                  }
+                  Update: {
+                    "a_seen_at"?: string | null,"b_seen_at"?: string | null,"created_at"?: string,"id"?: string,"member_a"?: string,"member_b"?: string,"unmatched_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "matches_member_a_fkey"
+      columns: ["member_a"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "matches_member_b_fkey"
+      columns: ["member_b"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"photos": {
                   Row: {
                     "created_at": string,"id": string,"position": number,"status": Database["public"]['Enums']["photo_status"],"storage_path": string,"user_id": string
@@ -123,14 +201,14 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "bio": string | null,"created_at": string,"deleted_at": string | null,"first_name": string,"gender": Database["public"]['Enums']["gender"],"gender_self_described": string | null,"hide_distance": boolean,"id": string,"is_verified": boolean,"looking_for": (Database["public"]['Enums']["looking_for"])[],"onboarded_at": string | null,"show_me": (Database["public"]['Enums']["gender"])[],"status": Database["public"]['Enums']["member_status"],"town_id": string,"updated_at": string
+                    "bio": string | null,"created_at": string,"deleted_at": string | null,"first_name": string,"gender": Database["public"]['Enums']["gender"],"gender_self_described": string | null,"hide_distance": boolean,"id": string,"is_verified": boolean,"last_active_at": string,"looking_for": (Database["public"]['Enums']["looking_for"])[],"onboarded_at": string | null,"show_me": (Database["public"]['Enums']["gender"])[],"status": Database["public"]['Enums']["member_status"],"town_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "bio"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"first_name": string,"gender": Database["public"]['Enums']["gender"],"gender_self_described"?: string | null,"hide_distance"?: boolean,"id": string,"is_verified"?: boolean,"looking_for": (Database["public"]['Enums']["looking_for"])[],"onboarded_at"?: string | null,"show_me": (Database["public"]['Enums']["gender"])[],"status"?: Database["public"]['Enums']["member_status"],"town_id": string,"updated_at"?: string
+                    "bio"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"first_name": string,"gender": Database["public"]['Enums']["gender"],"gender_self_described"?: string | null,"hide_distance"?: boolean,"id": string,"is_verified"?: boolean,"last_active_at"?: string,"looking_for": (Database["public"]['Enums']["looking_for"])[],"onboarded_at"?: string | null,"show_me": (Database["public"]['Enums']["gender"])[],"status"?: Database["public"]['Enums']["member_status"],"town_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "bio"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"first_name"?: string,"gender"?: Database["public"]['Enums']["gender"],"gender_self_described"?: string | null,"hide_distance"?: boolean,"id"?: string,"is_verified"?: boolean,"looking_for"?: (Database["public"]['Enums']["looking_for"])[],"onboarded_at"?: string | null,"show_me"?: (Database["public"]['Enums']["gender"])[],"status"?: Database["public"]['Enums']["member_status"],"town_id"?: string,"updated_at"?: string
+                    "bio"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"first_name"?: string,"gender"?: Database["public"]['Enums']["gender"],"gender_self_described"?: string | null,"hide_distance"?: boolean,"id"?: string,"is_verified"?: boolean,"last_active_at"?: string,"looking_for"?: (Database["public"]['Enums']["looking_for"])[],"onboarded_at"?: string | null,"show_me"?: (Database["public"]['Enums']["gender"])[],"status"?: Database["public"]['Enums']["member_status"],"town_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -215,11 +293,19 @@ isOneToOne: false
 "add_photo":
 { Args: { "p_photo_id": string,"p_status": Database["public"]['Enums']["photo_status"],"p_user_id": string }; Returns: undefined
                            },
+"age_from":
+{ Args: { "p_date_of_birth": string }; Returns: number
+                           },
 "block_underage_signup":
 { Args: { "p_date_of_birth": string,"p_phone_hash": string,"p_user_id": string }; Returns: undefined
                            },
 "delete_photo":
 { Args: { "p_photo_id": string,"p_user_id": string }; Returns: string
+                           },
+"discovery_deck":
+{ Args: { "p_exclude"?: (string)[],"p_limit": number,"p_viewer_id": string }; Returns: {
+              "age": number,"county": string,"distance_km": number,"first_name": string,"id": string,"is_verified": boolean,"photo_paths": (string)[],"town": string
+            }[]
                            },
 "finish_onboarding":
 { Args: { "p_rules_version": string,"p_user_id": string }; Returns: undefined
@@ -229,6 +315,17 @@ isOneToOne: false
                            },
 "is_plain_name":
 { Args: { "max_length": number,"value": string }; Returns: boolean
+                           },
+"likes_used_today":
+{ Args: { "p_user_id": string }; Returns: number
+                           },
+"mark_matches_seen":
+{ Args: { "p_match_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"member_matches":
+{ Args: { "p_user_id": string }; Returns: {
+              "first_name": string,"is_new": boolean,"is_verified": boolean,"match_id": string,"matched_at": string,"member_id": string,"photo_path": string
+            }[]
                            },
 "member_profile":
 { Args: { "p_member_id": string,"p_viewer_id": string }; Returns: {
@@ -240,6 +337,9 @@ isOneToOne: false
                            },
 "nairobi_today":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"open_to_meet":
+{ Args: { "p_member_id": string,"p_viewer_id": string }; Returns: boolean
                            },
 "record_verification_result":
 { Args: { "p_job_id": string,"p_provider": string,"p_reason": string,"p_status": Database["public"]['Enums']["verification_status"] }; Returns: boolean
@@ -253,11 +353,23 @@ isOneToOne: false
 "save_basics":
 { Args: { "p_consent_version": string,"p_date_of_birth": string,"p_first_name": string,"p_gender": Database["public"]['Enums']["gender"],"p_gender_self_described": string,"p_looking_for": (Database["public"]['Enums']["looking_for"])[],"p_show_me": (Database["public"]['Enums']["gender"])[],"p_town_id": string,"p_user_id": string }; Returns: undefined
                            },
+"save_filters":
+{ Args: { "p_all_counties": boolean,"p_county_code": number,"p_max_age": number,"p_min_age": number,"p_show_me": (Database["public"]['Enums']["gender"])[],"p_user_id": string,"p_verified_only": boolean }; Returns: undefined
+                           },
+"send_like":
+{ Args: { "p_from_id": string,"p_to_id": string }; Returns: string
+                           },
+"send_pass":
+{ Args: { "p_from_id": string,"p_to_id": string }; Returns: undefined
+                           },
 "set_hide_distance":
 { Args: { "p_hide": boolean,"p_user_id": string }; Returns: undefined
                            },
 "set_paused":
 { Args: { "p_paused": boolean,"p_user_id": string }; Returns: undefined
+                           },
+"shows_gender":
+{ Args: { "p_gender": Database["public"]['Enums']["gender"],"p_show_me": (Database["public"]['Enums']["gender"])[] }; Returns: boolean
                            },
 "start_verification":
 { Args: { "p_consent_version": string,"p_job_id": string,"p_photo_id": string,"p_provider": string,"p_user_id": string }; Returns: string
@@ -265,11 +377,17 @@ isOneToOne: false
 "text_rule_break":
 { Args: { "p_text": string }; Returns: Database["public"]['Enums']["banned_term_kind"]
                            },
+"touch_member":
+{ Args: { "p_user_id": string }; Returns: undefined
+                           },
 "update_profile":
 { Args: { "p_bio": string,"p_first_name": string,"p_gender": Database["public"]['Enums']["gender"],"p_gender_self_described": string,"p_looking_for": (Database["public"]['Enums']["looking_for"])[],"p_show_me": (Database["public"]['Enums']["gender"])[],"p_town_id": string,"p_user_id": string }; Returns: undefined
                            },
 "verification_blocker":
 { Args: { "p_user_id": string }; Returns: string
+                           },
+"waiting_likes_count":
+{ Args: { "p_user_id": string }; Returns: number
                            }
           }
           Enums: {

@@ -83,7 +83,7 @@ nginyo/
 
 ## Database tables
 
-Twenty-two tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, phone number, verification results) are readable only by the member themselves and staff. Other members see a profile only through `member_profile()`, which gives an age, the area and approved photos.
+Twenty-three tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, phone number, verification results) are readable only by the member themselves and staff. Other members see a profile only through `member_profile()`, which gives an age, the area and approved photos.
 
 | Table | Holds | Key rules |
 | --- | --- | --- |
@@ -94,8 +94,9 @@ Twenty-two tables in Supabase Postgres, each with row-level security on from its
 | `signup_blocks` | Keyed hash of a phone number blocked as under 18, until the day they turn 18 | Server only |
 | `photos` | Storage path, order, moderation status | Only approved photos are visible to others |
 | `verifications` | Smile ID job, result (submitted, passed, review, refused, error), reason, which photo was compared, date. No images | Member reads own; written only by the server from Smile ID's answer; 3 tries a day |
-| `likes` | From, to, created at; passes stored with a flag | A member reads only likes they gave; Premium reads likes received |
-| `matches` | The two members, created at, unmatched at | Only the two members |
+| `likes` | From, to, created at; passes stored with a flag | A member reads only likes they gave; free members get a count of likes received, Premium the list (Phase 5) |
+| `discovery_filters` | Age range, county (own, one or all), verified only. Who to see stays in `profiles.show_me` | Member reads own; written by the server; never below 18 |
+| `matches` | The two members, created at, unmatched at, when each has seen it | Only the two members, until unmatched; neither can read whether the other has seen it |
 | `messages` | Match, sender, body, sent at, read at, flagged | Only the two members of the match; insert only when sender is verified |
 | `blocks` | Who blocked whom | Blocked pairs never appear to each other anywhere |
 | `reports` | Reporter, reported member, reason, details, status | Reporter can create; staff read and act |

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -20,19 +20,19 @@ const TABS = [
  * so pages with dynamic URLs can still prerender; the fallback is the same
  * bar with no tab marked.
  */
-export function TabBar() {
+export function TabBar({ chatsDot }: { chatsDot?: ReactNode }) {
   return (
-    <Suspense fallback={<Bar pathname={null} />}>
-      <CurrentBar />
+    <Suspense fallback={<Bar pathname={null} chatsDot={chatsDot} />}>
+      <CurrentBar chatsDot={chatsDot} />
     </Suspense>
   );
 }
 
-function CurrentBar() {
-  return <Bar pathname={usePathname()} />;
+function CurrentBar({ chatsDot }: { chatsDot?: ReactNode }) {
+  return <Bar pathname={usePathname()} chatsDot={chatsDot} />;
 }
 
-function Bar({ pathname }: { pathname: string | null }) {
+function Bar({ pathname, chatsDot }: { pathname: string | null; chatsDot?: ReactNode }) {
   const t = useTranslations("Tabs");
   return (
     <nav
@@ -56,7 +56,11 @@ function Bar({ pathname }: { pathname: string | null }) {
                   active ? "text-jacaranda" : "text-ink-muted hover:text-ink",
                 )}
               >
-                <Icon aria-hidden="true" className="size-6" strokeWidth={active ? 2.4 : 2} />
+                <span className="relative">
+                  <Icon aria-hidden="true" className="size-6" strokeWidth={active ? 2.4 : 2} />
+                  {/* Not while Chats is open: the new ones are on screen */}
+                  {key === "chats" && !active ? chatsDot : null}
+                </span>
                 {t(key)}
               </Link>
             </li>

@@ -59,6 +59,11 @@ aren't available.
 **Erasing deleted accounts** runs daily in production (Vercel Cron). Locally, call it yourself:
 `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/erase-accounts`.
 
+**People in Discover:** `pnpm seed:members` adds 30 made-up members with drawn photos to the local
+database (phone numbers +254 700 000 1xx, no login). To see a match, sign up with a test number, then
+run `pnpm seed:members 0700000001` with that number: everyone who fits likes you, so liking them back
+is a match. It refuses any database that isn't on this computer.
+
 **Rate limits** use Upstash Redis when it is set up, or memory in development. Under `pnpm start`
 (production mode) without Upstash, sign-up and uploads are refused on purpose.
 
@@ -77,6 +82,7 @@ Moderator and owner accounts arrive with the admin dashboard in Phase 6.
 | `pnpm test:e2e`                      | Playwright at 360 × 800 (`tests/e2e`); uses `pnpm dev` if running    |
 | `pnpm format`                        | Prettier                                                             |
 | `pnpm env:local`                     | Fills in `.env.local` with local secrets and Supabase keys           |
+| `pnpm seed:members`                  | Adds made-up members to the local database                           |
 | `pnpm db:types`                      | Regenerates `lib/supabase/database.types.ts` from the local database |
 | `pnpm supabase start`                | Starts local Supabase in Docker                                      |
 | `pnpm supabase stop`                 | Stops it                                                             |

@@ -1,25 +1,55 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { UserRound } from "lucide-react";
 
 import { AppShell } from "@/components/nginyo/auth-shell";
 import { EmptyState } from "@/components/nginyo/empty-state";
+import { buttonVariants } from "@/components/ui/button";
 import { requireLiveMember } from "@/lib/auth/member";
+import { countWaitingLikes } from "@/lib/matches";
 
-async function Guard({ children }: { children: React.ReactNode }) {
-  await requireLiveMember();
-  return children;
+/**
+ * Free members see how many people like them, not who. The tiles are only
+ * drawings: no one's photo, blurred or not, is sent to the browser. The
+ * full list comes with Premium (Phase 5).
+ */
+async function LikesContent() {
+  const member = await requireLiveMember();
+  const t = await getTranslations("Likes");
+  const count = await countWaitingLikes(member.id);
+  if (count === 0) return <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />;
+
+  return (
+    <div className="flex flex-col gap-6 pt-4">
+      <div className="flex flex-col gap-2">
+        <h2 className="font-display text-h2 font-semibold">{t("count", { count })}</h2>
+        <p className="text-ink-muted">{t("countBody")}</p>
+      </div>
+      <ul aria-hidden="true" className="grid grid-cols-3 gap-3">
+        {Array.from({ length: Math.min(count, 6) }, (_, i) => (
+          <li
+            key={i}
+            className="grid aspect-[3/4] place-items-center rounded-card bg-jacaranda-mist text-jacaranda"
+          >
+            <UserRound className="size-12 opacity-40 blur-[3px]" fill="currentColor" />
+          </li>
+        ))}
+      </ul>
+      <Link href="/discover" className={buttonVariants()}>
+        {t("goToDiscover")}
+      </Link>
+    </div>
+  );
 }
 
-/** Arrives in Phase 3 (likes) and Phase 4 (chats). Empty for now. */
-export default async function Page() {
+export default async function LikesPage() {
   const t = await getTranslations("Likes");
   return (
     <AppShell tabs>
       <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
       <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
-        <Guard>
-          <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
-        </Guard>
+        <LikesContent />
       </Suspense>
     </AppShell>
   );

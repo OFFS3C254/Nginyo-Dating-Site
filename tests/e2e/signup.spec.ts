@@ -23,7 +23,7 @@ async function fillBasics(page: Page, dob: { day: string; month: string; year: s
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-test("an adult gets from phone number to an empty Discover screen", async ({ page }) => {
+test("an adult gets from phone number to Discover", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/signup");
   await expectNoA11yViolations(page);
@@ -67,7 +67,12 @@ test("an adult gets from phone number to an empty Discover screen", async ({ pag
   await expect(page.getByRole("heading", { name: "Verify your selfie" })).toBeVisible();
   await page.getByRole("link", { name: "Not now" }).click();
   await expect(page).toHaveURL(/\/discover$/);
-  await expect(page.getByRole("heading", { name: "No one new nearby right now" })).toBeVisible();
+  // Empty, or the first card if the local database has seeded members
+  await expect(
+    page
+      .getByRole("heading", { name: "No one new nearby right now" })
+      .or(page.getByRole("button", { name: /^Like / })),
+  ).toBeVisible();
   await expectNoA11yViolations(page);
 
   const profile = await profileFor(1);

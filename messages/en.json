@@ -154,7 +154,7 @@
       "man": "Men",
       "trans_woman": "Trans women",
       "trans_man": "Trans men",
-      "non_binary": "Non-binary people"
+      "non_binary": "Non-binary people and other genders"
     },
     "lookingForOptions": {
       "relationship": "A relationship",
@@ -237,12 +237,55 @@
   "Discover": {
     "title": "Discover",
     "emptyTitle": "No one new nearby right now",
-    "emptyBody": "Your profile is ready. Meeting people opens here soon, so check back.",
-    "logOut": "Log out",
+    "emptyBody": "Change your filters to see more people, or check back later.",
     "verifyBanner": "Verify your selfie to send messages. It takes about a minute.",
     "verifyAction": "Verify now",
     "pausedBanner": "Your account is paused, so others can't see you.",
-    "pausedAction": "Unpause"
+    "pausedAction": "Unpause",
+    "pausedTitle": "Discover is paused too",
+    "pausedBody": "Unpause your account to see new people and like them.",
+    "pass": "Pass on {name}",
+    "like": "Like {name}",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "nowShowing": "Now showing {name}, {age}",
+    "failed": "That didn't go through. Check your connection and try again.",
+    "unavailable": "{name} isn't available any more.",
+    "matchedPlain": "You and {name} like each other. Find them in Chats.",
+    "limitTitle": "No likes left today",
+    "limitBody": "You've used today's {limit, plural, one {# like} other {# likes}}. They reset at midnight, Nairobi time. You can keep looking and passing until then.",
+    "limitClose": "Keep looking"
+  },
+  "Filters": {
+    "title": "Filters",
+    "change": "Change filters",
+    "age": "Age",
+    "from": "From",
+    "to": "To",
+    "oldest": "65 and over",
+    "county": "County",
+    "mine": "My county ({county})",
+    "all": "All open counties",
+    "verification": "Verification",
+    "verifiedOnly": "Verified members only",
+    "bothWays": "You see people who would also want to see you, by gender and age.",
+    "submit": "Show people",
+    "errors": {
+      "showMe": "Choose at least one.",
+      "age": "The first age can't be higher than the second.",
+      "unavailable": "We couldn't save your filters just now. Please try again."
+    }
+  },
+  "Match": {
+    "title": "It's a match",
+    "body": "You and {name} like each other.",
+    "myPhoto": "Your photo",
+    "theirPhoto": "Photo of {name}",
+    "seeMatches": "See your matches",
+    "keepLooking": "Keep looking"
+  },
+  "Sheet": {
+    "close": "Close"
   },
   "Blocked": {
     "title": "You can't use Nginyo",
@@ -329,25 +372,31 @@
   "Seal": {
     "label": "Verified",
     "title": "What Verified means",
-    "body": "This member took a live selfie that matched their main photo. It shows they're a real person, but always take care when you meet someone new.",
-    "close": "Close"
+    "body": "This member took a live selfie that matched their main photo. It shows they're a real person, but always take care when you meet someone new."
   },
   "Tabs": {
     "label": "Main",
     "discover": "Discover",
     "likes": "Likes",
     "chats": "Chats",
-    "profile": "Profile"
+    "profile": "Profile",
+    "newMatch": "New match"
   },
   "Likes": {
     "title": "Likes",
     "emptyTitle": "No likes yet",
-    "emptyBody": "When someone likes you, they'll show up here."
+    "emptyBody": "When someone likes you, they'll show up here.",
+    "count": "{count, plural, one {# person likes you} other {# people like you}}",
+    "countBody": "When you like them back in Discover, it's a match.",
+    "goToDiscover": "Go to Discover"
   },
   "Chats": {
     "title": "Chats",
     "emptyTitle": "No chats yet",
-    "emptyBody": "When you match with someone, you can chat with them here."
+    "emptyBody": "When you match with someone, you can chat with them here.",
+    "matches": "Your matches",
+    "new": "New match",
+    "soon": "You both like each other. Chatting opens here soon; for now, take a look at their profiles."
   },
   "Profile": {
     "preview": "This is how others see your profile.",

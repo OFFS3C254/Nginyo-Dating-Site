@@ -9,8 +9,9 @@ loadEnvConfig(process.cwd());
 
 /** Local test numbers with the fixed code 123456 (supabase/config.jsonc). */
 export const TEST_CODE = "123456";
-export const testNumber = (n: number) => `07000000${String(n).padStart(2, "0")}`;
-const e164 = (n: number) => `+2547000000${String(n).padStart(2, "0")}`;
+export const testNumber = (n: number) => `0700${String(n).padStart(6, "0")}`;
+/** 1 to 20 can log in; 200 to 299 are for members who only need to exist. */
+const e164 = (n: number) => `+254700${String(n).padStart(6, "0")}`;
 
 export function admin() {
   return createClient(
@@ -108,7 +109,18 @@ export async function seedLiveMember(
     firstName = "Akinyi",
     town = "Westlands",
     photos = 2,
-  }: { firstName?: string; town?: string; photos?: number } = {},
+    gender = "woman",
+    showMe = ["man"],
+    age,
+  }: {
+    firstName?: string;
+    town?: string;
+    photos?: number;
+    gender?: string;
+    showMe?: string[];
+    /** Also the only age they want to meet, so parallel tests never meet each other. */
+    age?: number;
+  } = {},
 ) {
   const db = admin();
   const { data: created, error } = await db.auth.admin.createUser({
@@ -125,10 +137,10 @@ export async function seedLiveMember(
     await db.rpc("save_basics", {
       p_user_id: id,
       p_first_name: firstName,
-      p_date_of_birth: "1996-05-20",
-      p_gender: "woman",
+      p_date_of_birth: age ? `${new Date().getFullYear() - age}-01-01` : "1996-05-20",
+      p_gender: gender,
       p_gender_self_described: null,
-      p_show_me: ["man"],
+      p_show_me: showMe,
       p_looking_for: ["relationship"],
       p_town_id: townRow!.id,
       p_consent_version: "test",
@@ -154,5 +166,18 @@ export async function seedLiveMember(
     check(await db.rpc("add_photo", { p_user_id: id, p_photo_id: photoId, p_status: "approved" }));
   }
   check(await db.rpc("finish_onboarding", { p_user_id: id, p_rules_version: "test" }));
+  if (age) {
+    check(
+      await db.rpc("save_filters", {
+        p_user_id: id,
+        p_show_me: showMe,
+        p_min_age: age,
+        p_max_age: age,
+        p_all_counties: false,
+        p_county_code: null,
+        p_verified_only: false,
+      }),
+    );
+  }
   return id;
 }

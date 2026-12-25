@@ -2,6 +2,21 @@
 
 One entry per hard-to-reverse choice, newest first.
 
+## 2026-12-25: Copies of reported and flagged messages kept for 90 days after a case closes
+Decision: a report keeps a copy of the last 50 messages between the two members, and a flagged message is copied too. The copies outlive the chat and the accounts, and are erased 90 days after a moderator closes the case.
+Why: unmatching or deleting an account must not wipe the evidence.
+Consequence: the privacy policy must say so, and the lawyer should confirm the period before launch. Messages in a closed chat are hidden from both members at once, but the rows stay until one of the accounts is erased; the privacy policy must cover that too.
+
+## 2026-12-25: An under-18 report from a match suspends at once
+Decision: when someone a member matched with reports them as possibly under 18, the account is suspended until a moderator decides. Other under-18 reports go to the top of the queue.
+Why: a possible minor must not stay visible while a report waits; requiring a match makes the rule hard to abuse.
+Consequence: moderators must answer these first, and the reporter isn't told about the suspension.
+
+## 2026-12-25: Live signals and notifications carry no content
+Decision: Supabase Realtime sends each member only "something changed in this chat" on a private channel; the app then reads messages through row-level security. Push notifications say "You have a new message", without a name or text.
+Why: one access rule protects every message, and phones are often shared.
+Consequence: one extra small request for each live message.
+
 ## 2026-12-25: Discovery works both ways
 Decision: a member sees someone only if each fits the other's "Show me" and age range (public.open_to_meet). A like is checked against the other person's choices again when it is sent. County and verified only are the viewer's own filters and don't work both ways.
 Why: fewer unwanted likes, which matters most for women's safety and comfort.

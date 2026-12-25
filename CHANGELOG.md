@@ -30,3 +30,10 @@ All notable changes members or moderators would notice. Newest release first.
 - "It's a match" when two people like each other, and a list of matches in Chats
 - Likes shows how many people like you, not who
 - While your account is paused, Discover shows no one and you can't like
+- Chat with your matches: messages arrive live, with times and "Read", and one that couldn't be sent stays with "Try again"
+- Only verified members can send messages; others are offered the selfie check
+- Messages with contact details in a chat's first 10 messages, or with prices, payment requests or selling words at any time, are still delivered and copied to moderators
+- Unmatch, block and report in every chat, and block and report on every profile; Settings lists the people you blocked
+- A report that a match may be under 18 suspends that account until a moderator has looked
+- Notifications for new matches and messages, off until you turn them on; they never show names or what was written
+- Safety page with tips for meeting and Kenyan emergency numbers, linked from every chat

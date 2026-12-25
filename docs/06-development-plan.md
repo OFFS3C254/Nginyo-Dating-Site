@@ -83,7 +83,7 @@ nginyo/
 
 ## Database tables
 
-Twenty-three tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, phone number, verification results) are readable only by the member themselves and staff. Other members see a profile only through `member_profile()`, which gives an age, the area and approved photos.
+Twenty-four tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, phone number, verification results) are readable only by the member themselves and staff. Other members see a profile only through `member_profile()`, which gives an age, the area and approved photos.
 
 | Table | Holds | Key rules |
 | --- | --- | --- |
@@ -97,9 +97,10 @@ Twenty-three tables in Supabase Postgres, each with row-level security on from i
 | `likes` | From, to, created at; passes stored with a flag | A member reads only likes they gave; free members get a count of likes received, Premium the list (Phase 5) |
 | `discovery_filters` | Age range, county (own, one or all), verified only. Who to see stays in `profiles.show_me` | Member reads own; written by the server; never below 18 |
 | `matches` | The two members, created at, unmatched at, when each has seen it | Only the two members, until unmatched; neither can read whether the other has seen it |
-| `messages` | Match, sender, body, sent at, read at, flagged | Only the two members of the match; insert only when sender is verified |
-| `blocks` | Who blocked whom | Blocked pairs never appear to each other anywhere |
-| `reports` | Reporter, reported member, reason, details, status | Reporter can create; staff read and act |
+| `messages` | Match, sender, body, sent at, read at, an ID made by the sender's phone so a retry isn't sent twice | Only the two members, until unmatched or blocked; written by the server, only when the sender is verified |
+| `message_flags` | Copy of a message that broke the rules, the kinds found, status | Server only; erased 90 days after the case is closed |
+| `blocks` | Who blocked whom | Member reads the blocks they made; blocked pairs never appear to each other anywhere |
+| `reports` | Reporter, reported member, reason, details, copy of the last 50 messages, status | Server only until the moderator screens (Phase 6); 10 a day; erased 90 days after the case is closed. The `moderation_queue` view lists reports and flags, under-18 reports first |
 | `plans` | Name, length in days, price in KES, active flag, sort order | Everyone reads active plans; owner and admin edit |
 | `subscriptions` | Member, plan, starts, ends, status | Member reads own; written only by the payment callback or staff |
 | `payments` | Member, plan, amount, phone, PayHero reference, M-Pesa receipt, status, raw callback | Member reads own; server writes; refunds by staff |

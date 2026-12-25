@@ -95,14 +95,14 @@ isOneToOne: false
                   ]
                 },"discovery_filters": {
                   Row: {
-                    "all_counties": boolean,"county_code": number | null,"max_age": number,"min_age": number,"updated_at": string,"user_id": string,"verified_only": boolean
+                    "active_recently": boolean,"all_counties": boolean,"county_code": number | null,"looking_for": (Database["public"]['Enums']["looking_for"])[] | null,"max_age": number,"max_distance_km": number | null,"min_age": number,"updated_at": string,"user_id": string,"verified_only": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "all_counties"?: boolean,"county_code"?: number | null,"max_age"?: number,"min_age"?: number,"updated_at"?: string,"user_id": string,"verified_only"?: boolean
+                    "active_recently"?: boolean,"all_counties"?: boolean,"county_code"?: number | null,"looking_for"?: (Database["public"]['Enums']["looking_for"])[] | null,"max_age"?: number,"max_distance_km"?: number | null,"min_age"?: number,"updated_at"?: string,"user_id": string,"verified_only"?: boolean
                   }
                   Update: {
-                    "all_counties"?: boolean,"county_code"?: number | null,"max_age"?: number,"min_age"?: number,"updated_at"?: string,"user_id"?: string,"verified_only"?: boolean
+                    "active_recently"?: boolean,"all_counties"?: boolean,"county_code"?: number | null,"looking_for"?: (Database["public"]['Enums']["looking_for"])[] | null,"max_age"?: number,"max_distance_km"?: number | null,"min_age"?: number,"updated_at"?: string,"user_id"?: string,"verified_only"?: boolean
                   }
                   Relationships: [
                     {
@@ -218,6 +218,32 @@ isOneToOne: false
     },{
       foreignKeyName: "messages_sender_id_fkey"
       columns: ["sender_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount_kes": number,"checked_at": string | null,"created_at": string,"duration_days": number,"failure_reason": string | null,"id": string,"phone": string,"plan_id": string,"plan_name": string,"provider": string,"provider_reference": string | null,"receipt": string | null,"settled_at": string | null,"status": Database["public"]['Enums']["payment_status"],"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_kes": number,"checked_at"?: string | null,"created_at"?: string,"duration_days": number,"failure_reason"?: string | null,"id"?: string,"phone": string,"plan_id": string,"plan_name": string,"provider": string,"provider_reference"?: string | null,"receipt"?: string | null,"settled_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"user_id"?: string | null
+                  }
+                  Update: {
+                    "amount_kes"?: number,"checked_at"?: string | null,"created_at"?: string,"duration_days"?: number,"failure_reason"?: string | null,"id"?: string,"phone"?: string,"plan_id"?: string,"plan_name"?: string,"provider"?: string,"provider_reference"?: string | null,"receipt"?: string | null,"settled_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -357,6 +383,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"subscriptions": {
+                  Row: {
+                    "ends_at": string,"id": string,"payment_id": string,"reminded_days": (number)[],"starts_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ends_at": string,"id"?: string,"payment_id": string,"reminded_days"?: (number)[],"starts_at": string,"user_id": string
+                  }
+                  Update: {
+                    "ends_at"?: string,"id"?: string,"payment_id"?: string,"reminded_days"?: (number)[],"starts_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "subscriptions_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: true
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"towns": {
                   Row: {
                     "county_code": number,"id": string,"location": unknown,"name": string
@@ -445,6 +497,35 @@ isOneToOne: false
 "chat_partner":
 { Args: { "p_match_id": string,"p_user_id": string }; Returns: string
                            },
+"claim_expiry_reminders":
+{ Args: { "p_limit": number }; Returns: {
+              "ends_at": string,"previous_days": (number)[],"subscription_id": string,"user_id": string
+            }[]
+                           },
+"claim_payment_check":
+{ Args: { "p_payment_id": string,"p_seconds": number }; Returns: {
+              "amount_kes": number,
+"checked_at": string | null,
+"created_at": string,
+"duration_days": number,
+"failure_reason": string | null,
+"id": string,
+"phone": string,
+"plan_id": string,
+"plan_name": string,
+"provider": string,
+"provider_reference": string | null,
+"receipt": string | null,
+"settled_at": string | null,
+"status": Database["public"]['Enums']["payment_status"],
+"user_id": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "payments"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "close_match":
 { Args: { "p_a": string,"p_b": string }; Returns: undefined
                            },
@@ -459,11 +540,17 @@ isOneToOne: false
 "finish_onboarding":
 { Args: { "p_rules_version": string,"p_user_id": string }; Returns: undefined
                            },
+"give_up_on_payments":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "is_live_member":
 { Args: { "p_user_id": string }; Returns: boolean
                            },
 "is_plain_name":
 { Args: { "max_length": number,"value": string }; Returns: boolean
+                           },
+"is_premium":
+{ Args: { "p_user_id": string }; Returns: boolean
                            },
 "likes_used_today":
 { Args: { "p_user_id": string }; Returns: number
@@ -498,6 +585,16 @@ isOneToOne: false
 "open_to_meet":
 { Args: { "p_member_id": string,"p_viewer_id": string }; Returns: boolean
                            },
+"past_matches":
+{ Args: { "p_user_id": string }; Returns: {
+              "ended_at": string,"first_name": string,"member_id": string,"reported": boolean
+            }[]
+                           },
+"people_who_like":
+{ Args: { "p_limit": number,"p_user_id": string }; Returns: {
+              "age": number,"first_name": string,"is_verified": boolean,"member_id": string,"photo_path": string,"town": string
+            }[]
+                           },
 "purge_closed_cases":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -522,7 +619,7 @@ isOneToOne: false
 { Args: { "p_consent_version": string,"p_date_of_birth": string,"p_first_name": string,"p_gender": Database["public"]['Enums']["gender"],"p_gender_self_described": string,"p_looking_for": (Database["public"]['Enums']["looking_for"])[],"p_show_me": (Database["public"]['Enums']["gender"])[],"p_town_id": string,"p_user_id": string }; Returns: undefined
                            },
 "save_filters":
-{ Args: { "p_all_counties": boolean,"p_county_code": number,"p_max_age": number,"p_min_age": number,"p_show_me": (Database["public"]['Enums']["gender"])[],"p_user_id": string,"p_verified_only": boolean }; Returns: undefined
+{ Args: { "p_active_recently"?: boolean,"p_all_counties": boolean,"p_county_code": number,"p_looking_for"?: (Database["public"]['Enums']["looking_for"])[],"p_max_age": number,"p_max_distance_km"?: number,"p_min_age": number,"p_show_me": (Database["public"]['Enums']["gender"])[],"p_user_id": string,"p_verified_only": boolean }; Returns: undefined
                            },
 "save_push_subscription":
 { Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_id": string }; Returns: undefined
@@ -555,11 +652,17 @@ isOneToOne: false
 "set_paused":
 { Args: { "p_paused": boolean,"p_user_id": string }; Returns: undefined
                            },
+"settle_payment":
+{ Args: { "p_paid": boolean,"p_payment_id": string,"p_reason"?: string,"p_receipt"?: string }; Returns: boolean
+                           },
 "shows_gender":
 { Args: { "p_gender": Database["public"]['Enums']["gender"],"p_show_me": (Database["public"]['Enums']["gender"])[] }; Returns: boolean
                            },
 "signal_member":
 { Args: { "p_event": string,"p_match_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"start_payment":
+{ Args: { "p_phone": string,"p_plan_id": string,"p_provider": string,"p_shown_price": number,"p_user_id": string }; Returns: string
                            },
 "start_verification":
 { Args: { "p_consent_version": string,"p_job_id": string,"p_photo_id": string,"p_provider": string,"p_user_id": string }; Returns: string
@@ -576,6 +679,9 @@ isOneToOne: false
 "unblock_member":
 { Args: { "p_member_id": string,"p_user_id": string }; Returns: undefined
                            },
+"undo_pass":
+{ Args: { "p_member_id": string,"p_user_id": string }; Returns: boolean
+                           },
 "unmatch":
 { Args: { "p_match_id": string,"p_user_id": string }; Returns: undefined
                            },
@@ -585,12 +691,17 @@ isOneToOne: false
 "verification_blocker":
 { Args: { "p_user_id": string }; Returns: string
                            },
+"waiting_likes":
+{ Args: { "p_user_id": string }; Returns: {
+              "from_id": string,"liked_at": string
+            }[]
+                           },
 "waiting_likes_count":
 { Args: { "p_user_id": string }; Returns: number
                            }
           }
           Enums: {
-            "banned_term_kind": "contact"|"money"|"sale","case_status": "open"|"closed","consent_kind": "sensitive_data"|"community_rules"|"biometric","gender": "woman"|"man"|"trans_woman"|"trans_man"|"non_binary"|"self_described","looking_for": "relationship"|"casual_dating"|"friendship","member_status": "onboarding"|"active"|"paused"|"suspended"|"banned","photo_status": "pending"|"approved"|"rejected","report_reason": "under_18"|"selling"|"scam"|"threats"|"harassment"|"explicit"|"other","verification_status": "submitted"|"passed"|"review"|"refused"|"error"
+            "banned_term_kind": "contact"|"money"|"sale","case_status": "open"|"closed","consent_kind": "sensitive_data"|"community_rules"|"biometric","gender": "woman"|"man"|"trans_woman"|"trans_man"|"non_binary"|"self_described","looking_for": "relationship"|"casual_dating"|"friendship","member_status": "onboarding"|"active"|"paused"|"suspended"|"banned","payment_status": "pending"|"paid"|"failed"|"unconfirmed","photo_status": "pending"|"approved"|"rejected","report_reason": "under_18"|"selling"|"scam"|"threats"|"harassment"|"explicit"|"other","verification_status": "submitted"|"passed"|"review"|"refused"|"error"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -706,7 +817,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "banned_term_kind": ["contact", "money", "sale"],"case_status": ["open", "closed"],"consent_kind": ["sensitive_data", "community_rules", "biometric"],"gender": ["woman", "man", "trans_woman", "trans_man", "non_binary", "self_described"],"looking_for": ["relationship", "casual_dating", "friendship"],"member_status": ["onboarding", "active", "paused", "suspended", "banned"],"photo_status": ["pending", "approved", "rejected"],"report_reason": ["under_18", "selling", "scam", "threats", "harassment", "explicit", "other"],"verification_status": ["submitted", "passed", "review", "refused", "error"]
+            "banned_term_kind": ["contact", "money", "sale"],"case_status": ["open", "closed"],"consent_kind": ["sensitive_data", "community_rules", "biometric"],"gender": ["woman", "man", "trans_woman", "trans_man", "non_binary", "self_described"],"looking_for": ["relationship", "casual_dating", "friendship"],"member_status": ["onboarding", "active", "paused", "suspended", "banned"],"payment_status": ["pending", "paid", "failed", "unconfirmed"],"photo_status": ["pending", "approved", "rejected"],"report_reason": ["under_18", "selling", "scam", "threats", "harassment", "explicit", "other"],"verification_status": ["submitted", "passed", "review", "refused", "error"]
           }
         }
 } as const

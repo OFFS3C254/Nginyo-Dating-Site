@@ -5,8 +5,10 @@ import { ChevronRight } from "lucide-react";
 
 import { AppShell, PageHeading } from "@/components/nginyo/auth-shell";
 import { LogOutButton } from "@/components/nginyo/log-out-button";
+import { PushSetting } from "@/components/nginyo/push";
 import { requireLiveMember } from "@/lib/auth/member";
 import { formatKenyanPhone } from "@/lib/phone";
+import { pushPublicKey } from "@/lib/push/send";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { setHideDistance, setPaused } from "./actions";
@@ -94,7 +96,21 @@ async function SettingsContent() {
             on={profile.hide_distance}
             action={setHideDistance}
           />
+          <Link
+            href="/settings/blocked"
+            className="flex min-h-14 items-center justify-between rounded-control font-semibold"
+          >
+            {t("blocked")}
+            <ChevronRight aria-hidden="true" className="size-5 text-ink-muted" />
+          </Link>
         </div>
+      </section>
+
+      <section aria-labelledby="notifications" className="flex flex-col">
+        <h2 id="notifications" className="font-display text-h3 font-semibold">
+          {t("notifications")}
+        </h2>
+        <PushSetting publicKey={pushPublicKey()} />
       </section>
 
       <section aria-labelledby="account" className="flex flex-col gap-4">
@@ -104,6 +120,13 @@ async function SettingsContent() {
         <p className="text-ink-muted">
           {t("loggedInAs", { phone: formatKenyanPhone(member.phone) })}
         </p>
+        <Link
+          href="/safety"
+          className="flex min-h-11 items-center justify-between rounded-control font-semibold"
+        >
+          {t("safety")}
+          <ChevronRight aria-hidden="true" className="size-5 text-ink-muted" />
+        </Link>
         <LogOutButton variant="secondary" />
         <Link
           href="/settings/delete"

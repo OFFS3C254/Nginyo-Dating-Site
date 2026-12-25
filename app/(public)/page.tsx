@@ -152,6 +152,12 @@ export default async function LandingPage() {
           >
             {footer("rules")}
           </Link>
+          <Link
+            href="/safety"
+            className="flex min-h-11 items-center self-start font-semibold text-jacaranda underline-offset-4 hover:underline"
+          >
+            {footer("safety")}
+          </Link>
         </div>
       </footer>
     </>

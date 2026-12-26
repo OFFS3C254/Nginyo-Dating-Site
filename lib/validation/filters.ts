@@ -22,7 +22,6 @@ export type FilterValues = {
   minAge: number;
   maxAge: number;
   county: string; // "mine", "all" or a county code
-  verifiedOnly: boolean;
   // Premium
   maxDistanceKm: number | null;
   lookingFor: string[];
@@ -47,7 +46,6 @@ export const filtersSchema = z
     minAge: z.coerce.number().int().min(MIN_AGE).max(MAX_AGE),
     maxAge: z.coerce.number().int().min(MIN_AGE).max(MAX_AGE),
     county: z.union([z.literal("mine"), z.literal("all"), z.string().regex(/^\d{1,2}$/)]),
-    verifiedOnly: z.boolean(),
     maxDistanceKm: z.coerce
       .number()
       .refine((km) => DISTANCES_KM.includes(km))
@@ -63,7 +61,6 @@ export function filtersFromForm(form: FormData) {
     minAge: form.get("minAge") ?? "",
     maxAge: form.get("maxAge") ?? "",
     county: form.get("county") ?? "",
-    verifiedOnly: form.get("verifiedOnly") === "on",
     maxDistanceKm: form.get("maxDistanceKm") || null,
     lookingFor: form.getAll("lookingFor"),
     activeRecently: form.get("activeRecently") === "on",

@@ -1,13 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import {
-  admin,
-  expectNoA11yViolations,
-  profileFor,
-  seedLiveMember,
-  signIn,
-  TEST_CODE,
-} from "./support";
+import { admin, expectNoA11yViolations, profileFor, seedLiveMember, signIn } from "./support";
 
 async function openSettings(page: Page) {
   await page.getByRole("link", { name: "Profile" }).click();
@@ -56,7 +49,6 @@ test("pausing hides a member, and hiding distance shows only the area", async ({
 test("deleting an account hides it at once, and it can be restored within 30 days", async ({
   page,
 }) => {
-  test.setTimeout(150_000);
   const id = await seedLiveMember(16);
   const viewer = await seedLiveMember(17);
   await signIn(page, 16);
@@ -65,18 +57,9 @@ test("deleting an account hides it at once, and it can be restored within 30 day
   await expect(page.getByRole("heading", { name: "Delete your account" })).toBeVisible();
   await expectNoA11yViolations(page);
 
-  // Supabase sends one code per number every 30 seconds.
-  await page.waitForTimeout(31_000);
-  const send = page.getByRole("button", { name: "Send me a code" });
-  await expect(send).toBeEnabled({ timeout: 20_000 });
-  await send.click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "We sent a 6-digit code to +254 700 000 016." }),
-  ).toBeVisible();
-  await page.getByRole("textbox", { name: "Digit 1 of 6" }).fill("000000");
   await page.getByRole("button", { name: "Delete my account" }).click();
-  await expect(page.getByText("That code isn't right.")).toBeVisible();
-  await page.getByRole("textbox", { name: "Digit 1 of 6" }).fill(TEST_CODE);
+  await expect(page.getByText("Tick the box to confirm.")).toBeVisible();
+  await page.getByRole("checkbox", { name: /I understand that my profile disappears/ }).check();
   await page.getByRole("button", { name: "Delete my account" }).click();
 
   await expect(page).toHaveURL(/\/blocked\?reason=deleted$/);
@@ -86,7 +69,6 @@ test("deleting an account hides it at once, and it can be restored within 30 day
   await expect(page).toHaveURL(/\/signup$/);
 
   // Logging back in offers to restore it
-  await page.waitForTimeout(31_000);
   await signIn(page, 16);
   await expect(page).toHaveURL(/\/restore$/);
   await expect(page.getByRole("heading", { name: "Your account is being deleted" })).toBeVisible();
@@ -98,7 +80,7 @@ test("deleting an account hides it at once, and it can be restored within 30 day
   expect(await seenBy(viewer, id)).not.toBeNull();
 });
 
-test("accounts are erased 30 days after deletion, and a banned number stays blocked", async ({
+test("accounts are erased 30 days after deletion, and a banned login stays blocked", async ({
   page,
   request,
 }) => {
@@ -122,8 +104,8 @@ test("accounts are erased 30 days after deletion, and a banned number stays bloc
   const { data: files } = await db.storage.from("photos").list(id);
   expect(files).toEqual([]);
 
-  // The number can't make a new account
+  // The Google account can't make a new account
   await signIn(page, 18);
   await expect(page).toHaveURL(/\/blocked$/);
-  await expect(page.getByText("This number can't be used on Nginyo right now.")).toBeVisible();
+  await expect(page.getByText("This Google account can't be used on Nginyo.")).toBeVisible();
 });

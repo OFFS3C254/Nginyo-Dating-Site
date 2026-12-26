@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { StaffResult } from "@/lib/admin/actions";
 import { CATEGORIES, NO_WARNING } from "@/lib/admin/types";
 import { cn } from "@/lib/utils";
+import { useReady } from "@/lib/use-ready";
 
 type Action = (prev: StaffResult, form: FormData) => Promise<StaffResult>;
 
@@ -28,6 +29,7 @@ export function StaffForm({
   className?: string;
   children?: ReactNode;
 }) {
+  const ready = useReady();
   const [state, run, pending] = useActionState(action, {});
   return (
     <form
@@ -43,7 +45,14 @@ export function StaffForm({
     >
       {children}
       <FormAlert>{state.error}</FormAlert>
-      <Button type="submit" variant={variant} size="sm" loading={pending} className="self-start">
+      <Button
+        type="submit"
+        disabled={!ready}
+        variant={variant}
+        size="sm"
+        loading={pending}
+        className="self-start"
+      >
         {submit}
       </Button>
     </form>

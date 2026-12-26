@@ -12,9 +12,14 @@ describe("nextPath (saved progress)", () => {
   };
 
   it("starts with the basics", () => {
-    expect(nextPath({ status: null, deleted: false, hasDateOfBirth: false, usablePhotos: 0 })).toBe(
-      "/onboarding/basics",
-    );
+    expect(
+      nextPath({
+        status: null,
+        deleted: false,
+        hasDateOfBirth: false,
+        usablePhotos: 0,
+      }),
+    ).toBe("/onboarding/basics");
   });
 
   it("needs 2 photos before the rules", () => {

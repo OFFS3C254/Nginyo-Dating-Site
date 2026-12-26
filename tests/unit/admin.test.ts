@@ -63,9 +63,11 @@ describe("money and settings", () => {
   });
 
   it("reads reminder days however they are typed", () => {
-    expect(settingsSchema.parse({ likes: "25", reminders: "3,1 3" }).reminders).toEqual([3, 1]);
+    expect(settingsSchema.parse({ invite: "", likes: "25", reminders: "3,1 3" }).reminders).toEqual(
+      [3, 1],
+    );
     for (const reminders of ["", "0", "31", "soon"]) {
-      expect(settingsSchema.safeParse({ likes: "25", reminders }).success).toBe(false);
+      expect(settingsSchema.safeParse({ invite: "", likes: "25", reminders }).success).toBe(false);
     }
   });
 });

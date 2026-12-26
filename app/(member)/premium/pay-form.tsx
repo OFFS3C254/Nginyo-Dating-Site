@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { FieldError, FieldHint, FormAlert, inputClass } from "@/components/nginyo/form";
 import { Button } from "@/components/ui/button";
 import { startPayment, type PayResult } from "./actions";
+import { useReady } from "@/lib/use-ready";
 
 export type PlanChoice = {
   id: string;
@@ -17,16 +18,9 @@ export type PlanChoice = {
 };
 
 /** Choose a plan, confirm the M-Pesa number, pay (docs/04). */
-export function PayForm({
-  plans,
-  phone,
-  chosen,
-}: {
-  plans: PlanChoice[];
-  phone: string;
-  chosen?: string;
-}) {
+export function PayForm({ plans, chosen }: { plans: PlanChoice[]; chosen?: string }) {
   const t = useTranslations("Premium");
+  const ready = useReady();
   const [state, action, pending] = useActionState<PayResult, FormData>(startPayment, {});
 
   return (
@@ -81,7 +75,6 @@ export function PayForm({
           type="tel"
           inputMode="tel"
           autoComplete="tel"
-          defaultValue={phone}
           aria-invalid={state.phoneError ? true : undefined}
           aria-describedby={state.phoneError ? "phone-hint phone-error" : "phone-hint"}
           className={inputClass}
@@ -91,7 +84,7 @@ export function PayForm({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Button type="submit" loading={pending}>
+        <Button type="submit" disabled={!ready} loading={pending}>
           {t("pay")}
         </Button>
         <p className="text-small text-ink-muted">{t("noRenewal")}</p>

@@ -13,6 +13,8 @@ const noticeSchema = z.object({
     "report_reviewed",
     "scam_match",
     "selfie_refused",
+    "selfie_approved",
+    "premium_ending",
   ]),
   category: z.string().nullable(),
   about_name: z.string().nullable(),

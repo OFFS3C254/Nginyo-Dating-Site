@@ -6,17 +6,3 @@ declare module "next-intl" {
     Messages: typeof messages;
   }
 }
-
-// Smile ID's camera web component (app/(member)/verify/smile-camera.tsx)
-declare module "react" {
-  namespace JSX {
-    interface IntrinsicElements {
-      "smart-camera-web": React.DetailedHTMLProps<
-        React.HTMLAttributes<HTMLElement>,
-        HTMLElement
-      > & {
-        "theme-color"?: string;
-      };
-    }
-  }
-}

@@ -10,7 +10,7 @@ Nginyo Kenya is a mobile-first dating web app where verified Kenyan adults (18+)
 
 - **Product:** a progressive web app (PWA) that installs on any phone from the browser, with an admin dashboard behind it.
 - **Vision:** the safest and best-designed place for Kenyan adults to meet each other online.
-- **Positioning:** built for Kenya first: phone-number sign-up, M-Pesa billing, shillings pricing, county-level discovery and fast loading on mid-range Android phones.
+- **Positioning:** built for Kenya first: Google sign-in, M-Pesa billing, shillings pricing, county-level discovery and fast loading on mid-range Android phones.
 - **Ground rule:** members meet as themselves. No one may advertise, sell or buy sexual services, and any profile that does is removed.
 - **Working name:** Nginyo Kenya (final name and domain still to confirm).
 
@@ -61,7 +61,7 @@ The product has nine modules. This section lists everything the full product sho
 
 ### 1. Sign-up and login
 
-- Sign up with a Kenyan phone number and SMS one-time code; email and Google sign-in as options.
+- Sign up and log in with Google. SMS codes are left out to save their cost (docs/decisions.md).
 - Date of birth is required, and anyone under 18 is blocked from finishing sign-up.
 - Members accept the community rules, including the no-selling-sex rule, before their profile goes live.
 
@@ -74,13 +74,13 @@ The product has nine modules. This section lists everything the full product sho
 
 ### 3. Verification
 
-- Selfie check (live photo matched against profile photos) earns a **Verified** badge.
+- Selfie check: staff compare two live pictures, one with a hand sign, with the member’s photos. Until they approve, nobody sees the member and the member sees nobody. The selfie is deleted once they decide.
 - Optional ID check confirms age 18+ and real identity; ID images are never shown to other members.
 
 ### 4. Discovery
 
 - Card deck (like or pass) and a grid browse view.
-- Filters: age range, gender, county or distance, looking for, verified only.
+- Filters: age range, gender, county or distance, looking for. Everyone shown is verified.
 - Ranking favours verified, recently active and complete profiles.
 
 ### 5. Matching and chat
@@ -94,11 +94,11 @@ The product has nine modules. This section lists everything the full product sho
 
 - Plans and prices as set out in Monetization below.
 - Pay by M-Pesa STK push; plan activates as soon as the payment is confirmed.
-- Receipt by SMS and in the app; renewal reminder 3 days before expiry.
+- Receipt in the app (M-Pesa sends its own SMS); renewal reminder in the app 3 days before expiry.
 
 ### 7. Notifications
 
-- Push notifications (installed PWA) and SMS fallback for new matches, messages and expiring plans.
+- Push notifications (installed PWA) for new matches, messages and expiring plans, with notices in the app.
 - Members choose which notifications they get.
 
 ### 8. Settings and privacy
@@ -120,7 +120,7 @@ Revenue comes from one Premium subscription sold in three lengths and paid by M-
 
 | Plan | Price (KES) | Cost per day (KES) | What members get |
 | --- | --- | --- | --- |
-| Free | 0 | 0 | 25 likes a day, basic filters, chat with matches, read receipts, selfie verification |
+| Free | 0 | 0 | 25 likes a day, basic filters, chat with matches, read receipts |
 | Premium — 1 week | 150 | 21 | Unlimited likes, see who liked you, advanced filters, incognito |
 | Premium — 1 month | 450 | 15 | Everything in the weekly plan, plus 1 profile boost a week |
 | Premium — 3 months | 1,100 | 12 | Everything in the monthly plan, at the best rate |
@@ -146,7 +146,7 @@ Safety is the product’s main selling point. Three rules come before everything
 
 - Community rules ban offering, asking for or hinting at sex for money, gifts or “support”.
 - Bios, photos and early chats are screened for prices, rates, phone numbers, payment requests and known code words; matches go to moderators.
-- First offence: content removed and a warning. Clear selling: permanent ban, with the phone number blocked.
+- First offence: content removed and a warning. Clear selling: permanent ban, with the Google account blocked.
 
 **Respect and safety**
 
@@ -171,7 +171,7 @@ The app must feel instant on a budget Android phone over 4G and stay secure with
 | Devices | Mobile-first from 360 px wide; works on Chrome for Android, Safari on iPhone and desktop browsers |
 | Installable | PWA with home-screen install, offline fallback page and push notifications |
 | Availability | 99.5% monthly uptime; daily database backups kept for 30 days |
-| Security | HTTPS everywhere, encrypted sensitive fields, rate limits on login and SMS codes, admin two-factor sign-in, audit log of admin actions |
+| Security | HTTPS everywhere, encrypted sensitive fields, rate limits on uploads, payments and messages, admin two-factor sign-in, audit log of admin actions |
 | Scale | Comfortably serves 50,000 members and 2,000 people online at once without redesign |
 | Real time | Chat messages delivered in under 1 second when both people are online |
 | Accessibility | WCAG 2.2 AA: contrast, keyboard use, screen-reader labels, text that scales |

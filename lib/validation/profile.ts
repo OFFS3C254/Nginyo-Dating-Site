@@ -4,14 +4,6 @@ import { checkSelfDescribed, cleanSelfDescribed, profileShape } from "@/lib/vali
 
 export const BIO_MAX = 300;
 
-/** Surname for the selfie check only: sent to Smile ID, never stored. */
-export const surnameSchema = z
-  .string()
-  .trim()
-  .min(2)
-  .max(40)
-  .regex(/^\p{L}+(?:[ '’-]\p{L}+)*$/u);
-
 /**
  * The edit-profile form. The bio is also checked against the banned terms
  * in the database (public.text_rule_break), which has the final word.

@@ -143,7 +143,7 @@ test("earlier messages load on scrolling up, and only verified members can write
   await page.goto(`/chats/${matchId}`);
   await expect(page.getByText("Message number 70.")).toBeInViewport();
   await expect(page.getByText("Message number 20.")).toHaveCount(0);
-  await expect(page.getByText(/^Verify to send messages/)).toBeVisible();
+  await expect(page.getByText(/^Your selfie has to be approved/)).toBeVisible();
   await expect(messageBox(page, "Tito")).toHaveCount(0);
 
   await chatLog(page, "Tito").evaluate((element) => element.scrollTo(0, 0));

@@ -24,10 +24,10 @@ insert into public.counties (code, name, is_open) values (32, 'Nakuru', false);
 insert into public.towns (id, county_code, name, location) values
   ('00000000-0000-0000-0000-0000000000c1', 32, 'Test closed town', 'SRID=4326;POINT(36 0)');
 
-insert into auth.users (id, phone) values
-  ('00000000-0000-0000-0000-00000000000a', '254700000901'),
-  ('00000000-0000-0000-0000-00000000000b', '254700000902'),
-  ('00000000-0000-0000-0000-00000000000c', '254700000903');
+insert into auth.users (id, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-00000000000a', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-00000000000b', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-00000000000c', '{"provider":"google"}');
 
 create function pg_temp.save(
   p_user uuid, p_dob date, p_name text default 'Wanjiru', p_town uuid default null)
@@ -113,21 +113,22 @@ select throws_ok(
 
 -- Under-18 block -------------------------------------------------------------
 select throws_ok(
-  $$select public.block_underage_signup('00000000-0000-0000-0000-00000000000c', repeat('a', 64), '1990-01-01')$$,
+  $$select public.block_underage_signup('00000000-0000-0000-0000-00000000000c', array[repeat('a', 64)], '1990-01-01')$$,
   'P0001', null, 'an adult cannot be blocked as under 18');
 select throws_ok(
-  $$select public.block_underage_signup('00000000-0000-0000-0000-00000000000b', repeat('a', 64), public.nairobi_today())$$,
+  $$select public.block_underage_signup('00000000-0000-0000-0000-00000000000b', array[repeat('a', 64)], public.nairobi_today())$$,
   'NG005', null, 'a login with a profile is never deleted here');
 select lives_ok(
-  $$select public.block_underage_signup('00000000-0000-0000-0000-00000000000c', repeat('a', 64), (public.nairobi_today() - interval '16 years')::date)$$,
+  $$select public.block_underage_signup('00000000-0000-0000-0000-00000000000c', array[repeat('a', 64), repeat('c', 64)], (public.nairobi_today() - interval '16 years')::date)$$,
   'an under-18 sign-up is blocked');
 select is_empty(
   $$select 1 from auth.users where id = '00000000-0000-0000-0000-00000000000c'$$,
   'the under-18 login is deleted');
-select is(
-  (select blocked_until from public.signup_blocks where phone_hash = repeat('a', 64)),
-  ((public.nairobi_today() - interval '16 years')::date + interval '18 years')::date,
-  'the number is blocked until they turn 18');
+select results_eq(
+  $$select login_hash, blocked_until from public.signup_blocks where login_hash in (repeat('a', 64), repeat('c', 64)) order by 1$$,
+  $$select h, ((public.nairobi_today() - interval '16 years')::date + interval '18 years')::date
+    from unnest(array[repeat('a', 64), repeat('c', 64)]) h$$,
+  'the account ID and the email are blocked until they turn 18');
 
 insert into storage.objects (bucket_id, name) values ('photos', 'secret.webp');
 
@@ -175,7 +176,7 @@ select throws_ok(
   $$select public.finish_onboarding('00000000-0000-0000-0000-00000000000b', 'v1')$$,
   '42501', null, 'members cannot call server functions');
 select throws_ok(
-  $$select public.block_underage_signup('00000000-0000-0000-0000-00000000000a', repeat('b', 64), '2015-01-01')$$,
+  $$select public.block_underage_signup('00000000-0000-0000-0000-00000000000a', array[repeat('b', 64)], '2015-01-01')$$,
   '42501', null, 'members cannot call the under-18 block');
 reset role;
 

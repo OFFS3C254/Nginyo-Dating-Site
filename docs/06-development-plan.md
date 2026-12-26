@@ -4,7 +4,9 @@
 
 ## Roadmap
 
-The MVP is built in eight phases over about ten weeks, all on your PC (localhost) until the brand name and domain are final. Payment, SMS and ID approvals start in week 1 so they are ready before the phases that need them.
+> Since 26 December 2026, SMS codes and Smile ID are replaced by Google login and staff selfie checks (docs/decisions.md). Phases 1, 2 and 5 below describe them as first built.
+
+The MVP is built in eight phases over about ten weeks, all on your PC (localhost) until the brand name and domain are final. Payment approval starts in week 1 so it is ready before the phase that needs it.
 
 ![Build roadmap: 8 phases over 10 weeks](diagrams/build-roadmap.png)
 
@@ -32,9 +34,8 @@ Outside approvals take longer than the code, so they start in week 1 while build
 | Approval | Start | Needed by | Blocks if late |
 | --- | --- | --- | --- |
 | PayHero account linked to an M-Pesa Till or Paybill, plus written OK for a dating app | Week 1 | Phase 5 (week 7) | Real payments; sandbox testing can continue |
-| Africa’s Talking sender ID (3–14 business days) | Week 1 | Phase 7 (week 9) | Branded SMS; codes can still go out from the shared sender |
-| Smile ID account and test keys | Week 1 | Phase 2 (week 3) | Selfie verification |
-| Business registration and KRA PIN | Week 1 | Before PayHero and Smile ID go live | All live payments and checks |
+| Google OAuth client, published | Week 9 | Phase 7 | Logging in |
+| Business registration and KRA PIN | Week 1 | Before PayHero goes live | All live payments |
 | Lawyer review of terms, privacy policy and community rules | Week 6 | Phase 7 | Launch |
 | ODPC registration as a data controller | Week 6 | Launch | Launch |
 | Brand name and domain | Any time | Staging deploy (week 9) | Staging and production only; local work continues |
@@ -49,15 +50,13 @@ nginyo/
 ├─ docs/                      the seven planning documents as Markdown
 ├─ app/
 │  ├─ (public)/               landing, safety, rules, terms, privacy
-│  ├─ (auth)/                 signup, signup/verify, onboarding/*
+│  ├─ (auth)/                 signup, onboarding/*
 │  ├─ (member)/               discover, likes, matches, chat/[id], profile,
 │  │                          u/[id], premium, settings, verify, blocked
 │  ├─ admin/                  overview, reports, photos, messages, members,
 │  │                          payments, plans, rules, team
 │  ├─ api/
 │  │  ├─ payhero/callback/     M-Pesa payment results
-│  │  ├─ smileid/callback/     verification results
-│  │  └─ sms/delivery/         Africa's Talking delivery reports
 │  ├─ globals.css             design tokens from Document 5
 │  └─ manifest.ts             PWA manifest
 ├─ components/
@@ -66,14 +65,13 @@ nginyo/
 ├─ lib/
 │  ├─ supabase/               server and browser clients
 │  ├─ payments/               PaymentProvider interface + PayHero adapter
-│  ├─ sms/                    Africa's Talking client
-│  ├─ verification/           Smile ID client
+│  ├─ verification/           selfie images and poses
 │  ├─ moderation/             banned-terms rules, Sightengine client
 │  └─ validation/             Zod schemas
 ├─ messages/en.json           every piece of copy (Swahili added later)
 ├─ supabase/
 │  ├─ migrations/             SQL: tables, RLS policies, functions
-│  ├─ functions/              Edge Functions: SMS hook, expiry and reminders
+│  ├─ functions/              Edge Functions (none yet)
 │  └─ seed.sql                test members, plans, banned terms
 ├─ tests/
 │  ├─ unit/                   Vitest
@@ -83,24 +81,24 @@ nginyo/
 
 ## Database tables
 
-Twenty-seven tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, phone number, verification results) are readable only by the member themselves and staff. Other members see a profile only through `member_profile()`, which gives an age, the area and approved photos.
+Twenty-seven tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, paying phone number, verification results) are readable only by the member themselves and staff. Other members see a profile only through `member_profile()`, which gives an age, the area and approved photos.
 
 | Table | Holds | Key rules |
 | --- | --- | --- |
-| `profiles` | Name, gender, who they want to see, looking for, bio, town, status (onboarding, active, paused, suspended, banned), verified flag, hide distance, deleted at. Location comes from the town | Others see only public fields of active, verified-or-not profiles; never date of birth or phone |
+| `profiles` | Name, gender, who they want to see, looking for, bio, town, status (onboarding, active, paused, suspended, banned), verified flag, hide distance, deleted at. Location comes from the town | Others see only public fields of approved profiles; never date of birth or email |
 | `profile_private` | Date of birth, kept apart because row-level security protects rows, not columns | Member reads own; written once by the server; a database trigger refuses under-18 dates and any change |
 | `counties`, `towns` | Counties open for sign-up, and the areas in them with an approximate centre point | Members read open ones; staff edit |
 | `consents` | What a member agreed to (sensitive data, community rules), which wording version, when | Member reads own; insert only, by the server |
-| `signup_blocks` | Keyed hash of a phone number blocked as under 18, until the day they turn 18 | Server only |
+| `signup_blocks` | Keyed hashes of a banned Google account and its address, or of one that gave an under-18 date, until the day they turn 18 | Server only |
 | `photos` | Storage path, order, moderation status | Only approved photos are visible to others |
-| `verifications` | Smile ID job, result (submitted, passed, review, refused, error), reason, which photo was compared, date. No images | Member reads own; written only by the server from Smile ID's answer; 3 tries a day |
+| `verifications` | Selfie check: hand sign asked for, result (review, passed, refused, error), reason, which photo was compared, when the images were deleted. The images wait in the private `selfies` bucket and are deleted once staff decide | Member reads own; written only by the server; 3 tries a day |
 | `likes` | From, to, created at; passes stored with a flag | A member reads only likes they gave; free members get a count of likes received, Premium the list (Phase 5) |
-| `discovery_filters` | Age range, county (own, one or all), verified only; Premium: distance, looking for, active recently. Who to see stays in `profiles.show_me` | Member reads own; written by the server; never below 18 |
+| `discovery_filters` | Age range, county (own, one or all); Premium: distance, looking for, active recently. Who to see stays in `profiles.show_me` | Member reads own; written by the server; never below 18 |
 | `matches` | The two members, created at, unmatched at, when each has seen it | Only the two members, until unmatched; neither can read whether the other has seen it |
 | `messages` | Match, sender, body, sent at, read at, an ID made by the sender's phone so a retry isn't sent twice | Only the two members, until unmatched or blocked; written by the server, only when the sender is verified |
 | `message_flags` | Copy of a message that broke the rules, the kinds found, status | Server only; erased 90 days after the case is closed |
 | `blocks` | Who blocked whom | Member reads the blocks they made; blocked pairs never appear to each other anywhere |
-| `reports` | Reporter, reported member, reason, details, copy of the last 50 messages, status | Server only; 10 a day; erased 90 days after the case is closed. The `moderation_queue` view lists reports, flags, waiting photos, unclear selfies and suspected minors, minors first |
+| `reports` | Reporter, reported member, reason, details, copy of the last 50 messages, status | Server only; 10 a day; erased 90 days after the case is closed. The `moderation_queue` view lists reports, flags, waiting photos, waiting selfies and suspected minors, minors first |
 | `plans` | Name, length in days, price in KES, active flag, sort order | Everyone reads active plans; owner and admin edit |
 | `subscriptions` | Member, payment or grant, starts, ends, reminders sent | Member reads own; written by `settle_payment()` after PayHero’s own answer, or by an owner or admin through `staff_grant_premium()` and `staff_match_payment()` |
 | `payments` | Member, plan, price and length as bought, phone, PayHero reference, M-Pesa receipt, status (pending, paid, failed, unconfirmed), reason | Member reads own, except the PayHero reference; server writes; kept without the member when an account is erased; refund date and M-Pesa code added by staff |
@@ -127,25 +125,18 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 
-# Sign-up (scrambles blocked phone numbers)
-PHONE_HASH_SECRET=
+# Scrambles the logins of banned and under-18 people
+HASH_SECRET=
+
+# Continue with Google
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
 
 # PayHero (M-Pesa)
 PAYHERO_API_USERNAME=
 PAYHERO_API_PASSWORD=
 PAYHERO_CHANNEL_ID=
 PAYHERO_CALLBACK_URL=
-
-# Africa's Talking (SMS)
-AT_USERNAME=sandbox
-AT_API_KEY=
-AT_SENDER_ID=
-SEND_SMS_HOOK_SECRET=
-
-# Smile ID
-SMILEID_PARTNER_ID=
-SMILEID_API_KEY=
-SMILEID_ENVIRONMENT=sandbox
 
 # Moderation
 SIGHTENGINE_API_USER=
@@ -158,9 +149,7 @@ CRON_SECRET=
 # Notifications, security, analytics
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
-RESEND_API_KEY=
-TURNSTILE_SITE_KEY=
-TURNSTILE_SECRET_KEY=
+RESEND_API_KEY=                  # not used yet
 UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
 SENTRY_DSN=

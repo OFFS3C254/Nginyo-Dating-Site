@@ -71,7 +71,10 @@ async function PlansContent({ searchParams }: PageProps<"/admin/plans">) {
       .select("id, name, duration_days, price_kes, sort_order, is_active")
       .order("is_active", { ascending: false })
       .order("sort_order"),
-    db.from("app_settings").select("free_daily_likes, reminder_days_before_expiry").single(),
+    db
+      .from("app_settings")
+      .select("free_daily_likes, reminder_days_before_expiry, invite_code")
+      .single(),
   ]);
   if (plans.error || settings.error) throw new Error("Could not load plans and settings");
 
@@ -106,6 +109,13 @@ async function PlansContent({ searchParams }: PageProps<"/admin/plans">) {
             hint={t("remindersHint")}
             name="reminders"
             defaultValue={settings.data.reminder_days_before_expiry.join(", ")}
+          />
+          <TextField
+            label={t("invite")}
+            hint={t("inviteHint")}
+            name="invite"
+            autoComplete="off"
+            defaultValue={settings.data.invite_code ?? ""}
           />
         </StaffForm>
       </Panel>

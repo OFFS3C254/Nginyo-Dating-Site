@@ -22,7 +22,6 @@ import { PageHeading } from "@/components/nginyo/auth-shell";
 import { decide, decidePhoto, grantPremium, removeBio } from "@/lib/admin/actions";
 import { requireStaff } from "@/lib/admin/staff";
 import { recordSchema, type MemberRecord } from "@/lib/admin/types";
-import { formatKenyanPhone } from "@/lib/phone";
 import { signPhotos } from "@/lib/photos/sign";
 import { formatDate, formatKes } from "@/lib/premium/format";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -95,12 +94,8 @@ async function MemberContent({ params, searchParams }: PageProps<"/admin/members
             </Fact>
           ) : null}
           <Fact label={t("verified")}>{t(m.is_verified ? "yes" : "no")}</Fact>
-          <Fact label={t("phone")}>
-            {!m.phone
-              ? t("none")
-              : staff.role === "moderator"
-                ? m.phone
-                : formatKenyanPhone(m.phone)}
+          <Fact label={t("email")}>
+            <span className="break-all">{m.email ?? t("none")}</span>
           </Fact>
           <Fact label={t("gender")}>
             {m.gender_self_described ?? tBasics(`genders.${m.gender}`)}

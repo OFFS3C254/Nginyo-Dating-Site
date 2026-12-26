@@ -51,7 +51,7 @@ dating or friendship. Premium is paid by M-Pesa through PayHero.
 Next.js 16 (App Router, React 19, TypeScript strict), Tailwind CSS v4,
 shadcn/ui, Motion, Serwist (PWA), Supabase (Postgres + PostGIS, Auth,
 Storage, Realtime, Edge Functions, pg_cron), Zod, Upstash Redis rate limits,
-PayHero (M-Pesa STK push), Africa's Talking (SMS), Smile ID (selfie),
+PayHero (M-Pesa STK push), Google login, selfies checked by staff,
 Sightengine (photo check), Resend, Web Push, Sentry, PostHog. pnpm only.
 
 ## Layout
@@ -96,7 +96,7 @@ The README gets a new developer from a fresh clone to a running app in under 15 
 1. **What Nginyo is**: two sentences, plus links to `docs/` and the style preview.
 2. **Requirements**: Node.js LTS, pnpm, Docker Desktop, Supabase CLI, Git.
 3. **First run**: clone, `pnpm install`, copy `.env.example` to `.env.local`, `supabase start`, `supabase db reset` (loads seed data), `pnpm dev`, open localhost:3000.
-4. **Test accounts**: the seeded member, moderator and owner logins, and the Africa’s Talking sandbox phone simulator for SMS codes.
+4. **Test accounts**: `pnpm login:test <n>` for made-up members, and how to make yourself the first owner.
 5. **Scripts**: what each `pnpm` and `supabase` command does.
 6. **Testing payments and webhooks locally**: start a tunnel, set `PAYHERO_CALLBACK_URL`, make a KES 1 test payment.
 7. **Project rules**: a pointer to `CLAUDE.md` and the non-negotiable rules.
@@ -108,7 +108,7 @@ Moderators decide the same way every time by following this table. When in doubt
 | Problem | Examples | Action | Notes |
 | --- | --- | --- | --- |
 | Possible minor | Looks under 18, mentions school form, age doubts in a report | Suspend at once; the owner decides and bans if confirmed | Never contact the person for photos or ID outside the app |
-| Selling or buying sex | Rates, “services”, “support” in exchange for meeting, payment requests | Permanent ban, phone number blocked | First offence too; no warnings |
+| Selling or buying sex | Rates, “services”, “support” in exchange for meeting, payment requests | Permanent ban, Google account blocked | First offence too; no warnings |
 | Threats or violence | Threatening messages, stalking, sharing someone’s private photos | Permanent ban | Keep evidence; owner decides on reporting to police |
 | Scam or fake profile | Stolen photos, asks for money or M-Pesa, crypto pitches | Permanent ban | Warn matched members in the app |
 | Harassment | Repeated unwanted messages, insults, slurs | Warn first; suspend 7 days on repeat; ban on third | Count is per member, kept in their record |
@@ -125,8 +125,8 @@ Each runbook says how you’ll notice the problem and the first steps to take, i
 | Incident | How you’ll notice | First steps |
 | --- | --- | --- |
 | Member paid but Premium did not start | Member complaint; payment stuck as pending in the ledger | 1. Find the payment by phone number. 2. Run the PayHero status check from the dashboard. 3. If the payment has no PayHero reference but the money is in the M-Pesa statement, match its M-Pesa code on the payments page. Otherwise give Premium by hand from the member’s page and write the code in the reason. 4. Check the callback URL and Sentry for errors. |
-| SMS codes not arriving | Sign-ups stall; Africa’s Talking delivery reports fail | 1. Check the Africa’s Talking balance and status page. 2. Test one SMS from their dashboard. 3. If down, show an in-app banner and pause sign-up ads. |
-| Selfie checks failing for everyone | Verification failures spike | 1. Check Smile ID status and keys. 2. Let members browse and retry later; the app already allows that. |
+| Nobody can log in | Sign-ups stop; “Google sign-in didn’t work” in the logs | 1. Check Google’s status page and that the OAuth client still exists and is published. 2. Check the Google keys and redirect address in Supabase. 3. Post a status note. |
+| Selfie checks pile up | The selfie queue is longer than a day | 1. Ask every moderator to clear it, oldest first. 2. Pause sign-up ads until it is empty. Never approve without looking. |
 | Suspected minor on the platform | Report, moderator review or photo check | 1. Suspend the account at once. 2. Keep the records; do not delete. 3. Owner reviews within 24 hours and decides on reporting. |
 | Data breach or leaked keys | Sentry alert, unusual database activity, a key seen in public | 1. Rotate the affected keys in Vercel and Supabase. 2. Lock affected accounts. 3. Find what was exposed. 4. Notify the Data Protection Commissioner within 72 hours and affected members, with the lawyer’s advice. |
 | Site down or very slow | Uptime alert, member complaints | 1. Check Vercel and Supabase status pages. 2. Roll back the last deploy in Vercel if it started after a release. 3. Post a status note on social media. |
@@ -136,10 +136,10 @@ Each runbook says how you’ll notice the problem and the first steps to take, i
 The help centre answers the questions members ask before they contact anyone. At launch it has five groups of short articles, each in the voice set out in Document 5.
 
 - **Getting started:** creating an account, why we ask for your date of birth, adding good photos, installing Nginyo on your phone.
-- **Verification:** what the selfie check is, why you need it to send messages, what to do if it fails.
+- **Verification:** what the selfie check is, why nobody sees you before it, when the selfie is deleted, what to do if it is refused.
 - **Premium and payments:** what Premium includes, paying with M-Pesa, the payment went through but Premium didn’t start, renewing, refunds.
 - **Safety:** meeting someone for the first time, spotting scams and money requests, blocking and reporting, what happens after you report.
-- **Your account and privacy:** pausing, hiding your distance, changing your phone number, deleting your account, requesting your data.
+- **Your account and privacy:** pausing, hiding your distance, deleting your account, requesting your data.
 
 ## Decision log and changelog
 

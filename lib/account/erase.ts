@@ -1,16 +1,16 @@
 import "server-only";
 
-import { phoneHash } from "@/lib/phone";
-import { requireEnv } from "@/lib/server-env";
+import { loginHashes } from "@/lib/auth/blocks";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { deleteAllSelfies } from "@/lib/verification/service";
 
 const FOREVER = "9999-12-31";
 
 /**
  * Erases accounts deleted more than 30 days ago (docs/04): photo files,
- * then the login, which removes every row that belongs to it. The number of
- * a suspended or banned member is kept as a keyed hash, so they can't come
- * back under a new account. Payment records stay, without the member,
+ * then the login, which removes every row that belongs to it. The Google
+ * account of a suspended or banned member is kept as keyed hashes, so it can't
+ * join again. Payment records stay, without the member,
  * as the law requires.
  */
 export async function eraseDueAccounts(limit = 50): Promise<{ erased: number; failed: number }> {
@@ -33,18 +33,21 @@ export async function eraseDueAccounts(limit = 50): Promise<{ erased: number; fa
         if (removeError) throw removeError;
       }
 
-      if (account.keep_phone_blocked) {
-        const { data: user } = await admin.auth.admin.getUserById(account.user_id);
-        if (user.user?.phone) {
-          const hash = phoneHash(
-            `+${user.user.phone.replace(/^\+/, "")}`,
-            requireEnv("PHONE_HASH_SECRET"),
-          );
-          const { error: blockError } = await admin
-            .from("signup_blocks")
-            .upsert({ phone_hash: hash, blocked_until: FOREVER, reason: "banned" });
-          if (blockError) throw blockError;
-        }
+      await deleteAllSelfies(admin, account.user_id);
+
+      if (account.keep_blocked) {
+        const { data: login, error: loginError } = await admin.auth.admin.getUserById(
+          account.user_id,
+        );
+        if (loginError) throw loginError;
+        const { error: blockError } = await admin.from("signup_blocks").upsert(
+          loginHashes(login.user).map((login_hash) => ({
+            login_hash,
+            blocked_until: FOREVER,
+            reason: "banned",
+          })),
+        );
+        if (blockError) throw blockError;
       }
 
       const { error: deleteError } = await admin.auth.admin.deleteUser(account.user_id);
@@ -56,4 +59,20 @@ export async function eraseDueAccounts(limit = 50): Promise<{ erased: number; fa
     }
   }
   return { erased, failed };
+}
+
+/** Logins unused for a week that never became a member: only an email we don't need. */
+export async function eraseUnfinishedLogins(): Promise<{ erased: number; failed: number }> {
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin.rpc("unused_logins", { p_limit: 100 });
+  if (error) throw new Error(`Listing unfinished logins failed (${error.code})`);
+  let failed = 0;
+  for (const { user_id } of data) {
+    const removed = await admin.auth.admin.deleteUser(user_id);
+    if (removed.error) {
+      failed++;
+      console.error("Erasing an unfinished login failed:", removed.error.code);
+    }
+  }
+  return { erased: data.length - failed, failed };
 }

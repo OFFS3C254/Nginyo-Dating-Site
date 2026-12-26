@@ -5,9 +5,10 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { requireLiveMember } from "@/lib/auth/member";
+import { keyedHash } from "@/lib/hash";
 import { getPaymentProvider } from "@/lib/payments";
 import { refreshPayment } from "@/lib/payments/service";
-import { normalizeKenyanPhone, phoneHash } from "@/lib/phone";
+import { normalizeKenyanPhone } from "@/lib/phone";
 import { rateLimit } from "@/lib/rate-limit";
 import { requireEnv } from "@/lib/server-env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -36,7 +37,7 @@ export async function startPayment(_prev: PayResult, form: FormData): Promise<Pa
   const provider = getPaymentProvider();
   if (!provider) return { formError: t("unavailable") };
   // Each try makes a phone ring, perhaps someone else's.
-  const hash = phoneHash(phone, requireEnv("PHONE_HASH_SECRET"));
+  const hash = keyedHash(phone, requireEnv("HASH_SECRET"));
   const limits = await Promise.all([
     rateLimit(`pay:user:${member.id}`, 6, 60 * 60),
     rateLimit(`pay:phone:${hash}`, provider.name === "dev" ? 1000 : 6, 60 * 60),
@@ -52,6 +53,7 @@ export async function startPayment(_prev: PayResult, form: FormData): Promise<Pa
     p_provider: provider.name,
   });
   if (error) {
+    if (error.code === "NG020") return { formError: t("notApproved") };
     if (error.code === "NG021") return { formError: t("waiting") };
     if (error.code === "NG022") return { formError: t("changed") };
     console.error("Starting a payment failed:", error.code);

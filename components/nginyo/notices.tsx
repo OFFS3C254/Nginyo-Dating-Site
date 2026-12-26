@@ -34,6 +34,11 @@ export async function Notices() {
             {t("rules")}
           </Link>
         ) : null}
+        {notice.kind === "premium_ending" ? (
+          <Link href="/premium" className="flex min-h-11 items-center font-semibold text-jacaranda">
+            {t("renew")}
+          </Link>
+        ) : null}
       </div>
     </section>
   );

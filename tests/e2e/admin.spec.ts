@@ -1,57 +1,18 @@
-import { createHmac } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 
-import { admin, expectNoA11yViolations, photo, seedLiveMember, signIn } from "./support";
+import { admin, expectNoA11yViolations, photo, seedLiveMember, signIn, testEmail } from "./support";
+import { enterCode, seedStaff, staffSignIn, totp } from "./staff";
 
 // A missing button fails in seconds, not at the end of the test
 test.use({ actionTimeout: 15_000 });
 
-const phone = (n: number) => `254700${String(n).padStart(6, "0")}`;
 const man = { gender: "man", showMe: ["woman"] };
 const db = admin();
 const must = <T>({ data, error }: { data: T; error: unknown }) => {
   if (error) throw error;
   return data!;
 };
-
-async function seedStaff(n: number, name: string, role: string) {
-  const { data, error } = await db.auth.admin.createUser({ phone: phone(n), phone_confirm: true });
-  if (error) throw error;
-  const user = data.user;
-  must(await db.from("staff").insert({ user_id: user.id, name, role }).select());
-  return user.id;
-}
-
-/** What an authenticator app shows for a key (RFC 6238). */
-function totp(key: string) {
-  const bits = [...key.replace(/=+$/, "")]
-    .map((c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0"))
-    .join("");
-  const secret = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
-  const step = Buffer.alloc(8);
-  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
-  const hash = createHmac("sha1", secret).update(step).digest();
-  const at = hash[19] & 15;
-  return String((hash.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, "0");
-}
-
-async function enterCode(page: Page, code: string) {
-  // The SMS code screen may still be in the page, hidden
-  await page.getByLabel("Digit 1 of 6").filter({ visible: true }).fill(code);
-  await page.getByRole("button", { name: "Continue" }).click();
-}
-
-/** Logs in, sets up the authenticator and lands on the overview. Returns the key. */
-async function staffSignIn(page: Page, n: number) {
-  await signIn(page, n);
-  await expect(page).toHaveURL(/\/admin\/code$/);
-  await page.getByRole("button", { name: "Show my QR code" }).click();
-  const key = (await page.getByTestId("authenticator-key").textContent())!.trim();
-  await enterCode(page, totp(key));
-  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
-  return key;
-}
 
 /** Reports outlive accounts, so an earlier run's are still in the queue. */
 const clearReports = async (name: string) =>
@@ -112,15 +73,15 @@ test("a moderator needs the second code, bans a member and sees no money", async
     { target_id: bad, reason: "Offered rates in chat", staff_name: "Mo Moderator" },
   ]);
 
-  // The record: no whole phone number, no payments, no way to undo a ban
+  // The record: no whole email address, no payments, no way to undo a ban
   await page.goto(`/admin/members/${bad}`);
-  await expect(page.getByText("+254 ••• ••• 280")).toBeVisible();
+  await expect(page.getByText("e•••@example.com")).toBeVisible();
   await expect(page.getByText("Only an admin or the owner can undo a ban.")).toBeVisible();
   await expect(page.getByText("Payments and Premium")).toHaveCount(0);
   await expectNoA11yViolations(page);
   for (const path of ["payments", "plans", "rules", "team", "log"]) {
     await page.goto(`/admin/${path}`);
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await expect(page.getByText("The link may be old, or typed wrongly.")).toBeVisible();
   }
 
   // Next login: the code is asked for again, without a new QR code
@@ -129,8 +90,6 @@ test("a moderator needs the second code, bans a member and sees no money", async
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/signup$/);
-  // Supabase allows one SMS code per number every 30 seconds
-  await page.waitForTimeout(25_000);
   await signIn(page, 31);
   await expect(page).toHaveURL(/\/admin\/code$/);
   await expect(page.getByRole("button", { name: "Show my QR code" })).toHaveCount(0);
@@ -167,7 +126,7 @@ test("an admin changes a price, gives Premium and records a refund", async ({ pa
         plan_name: plan.name,
         duration_days: 14,
         amount_kes: 300,
-        phone: `+${phone(282)}`,
+        phone: "+254700000282",
         provider: "dev",
       })
       .select()
@@ -214,7 +173,7 @@ test("an admin changes a price, gives Premium and records a refund", async ({ pa
     expect((await db.rpc("is_premium", { p_user_id: member })).data).toBe(false);
 
     await page.goto("/admin/members");
-    await page.getByLabel("Find a member").fill("0700000282");
+    await page.getByLabel("Find a member").fill(testEmail(282));
     await page.getByRole("button", { name: "Search" }).click();
     await expectNoA11yViolations(page);
     await page.getByRole("link", { name: "Pendo" }).click();
@@ -226,7 +185,7 @@ test("an admin changes a price, gives Premium and records a refund", async ({ pa
     expect((await db.rpc("is_premium", { p_user_id: member })).data).toBe(true);
 
     await page.goto("/admin/log");
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await expect(page.getByText("The link may be old, or typed wrongly.")).toBeVisible();
   } finally {
     await db.from("subscriptions").delete().eq("payment_id", paid.id);
     await db.from("payments").delete().eq("id", paid.id);
@@ -273,7 +232,7 @@ test("the owner decides about a possible minor, runs the team and reads the log"
   await page.getByRole("link", { name: "Team" }).click();
   const add = page.getByRole("form", { name: "Add or change someone" });
   await add.getByLabel("Name").fill("Hamisi Helper");
-  await add.getByLabel("Phone number").fill("0700000285");
+  await add.getByLabel("Their Google email address").fill(testEmail(285));
   await add.getByText("Moderator", { exact: true }).click();
   await expectNoA11yViolations(page);
   await add.getByRole("button", { name: "Save" }).click();
@@ -289,7 +248,7 @@ test("the owner decides about a possible minor, runs the team and reads the log"
   await expect(page.getByRole("cell", { name: "Teaches at a school" }).first()).toBeVisible();
   await expectNoA11yViolations(page);
 
-  // A photo and a selfie the automatic checks weren't sure about
+  // A photo the automatic check wasn't sure about, and a selfie
   const photoId = crypto.randomUUID();
   const path = `${helper}/${photoId}.webp`;
   const { buffer } = await photo("pending");
@@ -299,9 +258,23 @@ test("the owner decides about a possible minor, runs the team and reads the log"
   must(
     await db
       .from("verifications")
-      .insert({ user_id: helper, provider: "dev", job_id: photoId, status: "review" })
+      .insert({
+        user_id: helper,
+        provider: "staff",
+        job_id: photoId,
+        status: "review",
+        pose: "thumb_up",
+      })
       .select(),
   );
+  await db.from("profiles").update({ is_verified: false }).eq("id", helper);
+  const jpeg = (await photo("approved")).buffer;
+  for (const name of ["face", "pose"]) {
+    const saved = await db.storage
+      .from("selfies")
+      .upload(`${helper}/${photoId}/${name}.jpg`, jpeg, { contentType: "image/jpeg" });
+    expect(saved.error).toBeNull();
+  }
   await page.goto("/admin/photos");
   const remove = page.getByRole("form", { name: "Remove the photo from Hamisi" });
   await remove.getByLabel(/^Why\?/).fill("No person in it");
@@ -312,11 +285,18 @@ test("the owner decides about a possible minor, runs the team and reads the log"
   expect(files.map((file) => file.name)).not.toContain(`${photoId}.webp`);
 
   await page.goto("/admin/selfies");
-  const selfie = page.getByRole("form", { name: "Decide on the selfie from Hamisi" });
-  await selfie.getByText("Yes, verify").click();
-  await selfie.getByLabel(/^Why\?/).fill("Clearly the same person");
-  await selfie.getByRole("button", { name: "Save decision" }).click();
-  await expect(page.getByText("Member verified.")).toBeVisible();
+  await expect(page.getByText("Says they are 93. We asked for a thumb up.")).toBeVisible();
+  const shown = page.getByRole("img", { name: /^Selfie of Hamisi/ });
+  await expect(shown).toHaveCount(2);
+  await expect
+    .poll(() => shown.first().evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await expectNoA11yViolations(page);
+  await page.getByRole("form", { name: "Approve Hamisi" }).getByRole("button").click();
+  await expect(page.getByText("Member approved.")).toBeVisible();
+  // Approved, so the selfie is gone at once
+  const left = await db.storage.from("selfies").list(`${helper}/${photoId}`);
+  expect(left.data).toEqual([]);
   const verified = await db.from("profiles").select("is_verified").eq("id", helper).single();
   expect(verified.data!.is_verified).toBe(true);
 
@@ -345,7 +325,7 @@ test("a member sees a warning once, and when a suspension ends", async ({ page, 
   // Not staff: the dashboard looks like any page that doesn't exist
   await signIn(page, 24);
   await page.goto("/admin");
-  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.getByText("The link may be old, or typed wrongly.")).toBeVisible();
 
   await act("warn", "Rude messages");
   await page.goto("/profile");

@@ -67,7 +67,7 @@ async function TeamContent({ searchParams }: PageProps<"/admin/team">) {
         <p className="text-ink-muted">{t("addHint")}</p>
         <StaffForm key={data.length} action={addStaff} submit={t("addSubmit")} label={t("add")}>
           <TextField label={t("name")} name="name" maxLength={60} autoComplete="off" />
-          <TextField label={t("phone")} name="phone" type="tel" autoComplete="off" />
+          <TextField label={t("email")} name="email" type="email" autoComplete="off" />
           <fieldset>
             <legend className="mb-2 font-semibold">{t("role")}</legend>
             <div className="flex flex-wrap gap-2">

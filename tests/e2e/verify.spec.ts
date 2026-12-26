@@ -1,78 +1,89 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoA11yViolations, profileFor, seedLiveMember, signIn } from "./support";
+import { admin, expectNoA11yViolations, profileFor, seedLiveMember, signIn } from "./support";
 
-// The local stand-in for Smile ID decides by test number (lib/verification/dev.ts):
-// 05 refused, 06 needs review, anything else passes. The browser has a fake camera.
+test.use({ actionTimeout: 15_000 });
+const db = admin();
 
-async function takeSelfie(page: Page, { consent = true } = {}) {
-  await page.getByLabel("Surname").fill("Odhiambo");
-  if (consent) await page.getByRole("checkbox", { name: /I agree that Smile ID/ }).check();
+/** The browser has a fake camera. */
+async function takeSelfie(page: Page) {
+  await page.getByRole("checkbox", { name: /I agree that Nginyo's team/ }).check();
   await page.getByRole("button", { name: "Take my selfie" }).click();
-  if (!consent) return;
-  const take = page.getByRole("button", { name: "Take selfie" });
-  await expect(take).toBeEnabled({ timeout: 15_000 }); // camera started
+  const take = page.getByRole("button", { name: "Take picture" });
+  await expect(page.getByText(/^Picture 1 of 2/)).toBeVisible();
+  await take.click();
+  await expect(page.getByText(/^Picture 2 of 2/)).toBeVisible();
+  await expectNoA11yViolations(page);
   await take.click();
 }
 
-test("a selfie that matches earns the Verified seal", async ({ page }) => {
-  await seedLiveMember(8);
+const latestCheck = async (userId: string) =>
+  (await db
+    .from("verifications")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .single())!.data!;
+const images = async (userId: string, jobId: string) =>
+  (await db.storage.from("selfies").list(`${userId}/${jobId}`)).data!.map((f) => f.name);
+
+test("a selfie waits for staff, and nobody meets the member until then", async ({ page }) => {
+  const id = await seedLiveMember(8, { approved: false });
   await signIn(page, 8);
   await expect(page).toHaveURL(/\/discover$/);
-  await page.getByRole("link", { name: "Verify now" }).click();
-
-  await expect(page.getByRole("heading", { name: "Verify your selfie" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "One step left: your selfie" })).toBeVisible();
+  await expectNoA11yViolations(page);
+  await page.getByRole("link", { name: "Take my selfie" }).click();
+  await expect(page.getByRole("heading", { name: "Take your selfie" })).toBeVisible();
   await expectNoA11yViolations(page);
 
   // Consent comes first
-  await takeSelfie(page, { consent: false });
-  await expect(page.getByText("Tick the box to agree, so we can check your selfie.")).toBeVisible();
-  await page.getByRole("checkbox", { name: /I agree that Smile ID/ }).check();
   await page.getByRole("button", { name: "Take my selfie" }).click();
-  await expect(page.getByRole("button", { name: "Take selfie" })).toBeEnabled({ timeout: 15_000 });
-  await page.getByRole("button", { name: "Take selfie" }).click();
-
-  await expect(page.getByRole("heading", { name: "You're verified" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "You're verified" })).toBeVisible();
+  await expect(page.getByText("Tick the box to agree, so we can check your selfie.")).toBeVisible();
+  await takeSelfie(page);
+  await expect(page.getByRole("heading", { name: "We're checking your selfie" })).toBeVisible();
   await expectNoA11yViolations(page);
-  expect(await profileFor(8)).toMatchObject({ is_verified: true });
+  expect(await profileFor(8)).toMatchObject({ is_verified: false });
+  const check = await latestCheck(id);
+  expect(check).toMatchObject({ provider: "staff", status: "review", images_deleted_at: null });
+  expect(check.pose).toBeTruthy();
+  expect((await images(id, check.job_id)).sort()).toEqual(["face.jpg", "pose.jpg"]);
 
-  await page.getByRole("link", { name: "Go to Discover" }).click();
-  await expect(page.getByText("Verify your selfie to send messages.")).toHaveCount(0);
+  await page.goto("/discover");
+  await expect(page.getByRole("heading", { name: "We're checking your selfie" })).toBeVisible();
+  await page.goto("/premium");
+  await expect(page.getByText("You can get Premium once our team has approved")).toBeVisible();
 });
 
-test("a selfie that doesn't match can be retried, and the member can still browse", async ({
+test("a refused selfie can be sent again, and its images are deleted", async ({
   page,
+  request,
 }) => {
-  await seedLiveMember(5);
+  const id = await seedLiveMember(5, { approved: false });
   await signIn(page, 5);
   await page.goto("/verify");
   await takeSelfie(page);
+  await expect(page.getByRole("heading", { name: "We're checking your selfie" })).toBeVisible();
+  const check = await latestCheck(id);
 
-  await expect(page.getByText("Your selfie didn't match")).toBeVisible();
+  // Decided, but the images were left behind: the hourly job removes them
+  await db.rpc("record_verification_result", {
+    p_provider: "staff",
+    p_job_id: check.job_id,
+    p_status: "refused",
+    p_reason: null,
+  });
+  const run = await request.get("/api/cron/premium", {
+    headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` },
+  });
+  expect(run.status()).toBe(200);
+  expect(await images(id, check.job_id)).toEqual([]);
+  expect((await latestCheck(id)).images_deleted_at).toBeTruthy();
+
+  await page.goto("/verify");
+  await expect(page.getByText("Your selfie wasn't approved")).toBeVisible();
   await expect(page.getByText("You can try 2 more times today.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Take my selfie" })).toBeVisible();
   await expectNoA11yViolations(page);
   expect(await profileFor(5)).toMatchObject({ is_verified: false });
-
-  await page.getByRole("link", { name: "Not now" }).click();
-  await expect(page).toHaveURL(/\/discover$/);
-  await expect(page.getByText("Verify your selfie to send messages.")).toBeVisible();
-});
-
-test("an unsure selfie waits for a moderator", async ({ page }) => {
-  await seedLiveMember(6);
-  await signIn(page, 6);
-  await page.goto("/verify");
-  await takeSelfie(page);
-
-  await expect(
-    page.getByRole("heading", { name: "A person is checking your selfie" }),
-  ).toBeVisible();
-  expect(await profileFor(6)).toMatchObject({ is_verified: false });
-  // Coming back shows the same, with no second check
-  await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "A person is checking your selfie" }),
-  ).toBeVisible();
 });

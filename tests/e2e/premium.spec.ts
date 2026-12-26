@@ -137,6 +137,7 @@ test("a late confirmation counts, renewing adds time, and Premium ends on time",
   // One request at a time
   await page.goto("/premium");
   await page.getByRole("radio", { name: /1 week/ }).check();
+  await page.getByLabel("M-Pesa number to pay from").fill(PAYS);
   await page.getByRole("button", { name: "Pay with M-Pesa" }).click();
   await expect(page.getByText("A payment request is already on your phone.")).toBeVisible();
 
@@ -170,7 +171,6 @@ test("a late confirmation counts, renewing adds time, and Premium ends on time",
     .from("subscriptions")
     .update({ starts_at: ago(33), ends_at: ago(1) })
     .eq("id", second.id);
-  await db.from("profiles").update({ is_verified: true }).eq("id", id); // one banner at a time
   await page.goto("/discover");
   await expect(page.getByText("Your Premium has ended.")).toBeVisible();
   await page.getByRole("button", { name: "Filters", exact: true }).click();

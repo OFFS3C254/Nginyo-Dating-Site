@@ -8,7 +8,7 @@ The MVP is the smallest Nginyo that lets a verified adult in Nairobi, Mombasa or
 
 The first launch has to prove three things:
 
-1. **People sign up and verify.** At least 70% of new sign-ups finish selfie verification.
+1. **People sign up and verify.** At least 70% of new sign-ups send their selfie and are approved.
 2. **People match and talk.** At least 60% of new members get a match in their first week.
 3. **People pay.** At least 3% of active members buy Premium in the first 60 days.
 
@@ -20,13 +20,13 @@ Every PRD module ships in some form, but each is cut to its core. Safety feature
 
 | Module | In the MVP | Waits for a later release |
 | --- | --- | --- |
-| Sign-up and login | Phone number + SMS code (Africa’s Talking), date of birth with an 18+ block, community rules accepted, Turnstile bot check | Google sign-in, email login |
+| Sign-up and login | Google, date of birth with an 18+ block, community rules accepted | SMS codes, email login |
 | Profile | 2–6 photos, bio, age, county and town, gender, who they want to see, looking for | Interests, height, languages, lifestyle tags |
-| Verification | Smile ID selfie liveness; the Verified badge is required before sending messages | Government ID check (moderators handle doubtful ages by suspending and reviewing) |
-| Discovery | Card deck (like or pass), filters for age, gender, county or distance, verified only | Grid browse, smarter ranking |
+| Verification | Staff compare a live selfie with the member’s photos; nobody meets anybody until approved; the selfie is deleted after the decision | Automatic face matching, government ID check (moderators handle doubtful ages by suspending and reviewing) |
+| Discovery | Card deck (like or pass), filters for age, gender, county or distance | Grid browse, smarter ranking |
 | Matching and chat | Mutual like opens a chat; text and emoji in real time; unmatch, block, report in every chat; rules flag phone numbers, prices and payment requests | Photos in chat (blurred), Claude second-pass checks, typing indicator |
-| Subscriptions | Free + Premium plans read from the database, PayHero STK push, plan starts on payment callback, SMS receipt | Boosts, Super likes, promo codes |
-| Notifications | In-app badges, Web Push for matches and messages, SMS 3 days and 1 day before a plan expires | Email, per-type notification settings |
+| Subscriptions | Free + Premium plans read from the database, PayHero STK push, plan starts on payment callback, receipt in the app | Boosts, Super likes, promo codes |
+| Notifications | In-app badges, Web Push for matches and messages, reminders in the app 3 days and 1 day before a plan expires | Email, per-type notification settings |
 | Settings and privacy | Pause account, delete account (completed within 30 days), hide distance | Incognito, self-serve data download (handled by request until then) |
 | Photo safety | Sightengine check on every upload; explicit photos rejected automatically | — |
 | Safety centre | One page of Kenyan meet-up safety tips and the community rules | Share-my-date feature |
@@ -39,7 +39,7 @@ Premium sells three things people feel straight away: no like limit, seeing who 
 | --- | --- | --- |
 | Likes per day | 25 (admin can change) | Unlimited |
 | See who liked you | Blurred count only | Full list, like back in one tap |
-| Filters | Age, gender, county, verified only | Plus distance radius, looking for, active in the last 7 days |
+| Filters | Age, gender, county | Plus distance radius, looking for, active in the last 7 days |
 | Undo last pass | No | Yes |
 | Chat with matches, with read receipts | Yes | Yes |
 | Block, report, safety centre | Yes | Yes |
@@ -53,7 +53,7 @@ The MVP dashboard covers moderation, members, payments and settings. Charts and 
 | Area | In the MVP | Later |
 | --- | --- | --- |
 | Moderation queues | Reports, flagged photos, flagged messages; approve, remove, warn, suspend, ban | Priority scoring, bulk actions |
-| Members | Search by phone, name or ID; profile, photos, reports, payments and bans on one page | Notes between moderators, tags |
+| Members | Search by email, name or ID; profile, photos, reports, payments and bans on one page | Notes between moderators, tags |
 | Payments | Ledger with M-Pesa receipt codes and status; mark a refund; grant Premium manually | Revenue charts, exports |
 | Plans and prices | Create, edit and switch off plans; change price, length and daily free likes | Promo codes, discounts |
 | Rules | Banned words and phrases list used by the message and bio checks | Claude-assisted rule suggestions |
@@ -64,13 +64,13 @@ The MVP dashboard covers moderation, members, payments and settings. Charts and 
 
 The MVP goes live only when every box below is ticked. Until then, it runs locally and on a private staging link.
 
-- [ ] A new member can go from phone number to first chat in under 5 minutes on a mid-range Android over 4G
+- [ ] A new member can go from Google login to sending their selfie in under 5 minutes, and from approval to first chat in under 5 minutes, on a mid-range Android over 4G
 - [ ] Under-18 dates of birth are blocked, and a suspended account cannot log back in
-- [ ] Messages cannot be sent before selfie verification passes
+- [ ] Nobody can see, like or message anyone before staff approve their selfie, and the selfie is deleted after the decision
 - [ ] Explicit photos are rejected on upload, and bios or messages with prices, rates or phone numbers are flagged to moderators
 - [ ] A KES 1 PayHero test payment activates Premium, and a failed or cancelled payment does not
 - [ ] Changing a plan price in the dashboard changes what members are charged, with no code release
-- [ ] Expiry reminders arrive by SMS 3 days and 1 day before a plan ends, and Premium switches off on the expiry date
+- [ ] Expiry reminders arrive in the app 3 days and 1 day before a plan ends, and Premium switches off on the expiry date
 - [ ] Block, report, unmatch and delete account all work, and a deleted account disappears from discovery straight away
 - [ ] Row-level security tests show a member cannot read another member’s private data or photos
 - [ ] Playwright tests pass for sign-up, verify, like, match, chat and pay on a phone-sized screen
@@ -87,12 +87,11 @@ Later features are grouped into two releases, in order of what members are most 
 - Incognito mode for Premium
 - Profile boosts and Super likes as one-off M-Pesa purchases
 - Photos in chat, arriving blurred until tapped
-- Google sign-in
 - Claude second-pass check on flagged bios and messages
 
 **Release 1.2 — trust and reach**
 
-- Government ID check through Smile ID for a stronger Verified badge
+- Automatic face matching or a government ID check, once there is money for it
 - Swahili version of the whole app
 - Grid browse and smarter ranking
 - Self-serve data download and per-type notification settings

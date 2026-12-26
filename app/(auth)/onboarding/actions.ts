@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { isAdult, parseCalendarDate } from "@/lib/age";
+import { blockedPath, joinBlock, loginHashes } from "@/lib/auth/blocks";
 import { requireMemberOn } from "@/lib/auth/member";
 import { COMMUNITY_RULES_VERSION, SENSITIVE_DATA_CONSENT_VERSION } from "@/lib/legal";
-import { phoneHash } from "@/lib/phone";
-import { requireEnv } from "@/lib/server-env";
+import { rateLimit } from "@/lib/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { basicsFromForm, basicsSchema, dateOfBirthSchema } from "@/lib/validation/onboarding";
@@ -66,21 +66,33 @@ export async function saveBasics(_prev: BasicsResult, form: FormData): Promise<B
       return { status: "confirm", confirmDate: dateOfBirth };
     }
 
+    const supabase = await createSupabaseServerClient();
+    const { data: login } = await supabase.auth.getUser();
+    if (!login.user) redirect("/signup");
+    // Checked at login too; again here, just before a profile is made
+    const block = await joinBlock(login.user);
+    if (block) redirect(blockedPath(block));
+
     if (!isAdult(parsed)) {
       const admin = createSupabaseAdminClient();
       const { error } = await admin.rpc("block_underage_signup", {
         p_user_id: member.id,
-        p_phone_hash: phoneHash(member.phone, requireEnv("PHONE_HASH_SECRET")),
+        p_login_hashes: loginHashes(login.user),
         p_date_of_birth: dateOfBirth,
       });
       if (error) {
         console.error("Under-18 block failed:", error.code);
         return { status: "error", formError: t("errors.unavailable") };
       }
-      const supabase = await createSupabaseServerClient();
       await supabase.auth.signOut({ scope: "local" });
       redirect("/blocked?reason=age");
     }
+  }
+
+  const invite = form.get("invite");
+  if (invite) {
+    const limit = await rateLimit(`invite:user:${member.id}`, 10, 60 * 60);
+    if (!limit.ok) return { status: "error", formError: t("errors.inviteTries") };
   }
 
   const admin = createSupabaseAdminClient();
@@ -96,9 +108,17 @@ export async function saveBasics(_prev: BasicsResult, form: FormData): Promise<B
     p_looking_for: data.lookingFor,
     p_town_id: data.townId,
     p_consent_version: SENSITIVE_DATA_CONSENT_VERSION,
+    p_invite_code: typeof invite === "string" ? invite : undefined,
   });
   if (error) {
     console.error("Saving basics failed:", error.code);
+    if (error.code === "NG037") {
+      return {
+        status: "error",
+        formError: t("errors.summary"),
+        fieldErrors: { invite: t("errors.invite") },
+      };
+    }
     if (error.code === "NG004") {
       return {
         status: "error",

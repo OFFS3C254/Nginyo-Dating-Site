@@ -3,18 +3,11 @@ import { getTranslations } from "next-intl/server";
 
 import { AppShell, PageHeading } from "@/components/nginyo/auth-shell";
 import { requireLiveMember } from "@/lib/auth/member";
-import { formatKenyanPhone } from "@/lib/phone";
 import { DeleteForm } from "./delete-form";
 
 async function Form() {
-  const member = await requireLiveMember();
-  return (
-    <DeleteForm
-      siteKey={process.env.TURNSTILE_SITE_KEY ?? ""}
-      // Non-breaking spaces keep the number on one line
-      phone={formatKenyanPhone(member.phone).replaceAll(" ", "\u00a0")}
-    />
-  );
+  await requireLiveMember();
+  return <DeleteForm />;
 }
 
 export default async function DeleteAccountPage() {

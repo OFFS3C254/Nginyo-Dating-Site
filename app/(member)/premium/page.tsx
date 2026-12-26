@@ -37,7 +37,11 @@ async function Checkout({ searchParams }: { searchParams: Promise<{ plan?: strin
           <p className="text-small text-ink-muted">{t("renewEarly")}</p>
         </div>
       ) : null}
-      {!plans?.length || !getPaymentProvider() ? (
+      {!member.isVerified ? (
+        <p role="status" className="rounded-control border border-line bg-surface p-4">
+          {t("errors.notApproved")}
+        </p>
+      ) : !plans?.length || !getPaymentProvider() ? (
         <p role="status" className="rounded-control border border-line bg-surface p-4">
           {t("errors.unavailable")}
         </p>
@@ -45,7 +49,6 @@ async function Checkout({ searchParams }: { searchParams: Promise<{ plan?: strin
         <PayForm
           key={chosen} // the page is kept between visits, with its old choice
           chosen={chosen}
-          phone={member.phone.replace(/^\+254/, "0")}
           plans={plans.map((p, i) => ({
             id: p.id,
             name: p.name,

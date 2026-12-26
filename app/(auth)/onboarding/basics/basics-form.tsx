@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldHint, FormAlert, inputClass } from "@/components/nginyo/form";
 import { ProfileChoiceFields, type County } from "@/components/nginyo/profile-fields";
+import { useReady } from "@/lib/use-ready";
 import { saveBasics, type BasicsResult } from "../actions";
 
 export type { County };
@@ -36,16 +37,20 @@ const longDate = (iso: string) =>
 export function BasicsForm({
   counties,
   defaults,
+  needsInvite,
   storedDateOfBirth,
 }: {
   counties: County[];
   defaults: BasicsDefaults;
+  /** During the private beta. */
+  needsInvite: boolean;
   storedDateOfBirth: string | null;
 }) {
   const t = useTranslations("Basics");
   const [state, action] = useActionState<BasicsResult, FormData>(saveBasics, {});
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
+  const ready = useReady();
   const confirmRef = useRef<HTMLDivElement>(null);
   // The confirm panel shows for a "confirm" answer until "Change it" is pressed.
   const [dismissed, setDismissed] = useState<BasicsResult | null>(null);
@@ -86,6 +91,26 @@ export function BasicsForm({
         inert={Boolean(confirming)}
         className={confirming ? "flex flex-col gap-6 opacity-60" : "flex flex-col gap-6"}
       >
+        {needsInvite ? (
+          <div className="flex flex-col gap-2">
+            <label htmlFor="invite" className="font-semibold">
+              {t("invite")}
+            </label>
+            <input
+              id="invite"
+              name="invite"
+              autoComplete="off"
+              autoCapitalize="characters"
+              maxLength={24}
+              aria-invalid={errors.invite ? true : undefined}
+              aria-describedby={describe("invite", true, errors.invite)}
+              className={inputClass}
+            />
+            <FieldHint id="invite-hint">{t("inviteHint")}</FieldHint>
+            <FieldError id="invite-error">{errors.invite}</FieldError>
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-2">
           <label htmlFor="firstName" className="font-semibold">
             {t("firstName")}
@@ -222,7 +247,7 @@ export function BasicsForm({
           </Button>
         </div>
       ) : (
-        <Button type="submit" loading={pending}>
+        <Button type="submit" loading={pending} disabled={!ready}>
           {pending ? t("saving") : t("submit")}
         </Button>
       )}

@@ -36,7 +36,7 @@ async function hitUpstash(
 
 /**
  * Counts one attempt against `key` and says whether it is allowed.
- * `key` must not contain personal data in clear: hash phone numbers first.
+ * `key` must not contain personal data in clear: hash it first.
  */
 export async function rateLimit(
   key: string,
@@ -72,13 +72,4 @@ export async function rateLimit(
     ok: window.count <= limit,
     retryAfterSeconds: Math.ceil((window.resetAt - now) / 1000),
   };
-}
-
-/**
- * The fixed local test numbers (supabase/config.jsonc, test_otp) skip phone
- * limits in development, so repeated test runs against one dev server work.
- * They don't exist on hosted projects, and this is off in production.
- */
-export function isLocalTestNumber(e164: string): boolean {
-  return !isProduction && /^\+2547000000\d\d$/.test(e164);
 }

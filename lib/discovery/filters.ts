@@ -29,7 +29,6 @@ export const loadFilters = cache(async (userId: string): Promise<FiltersData> =>
       minAge: f?.min_age ?? MIN_AGE,
       maxAge: f?.max_age ?? MAX_AGE,
       county,
-      verifiedOnly: f?.verified_only ?? false,
       maxDistanceKm: f?.max_distance_km ?? null,
       lookingFor: f?.looking_for ?? [],
       activeRecently: f?.active_recently ?? false,

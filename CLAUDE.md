@@ -25,7 +25,7 @@ dating or friendship. Premium is paid by M-Pesa through PayHero.
 Next.js 16 (App Router, React 19, TypeScript strict), Tailwind CSS v4,
 shadcn/ui, Motion, Serwist (PWA), Supabase (Postgres + PostGIS, Auth,
 Storage, Realtime, Edge Functions, pg_cron), Zod, Upstash Redis rate limits,
-PayHero (M-Pesa STK push), Africa's Talking (SMS), Smile ID (selfie),
+PayHero (M-Pesa STK push), Google login, selfies checked by staff,
 Sightengine (photo check), Resend, Web Push, Sentry, PostHog. pnpm only.
 
 ## Layout

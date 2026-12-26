@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/nginyo/auth-shell";
 import { LogOutButton } from "@/components/nginyo/log-out-button";
 import { requireMemberOn } from "@/lib/auth/member";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { StepHeader } from "../step-header";
 import { loadCounties } from "@/lib/profile/places";
@@ -12,7 +13,7 @@ import { BasicsForm, type BasicsDefaults } from "./basics-form";
 async function BasicsLoader() {
   const member = await requireMemberOn("/onboarding/basics");
   const supabase = await createSupabaseServerClient();
-  const [{ counties, countyOf }, profile, privateDetails] = await Promise.all([
+  const [{ counties, countyOf }, profile, privateDetails, settings] = await Promise.all([
     loadCounties(),
     supabase
       .from("profiles")
@@ -20,6 +21,7 @@ async function BasicsLoader() {
       .eq("id", member.id)
       .maybeSingle(),
     supabase.from("profile_private").select("date_of_birth").eq("user_id", member.id).maybeSingle(),
+    createSupabaseAdminClient().from("app_settings").select("invite_code").single(),
   ]);
   const p = profile.data;
   const defaults: BasicsDefaults = p
@@ -38,6 +40,7 @@ async function BasicsLoader() {
     <BasicsForm
       counties={counties}
       defaults={defaults}
+      needsInvite={!p && Boolean(settings.data?.invite_code)}
       storedDateOfBirth={privateDetails.data?.date_of_birth ?? null}
     />
   );

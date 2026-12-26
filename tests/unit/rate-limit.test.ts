@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { isLocalTestNumber, rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/lib/rate-limit";
 
 describe("rateLimit (in memory, development)", () => {
   afterEach(() => vi.useRealTimers());
@@ -23,13 +23,5 @@ describe("rateLimit (in memory, development)", () => {
     expect((await rateLimit(a, 1, 60)).ok).toBe(true);
     expect((await rateLimit(a, 1, 60)).ok).toBe(false);
     expect((await rateLimit(b, 1, 60)).ok).toBe(true);
-  });
-});
-
-describe("isLocalTestNumber", () => {
-  it("matches only the fixed local test numbers", () => {
-    expect(isLocalTestNumber("+254700000001")).toBe(true);
-    expect(isLocalTestNumber("+254712345678")).toBe(false);
-    expect(isLocalTestNumber("+2547000000011")).toBe(false);
   });
 });

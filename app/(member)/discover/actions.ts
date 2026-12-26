@@ -113,7 +113,7 @@ export async function saveFilters(_prev: FiltersResult, form: FormData): Promise
     p_max_age: f.maxAge,
     p_all_counties: f.county === "all",
     p_county_code: f.county === "mine" || f.county === "all" ? null! : Number(f.county),
-    p_verified_only: f.verifiedOnly,
+    p_verified_only: false, // everyone shown is approved (migration google_only)
     // Ignored by the database without Premium
     p_max_distance_km: f.maxDistanceKm ?? undefined,
     p_looking_for: f.lookingFor,

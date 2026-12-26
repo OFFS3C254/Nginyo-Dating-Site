@@ -20,12 +20,14 @@ create function pg_temp.member(p_key text, p_name text, p_gender public.gender, 
 returns void language plpgsql as $$
 declare v_id uuid := pg_temp.uid(p_key);
 begin
-  insert into auth.users (id, phone) values (v_id, '2547000097' || p_key);
+  insert into auth.users (id, email, raw_app_meta_data)
+    values (v_id, 'premium-' || p_key || '@example.com', '{"provider":"google"}');
   perform public.save_basics(v_id, p_name, '1995-03-04', p_gender, null, p_show, '{relationship}',
     (select id from public.towns where name = p_town), 'v1');
   perform public.add_photo(v_id, gen_random_uuid(), 'approved');
   perform public.add_photo(v_id, gen_random_uuid(), 'approved');
   perform public.finish_onboarding(v_id, 'v1');
+  update public.profiles set is_verified = true where id = v_id;
 end;
 $$;
 select pg_temp.member('0a', 'Kamau', 'man', '{woman}', 'Westlands');
@@ -46,6 +48,9 @@ create function pg_temp.sees(p_key text, p_other text) returns boolean language 
 $$;
 
 -- Paying -----------------------------------------------------------------------
+update public.profiles set is_verified = false where id = pg_temp.uid('0a');
+select throws_ok($$select pg_temp.pay('0a')$$, 'NG020', null, 'nobody pays before staff approve them');
+update public.profiles set is_verified = true where id = pg_temp.uid('0a');
 select throws_ok($$select pg_temp.pay('0a', 2)$$, 'NG022', null, 'a price the member was not shown is refused');
 update public.plans set is_active = false where slug = 'test-week';
 select throws_ok($$select pg_temp.pay('0a')$$, 'NG022', null, 'a plan switched off cannot be bought');

@@ -25,6 +25,19 @@ create function pg_temp.live(p_key text) returns void language sql as $$
   select public.finish_onboarding(pg_temp.uid(p_key), 'v1');
 $$;
 
+-- Invite code -----------------------------------------------------------------
+create function pg_temp.join_with(p_code text) returns void language sql as $$
+  select public.save_basics(pg_temp.uid('05'), 'Akinyi', '1995-03-04', 'woman', null, '{man}',
+    '{relationship}', (select id from public.towns where name = 'Westlands'), 'v1', p_code);
+$$;
+update public.app_settings set invite_code = 'BETA27';
+select throws_ok($$select pg_temp.join_with(null)$$, 'NG037', null, 'joining needs the invite code');
+select throws_ok($$select pg_temp.join_with('WRONG1')$$, 'NG037', null, 'the right one');
+select lives_ok($$select pg_temp.join_with(' beta27 ')$$, 'however it is typed');
+select lives_ok($$select pg_temp.join_with(null)$$, 'and only once');
+delete from public.profiles where id = pg_temp.uid('05');
+update public.app_settings set invite_code = null;
+
 -- Logins ---------------------------------------------------------------------
 select throws_ok($$select pg_temp.basics('02')$$, 'NG036', null, 'only a Google login can become a member');
 select lives_ok($$select pg_temp.live('01')$$, 'a Google login can');

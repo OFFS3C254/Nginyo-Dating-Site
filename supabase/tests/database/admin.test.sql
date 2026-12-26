@@ -248,9 +248,14 @@ select is((select detail #>> '{before,price_kes}' || ' to ' || (detail #>> '{aft
 select is((select amount_kes from public.payments where id = (select id from cases where name = 'pay2')), 100,
   'what members already paid is untouched');
 select lives_ok($$select public.staff_save_plan(pg_temp.uid('0b'), null, 'New plan', 14, 300, false, 9)$$, 'a new plan is added');
-select public.staff_save_settings(pg_temp.uid('0b'), 30, '{5,2}');
+select public.staff_save_settings(pg_temp.uid('0b'), 30, '{5,2}', ' beta27 ');
+select is((select invite_code from public.app_settings), 'BETA27', 'an admin sets the invite code');
+select is((select count(*)::int from public.audit_log where detail::text ilike '%beta27%'), 0, 'which the log never shows');
+select throws_ok($$select public.staff_save_settings(pg_temp.uid('0b'), 30, '{5,2}', 'ab')$$, '23514', null, 'a short code is refused');
+select public.staff_save_settings(pg_temp.uid('0b'), 30, '{5,2}', '');
+select is((select invite_code from public.app_settings), null, 'and an empty one opens sign-up');
 select is((select free_daily_likes from public.app_settings), 30, 'daily likes are changed');
-select throws_ok($$select public.staff_save_settings(pg_temp.uid('0c'), 99, '{1}')$$, 'NG030', null, 'not by a moderator');
+select throws_ok($$select public.staff_save_settings(pg_temp.uid('0c'), 99, '{1}', null)$$, 'NG030', null, 'not by a moderator');
 select public.staff_save_term(pg_temp.uid('0b'), '  Rent  Me ', 'sale', true);
 select is(public.text_rule_break('you can rent me'), 'sale', 'a new banned word works at once');
 select public.staff_save_term(pg_temp.uid('0b'), 'rent me', 'sale', false);

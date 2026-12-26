@@ -7,6 +7,7 @@ import { isAdult, parseCalendarDate } from "@/lib/age";
 import { blockedPath, joinBlock, loginHashes } from "@/lib/auth/blocks";
 import { requireMemberOn } from "@/lib/auth/member";
 import { COMMUNITY_RULES_VERSION, SENSITIVE_DATA_CONSENT_VERSION } from "@/lib/legal";
+import { rateLimit } from "@/lib/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { basicsFromForm, basicsSchema, dateOfBirthSchema } from "@/lib/validation/onboarding";
@@ -88,6 +89,12 @@ export async function saveBasics(_prev: BasicsResult, form: FormData): Promise<B
     }
   }
 
+  const invite = form.get("invite");
+  if (invite) {
+    const limit = await rateLimit(`invite:user:${member.id}`, 10, 60 * 60);
+    if (!limit.ok) return { status: "error", formError: t("errors.inviteTries") };
+  }
+
   const admin = createSupabaseAdminClient();
   const { data } = basics;
   const { error } = await admin.rpc("save_basics", {
@@ -101,9 +108,17 @@ export async function saveBasics(_prev: BasicsResult, form: FormData): Promise<B
     p_looking_for: data.lookingFor,
     p_town_id: data.townId,
     p_consent_version: SENSITIVE_DATA_CONSENT_VERSION,
+    p_invite_code: typeof invite === "string" ? invite : undefined,
   });
   if (error) {
     console.error("Saving basics failed:", error.code);
+    if (error.code === "NG037") {
+      return {
+        status: "error",
+        formError: t("errors.summary"),
+        fieldErrors: { invite: t("errors.invite") },
+      };
+    }
     if (error.code === "NG004") {
       return {
         status: "error",

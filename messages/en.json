@@ -146,8 +146,12 @@
       "lookingFor": "Choose at least one.",
       "town": "Choose your county and area.",
       "consent": "Tick the box to agree, so we can show you to the right people.",
-      "unavailable": "We couldn't save your answers. Please try again."
-    }
+      "unavailable": "We couldn't save your answers. Please try again.",
+      "invite": "That invite code isn't right.",
+      "inviteTries": "Too many tries. Wait an hour, then try again."
+    },
+    "invite": "Invite code",
+    "inviteHint": "Nginyo is open by invitation for now. The code is in the message you got."
   },
   "Photos": {
     "title": "Add your photos",
@@ -949,12 +953,14 @@
       "editPlan": "Edit {name}",
       "newPlan": "New plan",
       "off": "{name} (off)",
-      "settings": "Likes and reminders",
+      "settings": "Likes, reminders and invites",
       "likes": "Free likes a day",
       "likesHint": "For members without Premium.",
       "reminders": "Reminder days",
       "remindersHint": "Days before Premium ends, such as 3, 1.",
-      "saveSettings": "Save settings"
+      "saveSettings": "Save settings",
+      "invite": "Invite code",
+      "inviteHint": "6 to 20 letters and numbers. While it's set, nobody can join without it. Leave it empty to let anyone join."
     },
     "rules": {
       "title": "Banned words",

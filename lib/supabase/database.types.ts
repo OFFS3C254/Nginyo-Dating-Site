@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "app_settings": {
                   Row: {
-                    "free_daily_likes": number,"id": boolean,"reminder_days_before_expiry": (number)[],"updated_at": string
+                    "free_daily_likes": number,"id": boolean,"invite_code": string | null,"reminder_days_before_expiry": (number)[],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "free_daily_likes"?: number,"id"?: boolean,"reminder_days_before_expiry"?: (number)[],"updated_at"?: string
+                    "free_daily_likes"?: number,"id"?: boolean,"invite_code"?: string | null,"reminder_days_before_expiry"?: (number)[],"updated_at"?: string
                   }
                   Update: {
-                    "free_daily_likes"?: number,"id"?: boolean,"reminder_days_before_expiry"?: (number)[],"updated_at"?: string
+                    "free_daily_likes"?: number,"id"?: boolean,"invite_code"?: string | null,"reminder_days_before_expiry"?: (number)[],"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -762,7 +762,7 @@ isOneToOne: false
 { Args: { "p_user_id": string }; Returns: undefined
                            },
 "save_basics":
-{ Args: { "p_consent_version": string,"p_date_of_birth": string,"p_first_name": string,"p_gender": Database["public"]['Enums']["gender"],"p_gender_self_described": string,"p_looking_for": (Database["public"]['Enums']["looking_for"])[],"p_show_me": (Database["public"]['Enums']["gender"])[],"p_town_id": string,"p_user_id": string }; Returns: undefined
+{ Args: { "p_consent_version": string,"p_date_of_birth": string,"p_first_name": string,"p_gender": Database["public"]['Enums']["gender"],"p_gender_self_described": string,"p_invite_code"?: string,"p_looking_for": (Database["public"]['Enums']["looking_for"])[],"p_show_me": (Database["public"]['Enums']["gender"])[],"p_town_id": string,"p_user_id": string }; Returns: undefined
                            },
 "save_filters":
 { Args: { "p_active_recently"?: boolean,"p_all_counties": boolean,"p_county_code": number,"p_looking_for"?: (Database["public"]['Enums']["looking_for"])[],"p_max_age": number,"p_max_distance_km"?: number,"p_min_age": number,"p_show_me": (Database["public"]['Enums']["gender"])[],"p_user_id": string,"p_verified_only": boolean }; Returns: undefined
@@ -870,7 +870,7 @@ isOneToOne: false
 { Args: { "p_active": boolean,"p_days": number,"p_name": string,"p_plan_id": string,"p_price": number,"p_sort": number,"p_staff_id": string }; Returns: undefined
                            },
 "staff_save_settings":
-{ Args: { "p_free_daily_likes": number,"p_reminder_days": (number)[],"p_staff_id": string }; Returns: undefined
+{ Args: { "p_free_daily_likes": number,"p_invite_code": string,"p_reminder_days": (number)[],"p_staff_id": string }; Returns: undefined
                            },
 "staff_save_team":
 { Args: { "p_name": string,"p_role": Database["public"]['Enums']["staff_role"],"p_staff_id": string,"p_user_id": string }; Returns: undefined

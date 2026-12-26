@@ -64,6 +64,11 @@ export const planFormSchema = z.object({
   active: z.literal("on").nullish(),
 });
 export const settingsSchema = z.object({
+  /** Empty: anyone can join */
+  invite: z
+    .string()
+    .trim()
+    .regex(/^([a-z0-9]{6,20})?$/i),
   likes: whole(0, 1000),
   /** "3, 1": days before the end */
   reminders: z

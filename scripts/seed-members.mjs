@@ -31,6 +31,10 @@ const must = ({ data, error }) => {
   if (error) throw new Error(error.message);
   return data;
 };
+// Seeded members get in even while Nginyo is invite-only
+const { invite_code: inviteCode } = must(
+  await db.from("app_settings").select("invite_code").single(),
+);
 /** Runs a few at a time, so a small computer keeps up. */
 async function inBatches(items, run, size = 5) {
   for (let i = 0; i < items.length; i += size) {
@@ -122,6 +126,7 @@ await inBatches(
     const year = new Date().getFullYear() - 21 - ((n * 7) % 24);
     must(
       await db.rpc("save_basics", {
+        p_invite_code: inviteCode,
         p_user_id: user.id,
         p_first_name: name,
         p_date_of_birth: `${year}-01-01`,

@@ -5,6 +5,18 @@ import { defineConfig, devices } from "@playwright/test";
 // one dev server per project folder.
 const PORT = 3000;
 
+const PHONE = {
+  ...devices["Desktop Chrome"],
+  viewport: { width: 360, height: 800 },
+  isMobile: true,
+  hasTouch: true,
+  // A fake front camera for the selfie check
+  permissions: ["camera"],
+  launchOptions: {
+    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  },
+};
+
 export default defineConfig({
   testDir: "tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",
@@ -21,17 +33,15 @@ export default defineConfig({
   projects: [
     {
       name: "phone-chromium",
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: 360, height: 800 },
-        isMobile: true,
-        hasTouch: true,
-        // A fake front camera for the selfie check
-        permissions: ["camera"],
-        launchOptions: {
-          args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
-        },
-      },
+      testIgnore: /invite\.spec/,
+      use: PHONE,
+    },
+    {
+      // Closes sign-up for everyone while it runs, so it goes last
+      name: "after-the-rest",
+      testMatch: /invite\.spec/,
+      dependencies: ["phone-chromium"],
+      use: PHONE,
     },
   ],
   webServer: {

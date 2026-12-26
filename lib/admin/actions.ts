@@ -275,6 +275,7 @@ export async function saveSettings(_prev: StaffResult, form: FormData) {
         p_staff_id: staff.id,
         p_free_daily_likes: d.likes,
         p_reminder_days: d.reminders.sort((a, b) => b - a),
+        p_invite_code: d.invite,
       }),
     () => "/admin/plans?done=change_settings",
   );

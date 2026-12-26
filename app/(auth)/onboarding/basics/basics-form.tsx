@@ -37,10 +37,13 @@ const longDate = (iso: string) =>
 export function BasicsForm({
   counties,
   defaults,
+  needsInvite,
   storedDateOfBirth,
 }: {
   counties: County[];
   defaults: BasicsDefaults;
+  /** During the private beta. */
+  needsInvite: boolean;
   storedDateOfBirth: string | null;
 }) {
   const t = useTranslations("Basics");
@@ -88,6 +91,26 @@ export function BasicsForm({
         inert={Boolean(confirming)}
         className={confirming ? "flex flex-col gap-6 opacity-60" : "flex flex-col gap-6"}
       >
+        {needsInvite ? (
+          <div className="flex flex-col gap-2">
+            <label htmlFor="invite" className="font-semibold">
+              {t("invite")}
+            </label>
+            <input
+              id="invite"
+              name="invite"
+              autoComplete="off"
+              autoCapitalize="characters"
+              maxLength={24}
+              aria-invalid={errors.invite ? true : undefined}
+              aria-describedby={describe("invite", true, errors.invite)}
+              className={inputClass}
+            />
+            <FieldHint id="invite-hint">{t("inviteHint")}</FieldHint>
+            <FieldError id="invite-error">{errors.invite}</FieldError>
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-2">
           <label htmlFor="firstName" className="font-semibold">
             {t("firstName")}

@@ -29,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("title"),
     description: t("description"),
     applicationName: "Nginyo",
+    appleWebApp: { title: "Nginyo" },
   };
 }
 

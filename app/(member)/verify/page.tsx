@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AppShell, PageHeading } from "@/components/nginyo/auth-shell";
 import { FormAlert } from "@/components/nginyo/form";
+import { InstallCard } from "@/components/nginyo/install";
 import { LogOutButton } from "@/components/nginyo/log-out-button";
 import { VerifiedSeal } from "@/components/nginyo/verified-seal";
 import { buttonVariants } from "@/components/ui/button";
@@ -25,6 +26,7 @@ async function Outcome({ kind }: { kind: "passed" | "review" | "noPhoto" | "limi
       <Link href="/discover" className={buttonVariants()}>
         {t(kind === "limit" ? "passed.action" : `${kind}.action`)}
       </Link>
+      {kind === "review" ? <InstallCard /> : null}
     </div>
   );
 }

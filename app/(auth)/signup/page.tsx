@@ -38,6 +38,20 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
         <p>{t("privacy")}</p>
         <p>{t("browser")}</p>
         <p>{t("adultsOnly")}</p>
+        <p>
+          {t.rich("agree", {
+            terms: (chunks) => (
+              <Link href="/terms" className="font-semibold text-jacaranda underline">
+                {chunks}
+              </Link>
+            ),
+            privacy: (chunks) => (
+              <Link href="/privacy" className="font-semibold text-jacaranda underline">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
         <Link
           href="/rules"
           className="flex min-h-11 items-center self-start font-semibold text-jacaranda underline-offset-4 hover:underline"

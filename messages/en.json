@@ -63,7 +63,10 @@
     "rights": "Nginyo Kenya",
     "adults": "For adults 18 and over. No one may advertise, sell or buy sex on Nginyo.",
     "rules": "Community rules",
-    "safety": "Meeting safely"
+    "safety": "Meeting safely",
+    "help": "Help",
+    "terms": "Terms",
+    "privacy": "Privacy"
   },
   "AuthHeader": {
     "brand": "Nginyo",
@@ -79,7 +82,8 @@
     "rulesLink": "Read the community rules",
     "cancelled": "Google sign-in was cancelled. You can try again.",
     "failed": "Google sign-in didn't work. Please try again.",
-    "unavailable": "Logging in isn't working right now. Please try again later."
+    "unavailable": "Logging in isn't working right now. Please try again later.",
+    "agree": "By continuing you accept the <terms>terms</terms> and have read the <privacy>privacy policy</privacy>."
   },
   "Onboarding": {
     "step": "Step {current} of {total}",
@@ -457,7 +461,8 @@
     "notifications": "Notifications",
     "safety": "Meeting safely",
     "pastMatches": "Report a past match",
-    "premium": "Premium"
+    "premium": "Premium",
+    "help": "Help"
   },
   "DeleteAccount": {
     "title": "Delete your account",
@@ -1078,5 +1083,390 @@
   },
   "CodeInput": {
     "digit": "Digit {n} of 6"
+  },
+  "Offline": {
+    "title": "You're offline",
+    "body": "Nginyo needs a connection. Check your data or Wi-Fi, then try again.",
+    "retry": "Try again"
+  },
+  "Errors": {
+    "title": "Something went wrong",
+    "body": "This page didn't load properly. Please try again in a moment.",
+    "retry": "Try again",
+    "home": "Go to the home page",
+    "notFoundTitle": "We can't find that page",
+    "notFoundBody": "The link may be old, or typed wrongly."
+  },
+  "Install": {
+    "title": "Add Nginyo to your phone",
+    "body": "Open it from your home screen like any other app. It takes almost no space.",
+    "iphone": "In Safari, tap Share, then Add to Home Screen. After that, open Nginyo from there.",
+    "add": "Add to home screen"
+  },
+  "Terms": {
+    "title": "Terms of use",
+    "draft": "This is a draft. A lawyer still has to check it, and the parts in [square brackets] still have to be filled in.",
+    "intro": "These are the rules between you and Nginyo Kenya. Last changed on 26 December 2026.",
+    "other": "Read the privacy policy",
+    "sections": [
+      {
+        "title": "Who we are",
+        "body": [
+          "Nginyo Kenya is run by [registered name of the business], [address], Kenya. You can reach us at [support email]."
+        ]
+      },
+      {
+        "title": "Who can join",
+        "body": [
+          "You must be 18 or over and give your real date of birth. We close accounts of anyone under 18.",
+          "You need your own Google account. One person, one account. If we closed your account for breaking the rules, you can't open another.",
+          "Our team compares a selfie with your photos before anyone can see you. We may ask again later, and we may refuse someone if we aren't sure."
+        ]
+      },
+      {
+        "title": "What Nginyo is for",
+        "body": [
+          "Nginyo is for adults who want to meet for dating, casual dating or friendship.",
+          "Nobody may advertise, sell or buy sex here, or offer or ask for money, gifts or support in exchange for meeting. We close those accounts for good, without a warning.",
+          "The community rules are part of these terms."
+        ]
+      },
+      {
+        "title": "Your profile and messages",
+        "body": [
+          "What you write and the photos you add stay yours. You let us store them and show them to other members so that Nginyo can work, for as long as you have an account.",
+          "Only add photos of yourself that you're allowed to use. Never share another member's photos or messages without their permission."
+        ]
+      },
+      {
+        "title": "Premium",
+        "body": [
+          "Nginyo is free to join. Premium is optional and paid in advance by M-Pesa. The price and length are shown before you pay.",
+          "Premium starts when M-Pesa confirms the payment and ends on the date shown. It never renews on its own. If you pay again early, the new time is added to the end.",
+          "If you paid and Premium didn't start, tell us and we'll fix it or refund you. [Refund rules for other cases, to be agreed with the lawyer.]",
+          "If we close your account for breaking the rules, or you delete it, the Premium time you have left is lost."
+        ]
+      },
+      {
+        "title": "Meeting people",
+        "body": [
+          "A selfie check shows that someone looks like their photos. It isn't a background check, and we can't promise how anyone will behave. Please read our tips for meeting safely.",
+          "You decide who you meet, and you're responsible for what you do."
+        ]
+      },
+      {
+        "title": "If someone breaks the rules",
+        "body": [
+          "We can remove content, warn, suspend or close an account. If you think we got it wrong, write to us at [support email] within [30 days] and someone who didn't make the first decision will look again."
+        ]
+      },
+      {
+        "title": "What we're responsible for",
+        "body": [
+          "We work to keep Nginyo running and safe, but it may sometimes be down or have faults. [Limits of responsibility under Kenyan law, to be written by the lawyer.]",
+          "Nothing here takes away rights you have as a consumer in Kenya."
+        ]
+      },
+      {
+        "title": "Leaving",
+        "body": [
+          "You can delete your account in Settings at any time. It's hidden at once and erased after 30 days."
+        ]
+      },
+      {
+        "title": "Changes and the law",
+        "body": [
+          "If we change these terms in a way that matters, we'll tell you in the app before it takes effect.",
+          "Kenyan law applies, and Kenyan courts decide disputes."
+        ]
+      }
+    ]
+  },
+  "Privacy": {
+    "title": "Privacy policy",
+    "draft": "This is a draft. A lawyer still has to check it, and the parts in [square brackets] still have to be filled in.",
+    "intro": "What we know about you, why, who sees it and how long we keep it. Last changed on 26 December 2026.",
+    "other": "Read the terms of use",
+    "sections": [
+      {
+        "title": "Who is responsible",
+        "body": [
+          "[Registered name of the business], [address], Kenya, registered with the Office of the Data Protection Commissioner under [number]. Write to us about your data at [privacy email]."
+        ]
+      },
+      {
+        "title": "What Google gives us",
+        "body": [
+          "When you log in, Google sends us your name, email address, the address of your Google photo and your Google account number. We use the email address and account number to log you in. We don't show or use your Google name or photo, but our login system stores them."
+        ]
+      },
+      {
+        "title": "What you tell us",
+        "body": [
+          "Your first name, date of birth, gender, who you want to see, what you're looking for, your area, bio and photos.",
+          "Your likes, passes, matches, messages, reports, blocks and settings.",
+          "Your gender and who you want to see can say something about your sex life. Kenyan law protects that specially, so we ask for your agreement first."
+        ]
+      },
+      {
+        "title": "Your selfie",
+        "body": [
+          "For the selfie check you take two pictures. Only our team sees them, to compare them with your photos. We delete them as soon as we've decided, whether or not you're approved.",
+          "We keep the result, the date and which photo we compared, but no picture and no measurements of your face."
+        ]
+      },
+      {
+        "title": "Payments",
+        "body": [
+          "If you buy Premium we keep the plan, the amount, the phone number that paid, the M-Pesa code and the date. We never see your M-Pesa PIN."
+        ]
+      },
+      {
+        "title": "What your phone tells us",
+        "body": [
+          "Like every website, our servers see your internet address, your browser type and the pages you ask for. They stay in short technical logs.",
+          "If you turn on notifications, we keep the address your browser gives us for sending them. We don't use your phone's location. Distance is worked out from the area you chose."
+        ]
+      },
+      {
+        "title": "Who sees what",
+        "body": [
+          "Other members see your first name, age, gender, area, bio, approved photos and, unless you hide it, roughly how far away you are. They never see your date of birth, email address or phone number.",
+          "Our team sees your profile and what they need to handle a check, report or payment. They see messages only when someone reports a chat, or when our filter notices contact details, prices or requests for money.",
+          "We never sell your data and there's no advertising on Nginyo."
+        ]
+      },
+      {
+        "title": "Companies that work for us",
+        "body": [
+          "Supabase: database, login and photo storage. Vercel: running the site. Google: login. PayHero and Safaricom: M-Pesa payments. Sightengine: checking photos for nudity and for a face. Upstash: stopping misuse. Sentry: error reports, without personal details. Your browser's maker: delivering notifications, which never contain names or messages.",
+          "Some of them work outside Kenya, for example in the European Union and the United States. [List of countries and safeguards, to be confirmed when the accounts are opened.]"
+        ]
+      },
+      {
+        "title": "How long we keep it",
+        "body": [
+          "Your profile, photos and messages: as long as you have an account, and 30 days after you delete it.",
+          "Selfies: until our team has decided, usually within a day.",
+          "Reports and copied messages: 90 days after we close the case.",
+          "Payment records: [5 years], as tax law requires. After your account is erased they are no longer linked to it, but the phone number and M-Pesa code stay.",
+          "A log of what our team decided stays, with your old account number but not your name.",
+          "If we close your account for breaking the rules, we keep a scrambled code of your Google account so it can't join again. If you said you were under 18, we keep that code until you turn 18 and nothing else.",
+          "A login that never became a profile: about a week."
+        ]
+      },
+      {
+        "title": "Why we're allowed to",
+        "body": [
+          "To give you the service you asked for, because you agreed (gender and who you want to see, selfies, notifications), to keep members safe, and because the law requires it (payment records). You can take back your agreement by turning notifications off or deleting your account."
+        ]
+      },
+      {
+        "title": "Your rights",
+        "body": [
+          "You can see and correct most of your data in the app, and delete your account in Settings. Write to [privacy email] for a copy of your data, to object to how we use it, or for anything else. We answer within [30 days].",
+          "If you aren't happy with our answer, you can complain to the Office of the Data Protection Commissioner in Kenya."
+        ]
+      },
+      {
+        "title": "Keeping it safe",
+        "body": [
+          "Connections are encrypted, photos are private and opened only through links that expire, and our team logs in with a second code. If your data is ever exposed in a way that could harm you, we'll tell you and the Data Protection Commissioner, who must hear within 72 hours."
+        ]
+      },
+      {
+        "title": "Cookies",
+        "body": [
+          "We use only the cookies needed to keep you logged in, and your browser remembers a few choices such as \"Not now\". There are no advertising or tracking cookies."
+        ]
+      },
+      {
+        "title": "Under 18",
+        "body": [
+          "Nginyo is only for adults. If you think someone here is under 18, report them and we'll suspend the account while we check."
+        ]
+      },
+      {
+        "title": "Changes",
+        "body": ["If we change this policy in a way that matters, we'll tell you in the app first."]
+      }
+    ]
+  },
+  "Help": {
+    "title": "Help",
+    "intro": "Short answers to common questions.",
+    "more": "More to read",
+    "links": {
+      "safety": "Meeting safely",
+      "rules": "Community rules",
+      "terms": "Terms",
+      "privacy": "Privacy"
+    },
+    "groups": [
+      {
+        "title": "Getting started",
+        "articles": [
+          {
+            "question": "How do I join?",
+            "answer": [
+              "Tap Join Nginyo and choose your Google account. Then tell us about yourself, add 2 to 6 photos, agree to the rules and take a selfie."
+            ]
+          },
+          {
+            "question": "Google says this browser isn't secure",
+            "answer": [
+              "That happens when you open Nginyo inside another app, such as Instagram or Facebook. Open it in Chrome or Safari instead."
+            ]
+          },
+          {
+            "question": "Why do you ask for my date of birth?",
+            "answer": [
+              "To keep out anyone under 18. Other members only see your age. You can't change the date later, so check it before you continue."
+            ]
+          },
+          {
+            "question": "Which photos work best?",
+            "answer": [
+              "Recent ones where your face is clear, with nobody else in them. We refuse photos with nudity or without a face."
+            ]
+          },
+          {
+            "question": "How do I put Nginyo on my phone?",
+            "answer": [
+              "On Android, open Settings in Nginyo and tap Add to home screen. If you don't see it, open the Chrome menu and look for the same words.",
+              "On iPhone, open Nginyo in Safari, tap Share, then Add to Home Screen."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Selfie check",
+        "articles": [
+          {
+            "question": "What is it?",
+            "answer": [
+              "You take two pictures: your face, then your face with a hand sign we choose. Someone from our team compares them with your photos."
+            ]
+          },
+          {
+            "question": "Why can't I see anyone yet?",
+            "answer": [
+              "Nobody sees you, and you see nobody, until we've approved your selfie. That way everyone you meet has been checked too. It usually takes less than a day."
+            ]
+          },
+          {
+            "question": "What happens to my selfie?",
+            "answer": ["Only our team sees it, and we delete it as soon as we've decided."]
+          },
+          {
+            "question": "My selfie wasn't approved",
+            "answer": [
+              "Check that your photos show you clearly and only you. Then find good light, copy the hand sign and try again. You can try 3 times a day."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Premium and payments",
+        "articles": [
+          {
+            "question": "What does Premium give me?",
+            "answer": [
+              "Unlimited likes, a list of who already likes you, undoing your last pass, and more filters."
+            ]
+          },
+          {
+            "question": "How do I pay?",
+            "answer": [
+              "Choose a plan, enter an M-Pesa number and tap Pay with M-Pesa. Then type your PIN on that phone. We never see your PIN and never ask for it."
+            ]
+          },
+          {
+            "question": "I paid, but Premium didn't start",
+            "answer": [
+              "Wait a few minutes, then open Premium again: we keep checking with M-Pesa. If it still hasn't started, write to [support email] with your M-Pesa code. Don't pay twice."
+            ]
+          },
+          {
+            "question": "Does it renew on its own?",
+            "answer": [
+              "No. We remind you before it ends. If you renew early, the new time is added to the end."
+            ]
+          },
+          {
+            "question": "Can I get a refund?",
+            "answer": [
+              "If you were charged and got nothing, yes. Write to [support email] with your M-Pesa code."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Safety",
+        "articles": [
+          {
+            "question": "How do I meet someone safely?",
+            "answer": [
+              "Meet in a busy place in the daytime, tell a friend where you'll be, and use your own way there and back. There's more on our page about meeting safely."
+            ]
+          },
+          {
+            "question": "Someone asks me for money",
+            "answer": [
+              "Don't send any, whatever the story. Report them from the chat: open the menu at the top and choose Report. We ban people who do this."
+            ]
+          },
+          {
+            "question": "How do I block or report someone?",
+            "answer": [
+              "Open their profile or your chat, tap the menu at the top and choose Block or Report. They aren't told that it was you."
+            ]
+          },
+          {
+            "question": "What happens after I report?",
+            "answer": [
+              "Someone from our team reads every report and the last messages of that chat. You'll see a notice in the app when they've looked at it."
+            ]
+          },
+          {
+            "question": "I think someone is under 18",
+            "answer": [
+              "Report them and choose that reason. We suspend the account at once while we check."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Your account and privacy",
+        "articles": [
+          {
+            "question": "Can I take a break?",
+            "answer": [
+              "Yes. In Settings, pause your account. Nobody new sees you, and your chats stay."
+            ]
+          },
+          {
+            "question": "Can I hide how far away I am?",
+            "answer": ["Yes, in Settings. Others still see your area."]
+          },
+          {
+            "question": "I lost my Google account",
+            "answer": [
+              "Your Nginyo account can only be opened with that Google account. Try to get it back through Google first. If you can't, you can join again with another one."
+            ]
+          },
+          {
+            "question": "How do I delete my account?",
+            "answer": [
+              "In Settings, tap Delete my account. Your profile disappears at once and everything is erased after 30 days. Log in before then to get it back."
+            ]
+          },
+          {
+            "question": "Can I get a copy of my data?",
+            "answer": ["Yes. Write to [privacy email] from the email address you log in with."]
+          }
+        ]
+      }
+    ]
   }
 }

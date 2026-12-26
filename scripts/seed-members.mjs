@@ -42,10 +42,11 @@ async function inBatches(items, run, size = 5) {
   }
 }
 
-const SEEDED = /^made-up-\d\d@example\.com$/;
+// The second kind is from before Google-only logins
+const SEEDED = /^made-up-\d\d@example\.com$|^2547000001\d\d$/;
 const { users } = must(await db.auth.admin.listUsers({ perPage: 1000 }));
 await inBatches(
-  users.filter((u) => SEEDED.test(u.email ?? "")),
+  users.filter((u) => SEEDED.test(u.email || u.phone || "")),
   async (user) => {
     const files = must(await db.storage.from("photos").list(user.id));
     if (files.length) {

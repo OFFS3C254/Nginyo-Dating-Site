@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ChevronRight } from "lucide-react";
 
 import { AppShell, PageHeading } from "@/components/nginyo/auth-shell";
+import { InstallCard } from "@/components/nginyo/install";
 import { LogOutButton } from "@/components/nginyo/log-out-button";
 import { PushSetting } from "@/components/nginyo/push";
 import { requireLiveMember } from "@/lib/auth/member";
@@ -117,6 +118,7 @@ async function SettingsContent() {
           {t("notifications")}
         </h2>
         <PushSetting publicKey={pushPublicKey()} />
+        <InstallCard />
       </section>
 
       <section aria-labelledby="account" className="flex flex-col gap-4">
@@ -129,6 +131,13 @@ async function SettingsContent() {
           className="flex min-h-11 items-center justify-between rounded-control font-semibold"
         >
           {t("safety")}
+          <ChevronRight aria-hidden="true" className="size-5 text-ink-muted" />
+        </Link>
+        <Link
+          href="/help"
+          className="flex min-h-11 items-center justify-between rounded-control font-semibold"
+        >
+          {t("help")}
           <ChevronRight aria-hidden="true" className="size-5 text-ink-muted" />
         </Link>
         <Link

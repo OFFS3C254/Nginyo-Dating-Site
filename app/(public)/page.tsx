@@ -42,7 +42,7 @@ export default async function LandingPage() {
           <Blossom className="size-7" petal="var(--jacaranda)" centre="var(--jacaranda-mist)" />
           {header("brand")}
         </Link>
-        {/* Logging in uses the same phone-and-code flow as joining. */}
+        {/* Logging in uses the same Google button as joining. */}
         <Link
           href="/signup"
           className="flex min-h-11 items-center rounded-control px-3 font-semibold text-jacaranda underline-offset-4 hover:underline"
@@ -146,18 +146,15 @@ export default async function LandingPage() {
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-8 text-small text-ink-muted lg:px-8">
           <span className="font-semibold text-ink">{footer("rights")}</span>
           <span>{footer("adults")}</span>
-          <Link
-            href="/rules"
-            className="flex min-h-11 items-center self-start font-semibold text-jacaranda underline-offset-4 hover:underline"
-          >
-            {footer("rules")}
-          </Link>
-          <Link
-            href="/safety"
-            className="flex min-h-11 items-center self-start font-semibold text-jacaranda underline-offset-4 hover:underline"
-          >
-            {footer("safety")}
-          </Link>
+          {(["rules", "safety", "help", "terms", "privacy"] as const).map((page) => (
+            <Link
+              key={page}
+              href={`/${page}`}
+              className="flex min-h-11 items-center self-start font-semibold text-jacaranda underline-offset-4 hover:underline"
+            >
+              {footer(page)}
+            </Link>
+          ))}
         </div>
       </footer>
     </>

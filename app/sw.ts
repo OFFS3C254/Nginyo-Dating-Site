@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { Serwist } from "serwist";
+import { NetworkOnly, Serwist } from "serwist";
 
 import { readPush } from "@/lib/push/worker";
 
@@ -12,15 +12,20 @@ declare global {
 
 declare const self: ServiceWorkerGlobalScope;
 
-// Phase 0: precache the static build only (scripts, styles, fonts).
+// Precaches only styles, fonts and the offline page, which is shown when a page can't be reached.
 // Pages, RSC payloads and API responses are never cached on the device,
 // because member screens hold private data and phones are often shared.
-// The offline fallback page arrives in a later phase.
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: false,
+  runtimeCaching: [
+    { matcher: ({ request }) => request.mode === "navigate", handler: new NetworkOnly() },
+  ],
+  fallbacks: {
+    entries: [{ url: "/offline", matcher: ({ request }) => request.mode === "navigate" }],
+  },
 });
 
 serwist.addEventListeners();

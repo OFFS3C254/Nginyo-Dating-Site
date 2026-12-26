@@ -124,7 +124,7 @@ test("a moderator needs the second code, bans a member and sees no money", async
   await expectNoA11yViolations(page);
   for (const path of ["payments", "plans", "rules", "team", "log"]) {
     await page.goto(`/admin/${path}`);
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await expect(page.getByText("The link may be old, or typed wrongly.")).toBeVisible();
   }
 
   // Next login: the code is asked for again, without a new QR code
@@ -228,7 +228,7 @@ test("an admin changes a price, gives Premium and records a refund", async ({ pa
     expect((await db.rpc("is_premium", { p_user_id: member })).data).toBe(true);
 
     await page.goto("/admin/log");
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await expect(page.getByText("The link may be old, or typed wrongly.")).toBeVisible();
   } finally {
     await db.from("subscriptions").delete().eq("payment_id", paid.id);
     await db.from("payments").delete().eq("id", paid.id);
@@ -368,7 +368,7 @@ test("a member sees a warning once, and when a suspension ends", async ({ page, 
   // Not staff: the dashboard looks like any page that doesn't exist
   await signIn(page, 24);
   await page.goto("/admin");
-  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.getByText("The link may be old, or typed wrongly.")).toBeVisible();
 
   await act("warn", "Rude messages");
   await page.goto("/profile");

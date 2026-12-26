@@ -1,5 +1,6 @@
 // Prints a link that logs you in as a made-up person, without Google:
 //   pnpm login:test 1        person 1; use other numbers for more people
+//   pnpm login:test made-up-03@example.com   a member from pnpm seed:members
 // Open each person in their own browser or private window. Local only.
 import nextEnv from "@next/env";
 import { createClient } from "@supabase/supabase-js";
@@ -16,11 +17,12 @@ if (!url || !key) fail("Start Supabase and run pnpm env:local first.");
 if (!["localhost", "127.0.0.1"].includes(new URL(url).hostname)) {
   fail("Test logins are for the local database only.");
 }
-const n = Number(process.argv[2]);
-if (!Number.isInteger(n) || n < 1 || n > 999) fail("Use it like this: pnpm login:test 1");
-
+const who = process.argv[2] ?? "";
+if (!/^[1-9]\d{0,2}$/.test(who) && !who.endsWith("@example.com")) {
+  fail("Use it like this: pnpm login:test 1");
+}
+const email = who.includes("@") ? who : `test-${who}@example.com`;
 const db = createClient(url, key, { auth: { persistSession: false } });
-const email = `test-${n}@example.com`;
 const made = await db.auth.admin.createUser({
   email,
   email_confirm: true,

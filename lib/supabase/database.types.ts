@@ -19,6 +19,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"audit_log": {
+                  Row: {
+                    "action": string,"created_at": string,"detail": NonNullable<Json>,"id": number,"reason": string | null,"staff_id": string | null,"staff_name": string,"target_id": string | null,"target_kind": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"created_at"?: string,"detail"?: NonNullable<Json>,"id"?: never,"reason"?: string | null,"staff_id"?: string | null,"staff_name": string,"target_id"?: string | null,"target_kind": string
+                  }
+                  Update: {
+                    "action"?: string,"created_at"?: string,"detail"?: NonNullable<Json>,"id"?: never,"reason"?: string | null,"staff_id"?: string | null,"staff_name"?: string,"target_id"?: string | null,"target_kind"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"banned_terms": {
                   Row: {
                     "created_at": string,"id": string,"is_active": boolean,"kind": Database["public"]['Enums']["banned_term_kind"],"term": string
@@ -171,6 +185,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"member_holds": {
+                  Row: {
+                    "category": string,"created_at": string,"previous_status": Database["public"]['Enums']["member_status"],"until": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"created_at"?: string,"previous_status": Database["public"]['Enums']["member_status"],"until"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "category"?: string,"created_at"?: string,"previous_status"?: Database["public"]['Enums']["member_status"],"until"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_holds_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"member_notices": {
+                  Row: {
+                    "about_name": string | null,"category": string | null,"created_at": string,"id": string,"kind": string,"seen_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "about_name"?: string | null,"category"?: string | null,"created_at"?: string,"id"?: string,"kind": string,"seen_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "about_name"?: string | null,"category"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"seen_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_notices_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"message_flags": {
                   Row: {
                     "body": string,"closed_at": string | null,"created_at": string,"id": string,"kinds": (Database["public"]['Enums']["banned_term_kind"])[],"message_id": number | null,"sender_id": string | null,"sender_name": string,"sent_at": string,"status": Database["public"]['Enums']["case_status"]
@@ -223,16 +277,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"payments": {
+                },"moderation_actions": {
                   Row: {
-                    "amount_kes": number,"checked_at": string | null,"created_at": string,"duration_days": number,"failure_reason": string | null,"id": string,"phone": string,"plan_id": string,"plan_name": string,"provider": string,"provider_reference": string | null,"receipt": string | null,"settled_at": string | null,"status": Database["public"]['Enums']["payment_status"],"user_id": string | null
+                    "action": string,"category": string | null,"created_at": string,"id": string,"member_id": string,"reason": string,"staff_id": string | null,"staff_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_kes": number,"checked_at"?: string | null,"created_at"?: string,"duration_days": number,"failure_reason"?: string | null,"id"?: string,"phone": string,"plan_id": string,"plan_name": string,"provider": string,"provider_reference"?: string | null,"receipt"?: string | null,"settled_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"user_id"?: string | null
+                    "action": string,"category"?: string | null,"created_at"?: string,"id"?: string,"member_id": string,"reason": string,"staff_id"?: string | null,"staff_name": string
                   }
                   Update: {
-                    "amount_kes"?: number,"checked_at"?: string | null,"created_at"?: string,"duration_days"?: number,"failure_reason"?: string | null,"id"?: string,"phone"?: string,"plan_id"?: string,"plan_name"?: string,"provider"?: string,"provider_reference"?: string | null,"receipt"?: string | null,"settled_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"user_id"?: string | null
+                    "action"?: string,"category"?: string | null,"created_at"?: string,"id"?: string,"member_id"?: string,"reason"?: string,"staff_id"?: string | null,"staff_name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "moderation_actions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "moderation_actions_staff_id_fkey"
+      columns: ["staff_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount_kes": number,"checked_at": string | null,"created_at": string,"duration_days": number,"failure_reason": string | null,"id": string,"phone": string,"plan_id": string,"plan_name": string,"provider": string,"provider_reference": string | null,"receipt": string | null,"refund_receipt": string | null,"refunded_at": string | null,"settled_at": string | null,"status": Database["public"]['Enums']["payment_status"],"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_kes": number,"checked_at"?: string | null,"created_at"?: string,"duration_days": number,"failure_reason"?: string | null,"id"?: string,"phone": string,"plan_id": string,"plan_name": string,"provider": string,"provider_reference"?: string | null,"receipt"?: string | null,"refund_receipt"?: string | null,"refunded_at"?: string | null,"settled_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"user_id"?: string | null
+                  }
+                  Update: {
+                    "amount_kes"?: number,"checked_at"?: string | null,"created_at"?: string,"duration_days"?: number,"failure_reason"?: string | null,"id"?: string,"phone"?: string,"plan_id"?: string,"plan_name"?: string,"provider"?: string,"provider_reference"?: string | null,"receipt"?: string | null,"refund_receipt"?: string | null,"refunded_at"?: string | null,"settled_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -282,6 +362,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"premium_grants": {
+                  Row: {
+                    "created_at": string,"days": number,"id": string,"reason": string,"staff_name": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"days": number,"id"?: string,"reason": string,"staff_name": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"days"?: number,"id"?: string,"reason"?: string,"staff_name"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "premium_grants_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profile_private": {
                   Row: {
@@ -383,19 +483,39 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"subscriptions": {
+                },"staff": {
                   Row: {
-                    "ends_at": string,"id": string,"payment_id": string,"reminded_days": (number)[],"starts_at": string,"user_id": string
+                    "created_at": string,"name": string,"role": Database["public"]['Enums']["staff_role"],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ends_at": string,"id"?: string,"payment_id": string,"reminded_days"?: (number)[],"starts_at": string,"user_id": string
+                    "created_at"?: string,"name": string,"role": Database["public"]['Enums']["staff_role"],"user_id": string
                   }
                   Update: {
-                    "ends_at"?: string,"id"?: string,"payment_id"?: string,"reminded_days"?: (number)[],"starts_at"?: string,"user_id"?: string
+                    "created_at"?: string,"name"?: string,"role"?: Database["public"]['Enums']["staff_role"],"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"subscriptions": {
+                  Row: {
+                    "ends_at": string,"grant_id": string | null,"id": string,"payment_id": string | null,"reminded_days": (number)[],"starts_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ends_at": string,"grant_id"?: string | null,"id"?: string,"payment_id"?: string | null,"reminded_days"?: (number)[],"starts_at": string,"user_id": string
+                  }
+                  Update: {
+                    "ends_at"?: string,"grant_id"?: string | null,"id"?: string,"payment_id"?: string | null,"reminded_days"?: (number)[],"starts_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "subscriptions_grant_id_fkey"
+      columns: ["grant_id"]
+isOneToOne: true
+      referencedRelation: "premium_grants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "subscriptions_payment_id_fkey"
       columns: ["payment_id"]
 isOneToOne: true
@@ -480,6 +600,9 @@ isOneToOne: false
 "age_from":
 { Args: { "p_date_of_birth": string }; Returns: number
                            },
+"audit":
+{ Args: { "p_action": string,"p_detail"?: Json,"p_kind": string,"p_reason"?: string,"p_staff": Omit<Database["public"]['Tables']["staff"]['Row'], Database["public"]['Tables']["staff"]['ComputedFields']>,"p_target": string }; Returns: undefined
+                           },
 "block_member":
 { Args: { "p_member_id": string,"p_user_id": string }; Returns: undefined
                            },
@@ -516,6 +639,8 @@ isOneToOne: false
 "provider": string,
 "provider_reference": string | null,
 "receipt": string | null,
+"refund_receipt": string | null,
+"refunded_at": string | null,
 "settled_at": string | null,
 "status": Database["public"]['Enums']["payment_status"],
 "user_id": string | null
@@ -552,14 +677,26 @@ isOneToOne: false
 "is_premium":
 { Args: { "p_user_id": string }; Returns: boolean
                            },
+"lift_due_suspensions":
+{ Args: { "p_user_id"?: string }; Returns: number
+                           },
 "likes_used_today":
 { Args: { "p_user_id": string }; Returns: number
+                           },
+"login_by_phone":
+{ Args: { "p_phone": string }; Returns: string
+                           },
+"login_phone":
+{ Args: { "p_user_id": string }; Returns: string
                            },
 "mark_chat_read":
 { Args: { "p_match_id": string,"p_user_id": string }; Returns: undefined
                            },
 "mark_matches_seen":
 { Args: { "p_match_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"mark_notices_seen":
+{ Args: { "p_ids": (string)[],"p_user_id": string }; Returns: undefined
                            },
 "member_chats":
 { Args: { "p_user_id": string }; Returns: {
@@ -582,6 +719,9 @@ isOneToOne: false
 "nairobi_today":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"notify_member":
+{ Args: { "p_about"?: string,"p_category"?: string,"p_kind": string,"p_user_id": string }; Returns: undefined
+                           },
 "open_to_meet":
 { Args: { "p_member_id": string,"p_viewer_id": string }; Returns: boolean
                            },
@@ -594,6 +734,9 @@ isOneToOne: false
 { Args: { "p_limit": number,"p_user_id": string }; Returns: {
               "age": number,"first_name": string,"is_verified": boolean,"member_id": string,"photo_path": string,"town": string
             }[]
+                           },
+"phone_for":
+{ Args: { "p_phone": string,"p_role": Database["public"]['Enums']["staff_role"] }; Returns: string
                            },
 "purge_closed_cases":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -661,6 +804,72 @@ isOneToOne: false
 "signal_member":
 { Args: { "p_event": string,"p_match_id": string,"p_user_id": string }; Returns: undefined
                            },
+"staff_check":
+{ Args: { "p_admin"?: boolean,"p_staff_id": string }; Returns: {
+              "created_at": string,
+"name": string,
+"role": Database["public"]['Enums']["staff_role"],
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "staff"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"staff_decide_case":
+{ Args: { "p_action": string,"p_case_id": string,"p_category": string,"p_kind": string,"p_reason": string,"p_staff_id": string }; Returns: undefined
+                           },
+"staff_decide_photo":
+{ Args: { "p_approve": boolean,"p_photo_id": string,"p_reason": string,"p_staff_id": string }; Returns: string
+                           },
+"staff_decide_selfie":
+{ Args: { "p_pass": boolean,"p_reason": string,"p_staff_id": string,"p_verification_id": string }; Returns: undefined
+                           },
+"staff_find_members":
+{ Args: { "p_id": string,"p_name": string,"p_phone": string,"p_staff_id": string }; Returns: {
+              "deleted": boolean,"first_name": string,"id": string,"is_verified": boolean,"joined_at": string,"phone": string,"status": Database["public"]['Enums']["member_status"],"town": string
+            }[]
+                           },
+"staff_grant_premium":
+{ Args: { "p_days": number,"p_member_id": string,"p_reason": string,"p_staff_id": string }; Returns: undefined
+                           },
+"staff_log_code_reset":
+{ Args: { "p_staff_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"staff_log_payment_check":
+{ Args: { "p_payment_id": string,"p_staff_id": string }; Returns: undefined
+                           },
+"staff_match_payment":
+{ Args: { "p_payment_id": string,"p_reason": string,"p_receipt": string,"p_staff_id": string }; Returns: boolean
+                           },
+"staff_member_record":
+{ Args: { "p_member_id": string,"p_staff_id": string }; Returns: Json
+                           },
+"staff_moderate":
+{ Args: { "p_action": string,"p_category": string,"p_member_id": string,"p_reason": string,"p_staff_id": string }; Returns: undefined
+                           },
+"staff_overview":
+{ Args: { "p_staff_id": string }; Returns: Json
+                           },
+"staff_refund":
+{ Args: { "p_payment_id": string,"p_reason": string,"p_refund_receipt": string,"p_staff_id": string }; Returns: undefined
+                           },
+"staff_remove_bio":
+{ Args: { "p_member_id": string,"p_reason": string,"p_staff_id": string }; Returns: undefined
+                           },
+"staff_save_plan":
+{ Args: { "p_active": boolean,"p_days": number,"p_name": string,"p_plan_id": string,"p_price": number,"p_sort": number,"p_staff_id": string }; Returns: undefined
+                           },
+"staff_save_settings":
+{ Args: { "p_free_daily_likes": number,"p_reminder_days": (number)[],"p_staff_id": string }; Returns: undefined
+                           },
+"staff_save_team":
+{ Args: { "p_name": string,"p_role": Database["public"]['Enums']["staff_role"],"p_staff_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"staff_save_term":
+{ Args: { "p_active": boolean,"p_kind": Database["public"]['Enums']["banned_term_kind"],"p_staff_id": string,"p_term": string }; Returns: undefined
+                           },
 "start_payment":
 { Args: { "p_phone": string,"p_plan_id": string,"p_provider": string,"p_shown_price": number,"p_user_id": string }; Returns: string
                            },
@@ -701,7 +910,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "banned_term_kind": "contact"|"money"|"sale","case_status": "open"|"closed","consent_kind": "sensitive_data"|"community_rules"|"biometric","gender": "woman"|"man"|"trans_woman"|"trans_man"|"non_binary"|"self_described","looking_for": "relationship"|"casual_dating"|"friendship","member_status": "onboarding"|"active"|"paused"|"suspended"|"banned","payment_status": "pending"|"paid"|"failed"|"unconfirmed","photo_status": "pending"|"approved"|"rejected","report_reason": "under_18"|"selling"|"scam"|"threats"|"harassment"|"explicit"|"other","verification_status": "submitted"|"passed"|"review"|"refused"|"error"
+            "banned_term_kind": "contact"|"money"|"sale","case_status": "open"|"closed","consent_kind": "sensitive_data"|"community_rules"|"biometric","gender": "woman"|"man"|"trans_woman"|"trans_man"|"non_binary"|"self_described","looking_for": "relationship"|"casual_dating"|"friendship","member_status": "onboarding"|"active"|"paused"|"suspended"|"banned","payment_status": "pending"|"paid"|"failed"|"unconfirmed","photo_status": "pending"|"approved"|"rejected","report_reason": "under_18"|"selling"|"scam"|"threats"|"harassment"|"explicit"|"other","staff_role": "owner"|"admin"|"moderator","verification_status": "submitted"|"passed"|"review"|"refused"|"error"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -817,7 +1026,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "banned_term_kind": ["contact", "money", "sale"],"case_status": ["open", "closed"],"consent_kind": ["sensitive_data", "community_rules", "biometric"],"gender": ["woman", "man", "trans_woman", "trans_man", "non_binary", "self_described"],"looking_for": ["relationship", "casual_dating", "friendship"],"member_status": ["onboarding", "active", "paused", "suspended", "banned"],"payment_status": ["pending", "paid", "failed", "unconfirmed"],"photo_status": ["pending", "approved", "rejected"],"report_reason": ["under_18", "selling", "scam", "threats", "harassment", "explicit", "other"],"verification_status": ["submitted", "passed", "review", "refused", "error"]
+            "banned_term_kind": ["contact", "money", "sale"],"case_status": ["open", "closed"],"consent_kind": ["sensitive_data", "community_rules", "biometric"],"gender": ["woman", "man", "trans_woman", "trans_man", "non_binary", "self_described"],"looking_for": ["relationship", "casual_dating", "friendship"],"member_status": ["onboarding", "active", "paused", "suspended", "banned"],"payment_status": ["pending", "paid", "failed", "unconfirmed"],"photo_status": ["pending", "approved", "rejected"],"report_reason": ["under_18", "selling", "scam", "threats", "harassment", "explicit", "other"],"staff_role": ["owner", "admin", "moderator"],"verification_status": ["submitted", "passed", "review", "refused", "error"]
           }
         }
 } as const

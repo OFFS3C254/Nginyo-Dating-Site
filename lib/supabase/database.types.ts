@@ -689,6 +689,11 @@ isOneToOne: false
 "login_phone":
 { Args: { "p_user_id": string }; Returns: string
                            },
+"logins_without_phone":
+{ Args: { "p_limit": number }; Returns: {
+              "user_id": string
+            }[]
+                           },
 "mark_chat_read":
 { Args: { "p_match_id": string,"p_user_id": string }; Returns: undefined
                            },

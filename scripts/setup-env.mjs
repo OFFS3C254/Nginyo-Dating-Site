@@ -37,6 +37,16 @@ fill("NEXT_PUBLIC_SITE_URL", "http://localhost:3000");
 fill("TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
 fill("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA");
 
+// Local Supabase reads the Google keys under its own names, and won't start
+// without a value. These two follow GOOGLE_CLIENT_*, so they are always set.
+for (const [key, from] of [
+  ["SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_ID"],
+  ["SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET", "GOOGLE_CLIENT_SECRET"],
+]) {
+  text = text.replace(new RegExp(`^${key}=.*\\n?`, "m"), "");
+  text = `${text.trimEnd()}\n${key}=${get(from) || "not-set"}\n`;
+}
+
 try {
   const status = execSync("pnpm --silent supabase status -o env", {
     stdio: ["ignore", "pipe", "ignore"],

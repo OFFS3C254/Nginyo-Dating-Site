@@ -4,7 +4,7 @@
 
 ## Screen map
 
-The MVP has 22 screens in three areas: public pages, the member app and the admin dashboard. The member app uses a bottom tab bar with four tabs: Discover, Likes, Chats and Profile.
+The MVP has 25 screens in three areas: public pages, the member app and the admin dashboard. The member app uses a bottom tab bar with four tabs: Discover, Likes, Chats and Profile.
 
 | Route | Screen | Who can open it |
 | --- | --- | --- |
@@ -26,10 +26,12 @@ The MVP has 22 screens in three areas: public pages, the member app and the admi
 | `/settings` | Filters, notifications, pause, hide distance, delete account | Members |
 | `/blocked` | Notice for suspended, banned or under-18 accounts | Blocked accounts |
 | `/admin` | Overview numbers | Owner, admin, moderator |
-| `/admin/reports`, `/admin/photos`, `/admin/messages` | Moderation queues | Owner, admin, moderator |
+| `/admin/code` | Authenticator app set-up and code, at every staff login | Owner, admin, moderator |
+| `/admin/reports`, `/admin/photos`, `/admin/messages`, `/admin/selfies` | Moderation queues | Owner, admin, moderator |
 | `/admin/members/[id]` | One member’s full record | Owner, admin, moderator |
 | `/admin/payments` | Payments ledger, refunds, manual Premium | Owner, admin |
 | `/admin/plans`, `/admin/rules`, `/admin/team` | Plans and prices, banned words, staff roles | Owner (team), owner and admin (plans, rules) |
+| `/admin/log` | Audit log | Owner |
 
 ## Sign-up and onboarding
 
@@ -120,14 +122,14 @@ flowchart TD
   D -->|yes| S{"How serious?"}
   S -->|first, minor| W["Warn: remove content, send warning"]
   S -->|repeat or serious| SU["Suspend 7 days"]
-  S -->|selling sex, under 18, threats| BAN["Permanent ban: phone and device blocked"]
+  S -->|selling sex, under 18, threats| BAN["Permanent ban: phone number blocked"]
   W --> L["Audit log: who, what, when"]
   SU --> L
   BAN --> L
   DI --> L
 ```
 
-A member who reports someone can block them in the same step, so they never wait for a moderator to feel safe. A suspected minor is suspended at once while the moderator reviews.
+A member who reports someone can block them in the same step, so they never wait for a moderator to feel safe. A suspected minor is suspended at once, with no end date, and only the owner can give the account back or confirm a ban.
 
 ## Account and privacy flows
 

@@ -42,3 +42,12 @@ All notable changes members or moderators would notice. Newest release first.
 - With Premium: unlimited likes, the full list of who likes you with like back, undo your last pass, and filters for distance, looking for and active in the last 7 days
 - SMS receipt for each payment, and reminders 3 days and 1 day before Premium ends, never at night
 - Discover offers a renewal for 14 days after Premium ends
+- Staff dashboard at /admin for owners, admins and moderators, with an authenticator app code at every login
+- Queues for reports, flagged messages, photos and unclear selfie checks. Staff can dismiss, warn, suspend for 7 days or ban, always with a reason
+- A possible minor stays suspended until the owner decides
+- One page per member with their photos, reports, past decisions and, for owners and admins, payments
+- Payments: find one, check it with PayHero, match an M-Pesa code, record a refund, or give Premium by hand
+- Plans, prices, free likes, reminder days and banned words are changed in the dashboard
+- An audit log of everything staff do, which nobody can edit
+- Members see a notice in the app when they get a warning, a photo or bio is removed, their report was reviewed, or someone they matched with was removed for a scam
+- Suspended members see the date their suspension ends

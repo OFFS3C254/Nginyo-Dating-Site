@@ -2,6 +2,26 @@
 
 One entry per hard-to-reverse choice, newest first.
 
+## 2026-12-26: Owners and admins can give Premium by hand
+Decision: an owner or admin can add days of Premium, always with a reason. These grants sit in their own table, apart from payments. A payment for which PayHero gave no reference can be confirmed from the M-Pesa statement by its code; any other payment still needs PayHero's own answer.
+Why: docs/03 promises it, and members who paid during an outage need a remedy.
+Consequence: this is the one exception to "Premium starts only after a confirmed PayHero callback or status check". A member's own word still never starts it, nobody can give it to themselves, and every grant is in the audit log.
+
+## 2026-12-26: Bans block the phone number, not the device
+Decision: a ban closes the account and blocks its phone number. We don't try to recognise devices.
+Why: browsers give no reliable device ID, and tracking devices would mean collecting more personal data.
+Consequence: a banned person with a new SIM can try again; the selfie check and reports are what catch them.
+
+## 2026-12-26: Only the owner decides about a possible minor
+Decision: an account suspended as possibly under 18 stays suspended with no end date until the owner gives it back or bans it. Admins and moderators can suspend for it, but not undo it.
+Why: a wrong decision here does the most harm.
+Consequence: the owner has to check the queue every day. If the owner is away, a second owner must be added first.
+
+## 2026-12-26: Staff log in with a phone code and an authenticator app
+Decision: every staff login needs the SMS code and a code from an authenticator app (Supabase MFA). Every page, action and database function checks the role again.
+Why: someone who steals a SIM must not reach members' records.
+Consequence: the first set-up trusts the SMS code alone, so staff should do it as soon as they are added. The owner can reset a lost authenticator. Supabase needs an email address to name the entry in the app, so staff logins get an internal one ending in .invalid that can't receive mail; email sign-in must stay off. Hosted projects need TOTP switched on.
+
 ## 2026-12-25: Only PayHero's status lookup starts Premium
 Decision: PayHero's callback only prompts the server to ask PayHero for the payment's status. Premium starts from that answer, once per M-Pesa receipt.
 Why: the documented callbacks carry no signature, so anyone could send a fake one.

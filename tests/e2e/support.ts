@@ -10,7 +10,7 @@ loadEnvConfig(process.cwd());
 /** Local test numbers with the fixed code 123456 (supabase/config.jsonc). */
 export const TEST_CODE = "123456";
 export const testNumber = (n: number) => `0700${String(n).padStart(6, "0")}`;
-/** 1 to 30 can log in; 200 to 299 are for members who only need to exist. */
+/** 1 to 33 can log in (31 to 33 are for staff); 200 to 299 are for members who only need to exist (220 on: the like limit; 280 on: staff tests). */
 const e164 = (n: number) => `+254700${String(n).padStart(6, "0")}`;
 
 export function admin() {

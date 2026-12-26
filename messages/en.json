@@ -717,7 +717,7 @@
     "report_reviewedTitle": "We reviewed your report",
     "report_reviewed": "Thank you for telling us. We've looked at it and taken any action needed. Anyone you blocked stays blocked.",
     "scam_matchTitle": "{name} was removed from Nginyo",
-    "scam_match": "You matched with {name}, whose account was closed for a scam. Don't send them money or share your details. If you already have, contact M-Pesa on 234 and the police.",
+    "scam_match": "You matched with {name}, whose account was closed for a scam. Don't send them money or share your details. If you already have, call Safaricom on 100 (prepay) or 200 (postpay), and tell the police.",
     "selfie_refusedTitle": "Your selfie check didn't pass",
     "selfie_refused": "We couldn't match your selfie to your main photo. Use a clear, recent photo of your face and try again from your profile."
   },

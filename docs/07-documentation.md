@@ -107,8 +107,8 @@ Moderators decide the same way every time by following this table. When in doubt
 
 | Problem | Examples | Action | Notes |
 | --- | --- | --- | --- |
-| Possible minor | Looks under 18, mentions school form, age doubts in a report | Suspend at once; ban if confirmed | Never contact the person for photos or ID outside the app |
-| Selling or buying sex | Rates, “services”, “support” in exchange for meeting, payment requests | Permanent ban, phone and device blocked | First offence too; no warnings |
+| Possible minor | Looks under 18, mentions school form, age doubts in a report | Suspend at once; the owner decides and bans if confirmed | Never contact the person for photos or ID outside the app |
+| Selling or buying sex | Rates, “services”, “support” in exchange for meeting, payment requests | Permanent ban, phone number blocked | First offence too; no warnings |
 | Threats or violence | Threatening messages, stalking, sharing someone’s private photos | Permanent ban | Keep evidence; owner decides on reporting to police |
 | Scam or fake profile | Stolen photos, asks for money or M-Pesa, crypto pitches | Permanent ban | Warn matched members in the app |
 | Harassment | Repeated unwanted messages, insults, slurs | Warn first; suspend 7 days on repeat; ban on third | Count is per member, kept in their record |
@@ -124,7 +124,7 @@ Each runbook says how you’ll notice the problem and the first steps to take, i
 
 | Incident | How you’ll notice | First steps |
 | --- | --- | --- |
-| Member paid but Premium did not start | Member complaint; payment stuck as pending in the ledger | 1. Find the payment by phone number. 2. Run the PayHero status check from the dashboard. 3. If PayHero shows it paid, grant Premium manually and note the M-Pesa receipt code. 4. Check the callback URL and Sentry for errors. |
+| Member paid but Premium did not start | Member complaint; payment stuck as pending in the ledger | 1. Find the payment by phone number. 2. Run the PayHero status check from the dashboard. 3. If the payment has no PayHero reference but the money is in the M-Pesa statement, match its M-Pesa code on the payments page. Otherwise give Premium by hand from the member’s page and write the code in the reason. 4. Check the callback URL and Sentry for errors. |
 | SMS codes not arriving | Sign-ups stall; Africa’s Talking delivery reports fail | 1. Check the Africa’s Talking balance and status page. 2. Test one SMS from their dashboard. 3. If down, show an in-app banner and pause sign-up ads. |
 | Selfie checks failing for everyone | Verification failures spike | 1. Check Smile ID status and keys. 2. Let members browse and retry later; the app already allows that. |
 | Suspected minor on the platform | Report, moderator review or photo check | 1. Suspend the account at once. 2. Keep the records; do not delete. 3. Owner reviews within 24 hours and decides on reporting. |

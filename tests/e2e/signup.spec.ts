@@ -1,20 +1,13 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { birthDate, expectNoA11yViolations, photo, profileFor, signIn } from "./support";
-
-async function fillBasics(page: Page, dob: { day: string; month: string; year: string }) {
-  await page.getByLabel("First name").fill("Wanjiru");
-  await page.getByLabel("Day").fill(dob.day);
-  await page.getByLabel("Month").selectOption(dob.month);
-  await page.getByLabel("Year").fill(dob.year);
-  await page.getByRole("group", { name: "I am" }).getByText("Woman", { exact: true }).click();
-  await page.getByRole("group", { name: "Show me" }).getByText("Men", { exact: true }).click();
-  await page.getByRole("group", { name: "Looking for" }).getByText("A relationship").click();
-  await page.getByLabel("County").selectOption({ label: "Nairobi" });
-  await page.getByLabel("Area").selectOption({ label: "Westlands" });
-  await page.getByRole("checkbox", { name: /I agree that Nginyo can use my gender/ }).check();
-  await page.getByRole("button", { name: "Continue" }).click();
-}
+import {
+  birthDate,
+  expectNoA11yViolations,
+  fillBasics,
+  photo,
+  profileFor,
+  signIn,
+} from "./support";
 
 test("an adult gets from Google to Discover", async ({ page }) => {
   test.setTimeout(120_000);

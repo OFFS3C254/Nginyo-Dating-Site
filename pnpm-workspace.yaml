@@ -4,3 +4,6 @@ allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
   esbuild: true
+# Known flaw in 7.0 to 7.8.5 (GHSA-rfgr-cjwv-66j6); can go once @serwist/next asks for a newer one
+overrides:
+  "semver@>=7.0.0 <7.8.6": "^7.8.6"

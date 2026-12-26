@@ -120,8 +120,8 @@ Revenue comes from one Premium subscription sold in three lengths and paid by M-
 
 | Plan | Price (KES) | Cost per day (KES) | What members get |
 | --- | --- | --- | --- |
-| Free | 0 | 0 | 25 likes a day, basic filters, chat with matches, selfie verification |
-| Premium — 1 week | 150 | 21 | Unlimited likes, see who liked you, advanced filters, incognito, read receipts |
+| Free | 0 | 0 | 25 likes a day, basic filters, chat with matches, read receipts, selfie verification |
+| Premium — 1 week | 150 | 21 | Unlimited likes, see who liked you, advanced filters, incognito |
 | Premium — 1 month | 450 | 15 | Everything in the weekly plan, plus 1 profile boost a week |
 | Premium — 3 months | 1,100 | 12 | Everything in the monthly plan, at the best rate |
 

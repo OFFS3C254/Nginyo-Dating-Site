@@ -20,6 +20,8 @@ select policies_are('public', 'app_settings', array[]::name[],
   'app_settings has no policies');
 
 -- Fixtures (as the table owner, inside this transaction) -----------------
+delete from public.subscriptions; -- left by browser tests; rolled back
+delete from public.payments;
 delete from public.plans;
 insert into public.plans (slug, name, duration_days, price_kes, is_active, sort_order) values
   ('test-active',   'Test active',   7, 150, true,  1),

@@ -44,6 +44,33 @@ export async function loadMatchMoment(
   };
 }
 
+export type Liker = {
+  id: string;
+  firstName: string;
+  age: number;
+  town: string;
+  isVerified: boolean;
+  photo: string | null;
+};
+
+/** Premium: everyone who likes this member and is waiting for an answer. */
+export async function loadLikers(userId: string): Promise<Liker[]> {
+  const { data, error } = await createSupabaseAdminClient().rpc("people_who_like", {
+    p_user_id: userId,
+    p_limit: 200,
+  });
+  if (error) throw new Error(`Could not load likes (${error.code})`);
+  const links = await signPhotos(data.flatMap((r) => r.photo_path || []));
+  return data.map((r) => ({
+    id: r.member_id,
+    firstName: r.first_name,
+    age: r.age,
+    town: r.town,
+    isVerified: r.is_verified,
+    photo: links.get(r.photo_path) || null,
+  }));
+}
+
 /** How many people like this member and haven't had an answer. */
 export async function countWaitingLikes(userId: string): Promise<number> {
   const { data, error } = await createSupabaseAdminClient().rpc("waiting_likes_count", {

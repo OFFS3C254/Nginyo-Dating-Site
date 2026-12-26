@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Heart, X } from "lucide-react";
+import { Heart, Undo2, X } from "lucide-react";
 
 import { EmptyState } from "@/components/nginyo/empty-state";
 import { MatchMoment } from "@/components/nginyo/match-moment";
 import { Sheet } from "@/components/nginyo/sheet";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { DECK_SIZE, DECK_STALE_MS, type DeckCard } from "@/lib/discovery/types";
 import type { MatchMomentData } from "@/lib/matches/types";
-import { loadMoreCards, sendLike, sendPass } from "./actions";
+import { loadMoreCards, sendLike, sendPass, undoPass } from "./actions";
 import { ProfileCard, type CardHandle, type Decision } from "./profile-card";
 
 /**
@@ -22,11 +23,13 @@ export function Deck({
   initialCards,
   newMatch,
   changeFilters,
+  premium,
 }: {
   initialCards: DeckCard[];
   /** A match made while the member was away, to celebrate once. */
   newMatch: MatchMomentData | null;
   changeFilters: ReactNode;
+  premium: boolean;
 }) {
   const t = useTranslations("Discover");
   const router = useRouter();
@@ -35,7 +38,9 @@ export function Deck({
   const [gone, setGone] = useState<string[]>([]);
   const [exhausted, setExhausted] = useState(initialCards.length < DECK_SIZE);
   const [toast, setToast] = useState<string | null>(null);
-  const [limit, setLimit] = useState<number | null>(null);
+  /** The Premium sheet: out of likes, or undo without Premium. */
+  const [offer, setOffer] = useState<{ limit: number } | "undo" | null>(null);
+  const [lastPassed, setLastPassed] = useState<DeckCard | null>(null);
   const [match, setMatch] = useState(newMatch);
   const top = useRef<CardHandle>(null);
   const deciding = useRef(false);
@@ -45,6 +50,7 @@ export function Deck({
   if (source !== initialCards) {
     setSource(initialCards);
     setCards(initialCards);
+    setLastPassed(null);
     setExhausted(initialCards.length < DECK_SIZE);
     if (newMatch) setMatch(newMatch);
   }
@@ -91,10 +97,12 @@ export function Deck({
     }
 
     const bringBack = () => setGone((ids) => ids.filter((id) => id !== card.id));
+    setLastPassed(decision === "pass" ? card : null);
     if (decision === "pass") {
       const result = await sendPass(card.id).catch(() => ({ ok: false }));
       if (!result.ok) {
         bringBack();
+        setLastPassed(null);
         setToast(t("failed"));
       }
       return;
@@ -106,13 +114,27 @@ export function Deck({
       else setToast(t("matchedPlain", { name: card.firstName }));
     } else if (result.status === "limit") {
       bringBack();
-      setLimit(result.limit);
+      setOffer({ limit: result.limit });
     } else if (result.status === "unavailable") {
       setToast(t("unavailable", { name: card.firstName }));
     } else if (result.status === "error") {
       bringBack();
       setToast(t("failed"));
     }
+  }
+
+  async function undo() {
+    if (!lastPassed) return;
+    if (!premium) {
+      setOffer("undo");
+      return;
+    }
+    const card = lastPassed;
+    setLastPassed(null);
+    setToast(null);
+    const result = await undoPass(card.id).catch(() => ({ ok: false }));
+    if (result.ok) setGone((ids) => ids.filter((id) => id !== card.id));
+    else setToast(t("failed"));
   }
 
   return (
@@ -130,7 +152,19 @@ export function Deck({
               />
             ))}
           </div>
-          <div className="flex justify-center gap-10">
+          <div className="grid grid-cols-[3rem_auto_auto_3rem] items-center justify-center gap-6">
+            {lastPassed ? (
+              <button
+                type="button"
+                onClick={undo}
+                aria-label={t("undo", { name: lastPassed.firstName })}
+                className="grid size-12 place-items-center rounded-full border border-line bg-surface text-ink active:bg-jacaranda-mist"
+              >
+                <Undo2 aria-hidden="true" className="size-5" strokeWidth={2} />
+              </button>
+            ) : (
+              <span />
+            )}
             <button
               type="button"
               onClick={() => decide("pass")}
@@ -150,7 +184,21 @@ export function Deck({
           </div>
         </div>
       ) : exhausted ? (
-        <EmptyState title={t("emptyTitle")} body={t("emptyBody")} action={changeFilters} />
+        <EmptyState
+          title={t("emptyTitle")}
+          body={t("emptyBody")}
+          action={
+            <>
+              {changeFilters}
+              {lastPassed ? (
+                <Button variant="ghost" onClick={undo}>
+                  <Undo2 aria-hidden="true" />
+                  {t("undo", { name: lastPassed.firstName })}
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       ) : (
         <div className="flex-1" aria-busy="true" />
       )}
@@ -172,10 +220,18 @@ export function Deck({
         ) : null}
       </div>
 
-      {limit !== null ? (
-        <Sheet title={t("limitTitle")} onClose={() => setLimit(null)}>
-          <p>{t("limitBody", { limit })}</p>
-          <Button onClick={() => setLimit(null)}>{t("limitClose")}</Button>
+      {offer ? (
+        <Sheet
+          title={t(offer === "undo" ? "undoTitle" : "limitTitle")}
+          onClose={() => setOffer(null)}
+        >
+          <p>{offer === "undo" ? t("undoBody") : t("limitBody", { limit: offer.limit })}</p>
+          <Link href="/premium" className={buttonVariants()}>
+            {t("seePremium")}
+          </Link>
+          <Button variant="secondary" onClick={() => setOffer(null)}>
+            {t("limitClose")}
+          </Button>
         </Sheet>
       ) : null}
       {match ? <MatchMoment match={match} onClose={() => setMatch(null)} /> : null}

@@ -254,8 +254,14 @@
     "unavailable": "{name} isn't available any more.",
     "matchedPlain": "You and {name} like each other. Find them in Chats.",
     "limitTitle": "No likes left today",
-    "limitBody": "You've used today's {limit, plural, one {# like} other {# likes}}. They reset at midnight, Nairobi time. You can keep looking and passing until then.",
-    "limitClose": "Keep looking"
+    "limitBody": "You've used today's {limit, plural, one {# like} other {# likes}}. They reset at midnight, Nairobi time, or get unlimited likes with Premium.",
+    "limitClose": "Keep looking",
+    "premiumEnded": "Your Premium has ended.",
+    "renew": "Renew",
+    "undo": "Undo pass on {name}",
+    "undoTitle": "Bring back your last pass",
+    "undoBody": "With Premium you can undo a pass made by mistake.",
+    "seePremium": "See Premium"
   },
   "Filters": {
     "title": "Filters",
@@ -275,7 +281,16 @@
       "showMe": "Choose at least one.",
       "age": "The first age can't be higher than the second.",
       "unavailable": "We couldn't save your filters just now. Please try again."
-    }
+    },
+    "distance": "Distance",
+    "anyDistance": "Any distance",
+    "within": "Within {km} km",
+    "lookingFor": "Looking for",
+    "lookingForHint": "Leave empty for everyone.",
+    "activity": "Activity",
+    "activeRecently": "Active in the last 7 days",
+    "premiumOnly": "With Premium you can also filter by distance, what people are looking for, and who was active this week.",
+    "seePremium": "See Premium"
   },
   "Match": {
     "title": "It's a match",
@@ -389,7 +404,12 @@
     "emptyBody": "When someone likes you, they'll show up here.",
     "count": "{count, plural, one {# person likes you} other {# people like you}}",
     "countBody": "When you like them back in Discover, it's a match.",
-    "goToDiscover": "Go to Discover"
+    "goToDiscover": "Go to Discover",
+    "premiumBody": "With Premium you see who they are, and can like them back in one tap.",
+    "seePremium": "See Premium",
+    "likeBack": "Like {name} back",
+    "unavailable": "{name} isn't available any more.",
+    "failed": "That didn't go through. Check your connection and try again."
   },
   "Chats": {
     "title": "Chats",
@@ -409,7 +429,11 @@
     "photos": "Edit photos",
     "photosDone": "Done",
     "settings": "Settings",
-    "saved": "Your profile is saved."
+    "saved": "Your profile is saved.",
+    "premiumUntil": "Premium until {date}",
+    "premiumOffer": "See who likes you, and like without a daily limit.",
+    "premiumSee": "See Premium",
+    "premiumRenew": "Renew"
   },
   "ProfileView": {
     "nameAge": "{name}, {age}",
@@ -457,7 +481,9 @@
     "delete": "Delete my account",
     "blocked": "Blocked people",
     "notifications": "Notifications",
-    "safety": "Meeting safely"
+    "safety": "Meeting safely",
+    "pastMatches": "Report a past match",
+    "premium": "Premium"
   },
   "DeleteAccount": {
     "title": "Delete your account",
@@ -465,7 +491,8 @@
       "hidden": "Your profile disappears from Nginyo straight away.",
       "erased": "Everything, including your photos, is erased after 30 days.",
       "restore": "Changed your mind? Log in within 30 days to restore your account.",
-      "payments": "Payment records are kept for as long as the law requires."
+      "payments": "Payment records are kept for as long as the law requires.",
+      "premium": "Any Premium time you have left is lost."
     },
     "confirmIntro": "To confirm it's you, we'll send a code to {phone}.",
     "botCheck": "Checking you're a person",
@@ -511,7 +538,8 @@
     "verify": "Verify to send messages. It takes a short selfie, and keeps fake profiles out.",
     "verifyAction": "Verify now",
     "closedTitle": "This chat is closed",
-    "closedBody": "One of you ended the match, or the account is no longer available."
+    "closedBody": "One of you ended the match, or the account is no longer available.",
+    "closedReport": "Report someone you matched with"
   },
   "SafetyMenu": {
     "open": "Options for {name}",
@@ -565,7 +593,11 @@
     "matchTitle": "Nginyo",
     "matchBody": "You have a new match",
     "messageTitle": "Nginyo",
-    "messageBody": "You have a new message"
+    "messageBody": "You have a new message",
+    "premiumTitle": "Nginyo",
+    "premiumBody": "Your payment went through",
+    "reminderTitle": "Nginyo",
+    "reminderBody": "Your plan ends soon"
   },
   "BlockedPeople": {
     "title": "Blocked people",
@@ -601,5 +633,70 @@
       "violence": "Violence and abuse helpline, free, day and night"
     },
     "rules": "Read the community rules"
+  },
+  "PastMatches": {
+    "title": "Report a past match",
+    "intro": "Matches that ended in the last 30 days. You can still report or block someone here, even if they unmatched you.",
+    "emptyTitle": "No past matches",
+    "emptyBody": "If a match ends, you can report the person here for 30 days.",
+    "ended": "Ended {date}",
+    "reported": "Reported. Ended {date}"
+  },
+  "Premium": {
+    "title": "Premium",
+    "intro": "Pay by M-Pesa. Chatting and safety tools are always free.",
+    "benefits": {
+      "likes": "Like as many people as you want",
+      "likedYou": "See who likes you, and like them back in one tap",
+      "filters": "Filter by distance, what people are looking for, and recent activity",
+      "undo": "Undo your last pass"
+    },
+    "activeUntil": "Your Premium runs until {date}",
+    "renewEarly": "If you pay now, the new plan starts when this one ends.",
+    "choose": "Choose a plan",
+    "price": "KES {price}",
+    "perDay": "KES {perDay} a day",
+    "bestRate": "Best rate",
+    "phone": "M-Pesa number to pay from",
+    "phoneHint": "It can be a different number from the one you log in with.",
+    "pay": "Pay with M-Pesa",
+    "noRenewal": "One payment. It never renews on its own.",
+    "errors": {
+      "plan": "Choose a plan.",
+      "phone": "Enter a Kenyan mobile number, like 0712 345 678.",
+      "unavailable": "Payments aren't available right now. Please try again later.",
+      "tooMany": "Too many payment requests. Try again in an hour.",
+      "waiting": "A payment request is already on your phone. Finish it, or wait 2 minutes and try again.",
+      "changed": "The price of this plan has just changed. Reload the page to see the new price."
+    }
+  },
+  "Payment": {
+    "waitingTitle": "Check your phone and enter your M-Pesa PIN",
+    "waitingBody": "Only type your PIN in the M-Pesa message on your phone, never here. You can leave this page: Premium starts once the payment is confirmed.",
+    "slow": "This is taking longer than usual. If M-Pesa sent you a message that you paid, don't pay again: Premium starts as soon as we get the confirmation.",
+    "paidTitle": "You have Premium",
+    "paidBody": "It runs until {date}.",
+    "receipt": "KES {amount} paid. M-Pesa code {receipt}.",
+    "toDiscover": "Go to Discover",
+    "toLikes": "See who likes you",
+    "failedTitle": "The payment didn't go through",
+    "tryAgain": "Try again",
+    "unconfirmedTitle": "We couldn't confirm this payment",
+    "unconfirmedBody": "If M-Pesa sent you a message that you paid, keep it and don't pay again: we can find the payment by its code. If not, you can try again.",
+    "missingTitle": "We can't find this payment",
+    "missingBody": "It may belong to another account.",
+    "back": "See plans",
+    "reasons": {
+      "cancelled": "You cancelled it on your phone. You haven't been charged.",
+      "timeout": "The M-Pesa message ran out of time or didn't reach your phone. Check that it's on and has signal.",
+      "funds": "There wasn't enough money in that M-Pesa account.",
+      "pin": "The M-Pesa PIN wasn't right.",
+      "refused": "M-Pesa couldn't send a request to that number. Check the number and try again.",
+      "unknown": "M-Pesa didn't complete it. If you cancelled, you haven't been charged."
+    }
+  },
+  "PremiumSms": {
+    "receipt": "Nginyo: we received KES {amount}, M-Pesa code {receipt}. Your Premium runs until {date}.",
+    "reminder": "Nginyo: your Premium ends on {date}. Renew with M-Pesa: {link}"
   }
 }

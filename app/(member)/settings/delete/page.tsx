@@ -26,6 +26,7 @@ export default async function DeleteAccountPage() {
         <li>{t("points.hidden")}</li>
         <li>{t("points.erased")}</li>
         <li>{t("points.restore")}</li>
+        <li>{t("points.premium")}</li>
         <li>{t("points.payments")}</li>
       </ul>
       <Suspense fallback={<div className="h-48" aria-busy="true" />}>

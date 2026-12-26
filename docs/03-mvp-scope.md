@@ -41,7 +41,7 @@ Premium sells three things people feel straight away: no like limit, seeing who 
 | See who liked you | Blurred count only | Full list, like back in one tap |
 | Filters | Age, gender, county, verified only | Plus distance radius, looking for, active in the last 7 days |
 | Undo last pass | No | Yes |
-| Chat with matches | Yes | Yes |
+| Chat with matches, with read receipts | Yes | Yes |
 | Block, report, safety centre | Yes | Yes |
 
 **Plans at launch** (admins can change prices and lengths at any time): 1 week KES 150, 1 month KES 450, 3 months KES 1,100. No automatic renewal; members pay again by M-Pesa after the reminders.
@@ -84,7 +84,7 @@ Later features are grouped into two releases, in order of what members are most 
 
 **Release 1.1 — more reasons to pay**
 
-- Incognito mode and read receipts for Premium
+- Incognito mode for Premium
 - Profile boosts and Super likes as one-off M-Pesa purchases
 - Photos in chat, arriving blurred until tapped
 - Google sign-in

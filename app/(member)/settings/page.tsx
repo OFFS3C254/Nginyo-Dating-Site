@@ -103,6 +103,13 @@ async function SettingsContent() {
             {t("blocked")}
             <ChevronRight aria-hidden="true" className="size-5 text-ink-muted" />
           </Link>
+          <Link
+            href="/settings/past-matches"
+            className="flex min-h-14 items-center justify-between rounded-control font-semibold"
+          >
+            {t("pastMatches")}
+            <ChevronRight aria-hidden="true" className="size-5 text-ink-muted" />
+          </Link>
         </div>
       </section>
 
@@ -125,6 +132,13 @@ async function SettingsContent() {
           className="flex min-h-11 items-center justify-between rounded-control font-semibold"
         >
           {t("safety")}
+          <ChevronRight aria-hidden="true" className="size-5 text-ink-muted" />
+        </Link>
+        <Link
+          href="/premium"
+          className="flex min-h-11 items-center justify-between rounded-control font-semibold"
+        >
+          {t("premium")}
           <ChevronRight aria-hidden="true" className="size-5 text-ink-muted" />
         </Link>
         <LogOutButton variant="secondary" />

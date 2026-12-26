@@ -2,6 +2,21 @@
 
 One entry per hard-to-reverse choice, newest first.
 
+## 2026-12-25: Only PayHero's status lookup starts Premium
+Decision: PayHero's callback only prompts the server to ask PayHero for the payment's status. Premium starts from that answer, once per M-Pesa receipt.
+Why: the documented callbacks carry no signature, so anyone could send a fake one.
+Consequence: if PayHero's lookup is down, Premium starts late rather than wrongly. A payment request that got no clear answer from PayHero has no reference to look up, so it must be settled by a person from the M-Pesa code (Phase 6).
+
+## 2026-12-25: Payment records outlive accounts
+Decision: erasing an account removes the member from their payment records but keeps the records, with the paying phone number and the M-Pesa code.
+Why: Kenyan tax and accounting law requires payment records.
+Consequence: the privacy policy must say so, and the lawyer should confirm how long to keep them and whether the phone number may stay.
+
+## 2026-12-25: Read receipts are free for everyone
+Decision: every member sees "Read" under their messages. It is not a Premium feature.
+Why: the product owner chose to keep it free.
+Consequence: Premium must not advertise read receipts.
+
 ## 2026-12-25: Copies of reported and flagged messages kept for 90 days after a case closes
 Decision: a report keeps a copy of the last 50 messages between the two members, and a flagged message is copied too. The copies outlive the chat and the accounts, and are erased 90 days after a moderator closes the case.
 Why: unmatching or deleting an account must not wipe the evidence.

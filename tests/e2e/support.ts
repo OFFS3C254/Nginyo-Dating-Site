@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { loadEnvConfig } from "@next/env";
+import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
@@ -10,7 +11,7 @@ loadEnvConfig(process.cwd());
 /** Local test numbers with the fixed code 123456 (supabase/config.jsonc). */
 export const TEST_CODE = "123456";
 export const testNumber = (n: number) => `0700${String(n).padStart(6, "0")}`;
-/** 1 to 33 can log in (31 to 33 are for staff); 200 to 299 are for members who only need to exist (220 on: the like limit; 280 on: staff tests). */
+/** 1 to 37 can log in (31 to 33 are for staff, 34 to 37 for Google); 200 to 299 are for members who only need to exist (220 on: the like limit; 280 on: staff tests). */
 const e164 = (n: number) => `+254700${String(n).padStart(6, "0")}`;
 
 export function admin() {
@@ -83,6 +84,47 @@ export async function signIn(page: Page, n: number) {
   await page.getByRole("button", { name: "Continue" }).click();
   // Logged in once the code screen is left behind
   await page.waitForURL((url) => !url.pathname.startsWith("/signup"));
+}
+
+/**
+ * Stand-in for coming back from Google: a login with an email and no phone
+ * number. Google's own login page can't be used in automated tests.
+ */
+export async function arriveFromGoogle(page: Page, email: string) {
+  const db = admin();
+  const { data: users } = await db.auth.admin.listUsers({ perPage: 1000 });
+  const old = users.users.find((u) => u.email === email);
+  if (old) await db.auth.admin.deleteUser(old.id);
+  const { data, error } = await db.auth.admin.createUser({ email, email_confirm: true });
+  if (error) throw error;
+  const link = await db.auth.admin.generateLink({ type: "magiclink", email });
+  if (link.error) throw link.error;
+
+  const jar = new Map<string, string>();
+  const browser = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () => [...jar].map(([name, value]) => ({ name, value })),
+        setAll: (all) => all.forEach(({ name, value }) => jar.set(name, value)),
+      },
+    },
+  );
+  const login = await browser.auth.verifyOtp({
+    token_hash: link.data.properties.hashed_token,
+    type: "magiclink",
+  });
+  if (login.error) throw login.error;
+  await expect.poll(() => jar.size).toBeGreaterThan(0);
+  await page
+    .context()
+    .addCookies(
+      [...jar]
+        .filter(([, value]) => value)
+        .map(([name, value]) => ({ name, value, url: "http://localhost:3000" })),
+    );
+  return data.user.id;
 }
 
 export async function expectNoA11yViolations(page: Page) {

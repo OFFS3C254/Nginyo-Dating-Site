@@ -4,7 +4,7 @@
 
 ## Screen map
 
-The MVP has 25 screens in three areas: public pages, the member app and the admin dashboard. The member app uses a bottom tab bar with four tabs: Discover, Likes, Chats and Profile.
+The MVP has 26 screens in three areas: public pages, the member app and the admin dashboard. The member app uses a bottom tab bar with four tabs: Discover, Likes, Chats and Profile.
 
 | Route | Screen | Who can open it |
 | --- | --- | --- |
@@ -41,6 +41,8 @@ Sign-up takes seven steps with three checks before anyone reaches Discover. The 
 
 ```mermaid
 flowchart TD
+  G0["Continue with Google"] -->|first time| A
+  G0 -->|phone already confirmed| L["Logged in"]
   A["Enter phone number, bot check"] --> B["Enter SMS code"]
   B -->|wrong code: retry, 5 tries max| B
   B --> C["Basics and date of birth"]
@@ -55,6 +57,8 @@ flowchart TD
   I -->|yes| J["Discover with Verified badge"]
   I -->|no| K["Browse only, cannot message; retry later"]
 ```
+
+**Google** replaces the SMS at login, not the phone number. Someone new from Google confirms a number once at `/signup/phone` before anything else opens. If that number already has an account, the code logs them in to it and the empty Google login is removed; if it is blocked, neither login is kept. They only find out after entering the code, so nobody can check whether someone else’s number is on Nginyo. Members connect or disconnect Google in Settings.
 
 A member whose selfie fails can still browse but cannot send messages, and can retry the selfie from their profile. Progress is saved after each step, so a member who leaves comes back to the same step.
 

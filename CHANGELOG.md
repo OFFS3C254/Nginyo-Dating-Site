@@ -42,6 +42,7 @@ All notable changes members or moderators would notice. Newest release first.
 - With Premium: unlimited likes, the full list of who likes you with like back, undo your last pass, and filters for distance, looking for and active in the last 7 days
 - SMS receipt for each payment, and reminders 3 days and 1 day before Premium ends, never at night
 - Discover offers a renewal for 14 days after Premium ends
+- Continue with Google: new members confirm their phone number once, then Google logs them in without an SMS. Existing members can connect or disconnect Google in Settings
 - Staff dashboard at /admin for owners, admins and moderators, with an authenticator app code at every login
 - Queues for reports, flagged messages, photos and unclear selfie checks. Staff can dismiss, warn, suspend for 7 days or ban, always with a reason
 - A possible minor stays suspended until the owner decides
@@ -51,3 +52,7 @@ All notable changes members or moderators would notice. Newest release first.
 - An audit log of everything staff do, which nobody can edit
 - Members see a notice in the app when they get a warning, a photo or bio is removed, their report was reviewed, or someone they matched with was removed for a scam
 - Suspended members see the date their suspension ends
+
+### Fixed
+
+- A phone number typed while the sign-up page is still loading is no longer wiped

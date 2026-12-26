@@ -130,6 +130,10 @@ SUPABASE_SERVICE_ROLE_KEY=
 # Sign-up (scrambles blocked phone numbers)
 PHONE_HASH_SECRET=
 
+# Continue with Google
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
 # PayHero (M-Pesa)
 PAYHERO_API_USERNAME=
 PAYHERO_API_PASSWORD=

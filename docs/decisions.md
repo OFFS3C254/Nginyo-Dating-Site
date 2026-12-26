@@ -2,6 +2,11 @@
 
 One entry per hard-to-reverse choice, newest first.
 
+## 2026-12-26: Google sign-in, with a phone number confirmed once
+Decision: members can continue with Google, moved from release 1.1 to the MVP. Before anything else, someone new confirms a Kenyan phone number by SMS. The database refuses a member without one. This replaces the phone-only part of the 2026-12-18 decision.
+Why: Google saves members waiting for an SMS and saves us its cost at each login. But bans and under-18 blocks go by phone number, and a new Gmail address takes minutes to make.
+Consequence: joining still costs one SMS. Google sends us a name, email and photo address with each login; Supabase Auth stores them, the app uses only the email, to show the member which account is connected, and the privacy policy must say so. Google logins without a phone are erased after a day. Hosted projects need the Google provider, manual linking and the /auth/callback address set to match supabase/config.jsonc. The button is decided when the site is built, so rebuild after adding or removing the Google keys.
+
 ## 2026-12-26: Owners and admins can give Premium by hand
 Decision: an owner or admin can add days of Premium, always with a reason. These grants sit in their own table, apart from payments. A payment for which PayHero gave no reference can be confirmed from the M-Pesa statement by its code; any other payment still needs PayHero's own answer.
 Why: docs/03 promises it, and members who paid during an outage need a remedy.

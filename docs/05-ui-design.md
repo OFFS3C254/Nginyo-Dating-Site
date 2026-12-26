@@ -144,6 +144,7 @@ The app is built from about a dozen components, based on shadcn/ui and restyled 
 | Primary button | Jacaranda fill, white text, 48 px tall, 12 px corners | One per screen; shows a spinner and keeps its label while loading |
 | Secondary button | Jacaranda outline, jacaranda text | For the second choice on a screen |
 | Like and Pass buttons | 64 px circles; Like flame-filled with a heart, Pass white with an × | Big targets for one-thumb use |
+| Google button | Secondary button with Google’s own four-colour logo, unchanged | The one exception to our colours: Google requires it |
 | Text input | Jacaranda-mist fill, 12 px corners, 48 px tall, label above | Error text below in words, never colour alone |
 | Phone input | Fixed +254 prefix, digits only, spaced as 7XX XXX XXX | Accepts 07… and 7… and normalises both |
 | Code input | Six boxes, auto-advance, paste fills all, reads SMS code on Android | Resend link unlocks after 30 seconds |

@@ -61,7 +61,7 @@ The product has nine modules. This section lists everything the full product sho
 
 ### 1. Sign-up and login
 
-- Sign up with a Kenyan phone number and SMS one-time code; email and Google sign-in as options.
+- Sign up with a Kenyan phone number and SMS one-time code; or continue with Google and confirm a phone number once. Email sign-in may come later.
 - Date of birth is required, and anyone under 18 is blocked from finishing sign-up.
 - Members accept the community rules, including the no-selling-sex rule, before their profile goes live.
 

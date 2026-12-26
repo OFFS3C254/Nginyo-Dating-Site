@@ -39,5 +39,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Shows the Google button; nothing is ever sent to Google in tests
+    env: { GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "test-client" },
   },
 });

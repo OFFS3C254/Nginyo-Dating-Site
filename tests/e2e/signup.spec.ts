@@ -140,6 +140,21 @@ test("a number that isn't Kenyan is refused before any SMS", async ({ page }) =>
   await expect(page.getByLabel("Phone number")).toHaveValue("0212345678");
 });
 
+test("a number typed while the page is still loading is kept", async ({ page }) => {
+  // Holds every script back, as on a slow connection
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/signup", { waitUntil: "commit" });
+  await page.getByLabel("Phone number").fill("712 345 678");
+  release();
+  await expect(page.getByRole("button", { name: "Send code" })).toBeEnabled({ timeout: 20_000 });
+  await expect(page.getByLabel("Phone number")).toHaveValue("712 345 678");
+});
+
 test("member pages need a login", async ({ page }) => {
   for (const path of ["/discover", "/onboarding/basics", "/onboarding/photos"]) {
     await page.goto(path);

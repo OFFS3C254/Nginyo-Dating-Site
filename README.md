@@ -37,12 +37,24 @@ Turnstile uses Cloudflare's always-pass test keys, and photos are checked by a s
 
 ## Test accounts
 
-Sign up at `/signup` with a local test number: **0700 000 001** to **0700 000 033**, code
+Sign up at `/signup` with a local test number: **0700 000 001** to **0700 000 037**, code
 **123456**. No SMS is sent to these, and they skip Nginyo's own rate limits in development only. The
 browser tests reset them before each run. Supabase still allows one code per number every 30 seconds.
 
 Any other number gets a real SMS through the Africa's Talking sandbox once `AT_USERNAME=sandbox` and
 `AT_API_KEY` are set; the code shows in their phone simulator.
+
+**Continue with Google:** the button shows once `GOOGLE_CLIENT_ID` is set.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a project. Under Google
+   Auth Platform, fill in the branding, choose "External", and add your own Gmail as a test user.
+2. Create an OAuth client of type "Web application" with the authorised redirect address
+   `http://127.0.0.1:54321/auth/v1/callback`.
+3. Put its ID and secret in `.env.local` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+4. Run `pnpm env:local`, then `pnpm supabase stop` and `pnpm supabase start`, and restart
+   `pnpm dev`. Open the site as `http://localhost:3000`, not 127.0.0.1.
+
+Someone new from Google confirms a test number once. Automated tests never contact Google.
 
 **Photos without Sightengine:** in development a stand-in checks photos by their main colour: mostly
 red is refused as explicit, mostly blue is refused as having no face, mostly green waits for a

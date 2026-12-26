@@ -4,5 +4,5 @@ import { resetTestNumbers } from "./support";
 export default async function globalSetup() {
   const range = (from: number, to: number) =>
     Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  await resetTestNumbers([...range(1, 33), ...range(200, 299)]);
+  await resetTestNumbers([...range(1, 37), ...range(200, 299)]);
 }

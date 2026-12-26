@@ -20,7 +20,7 @@ Every PRD module ships in some form, but each is cut to its core. Safety feature
 
 | Module | In the MVP | Waits for a later release |
 | --- | --- | --- |
-| Sign-up and login | Phone number + SMS code (Africa’s Talking), date of birth with an 18+ block, community rules accepted, Turnstile bot check | Google sign-in, email login |
+| Sign-up and login | Phone number + SMS code (Africa’s Talking), or Google plus a phone number confirmed once, date of birth with an 18+ block, community rules accepted, Turnstile bot check | Email login |
 | Profile | 2–6 photos, bio, age, county and town, gender, who they want to see, looking for | Interests, height, languages, lifestyle tags |
 | Verification | Smile ID selfie liveness; the Verified badge is required before sending messages | Government ID check (moderators handle doubtful ages by suspending and reviewing) |
 | Discovery | Card deck (like or pass), filters for age, gender, county or distance, verified only | Grid browse, smarter ranking |
@@ -87,7 +87,6 @@ Later features are grouped into two releases, in order of what members are most 
 - Incognito mode for Premium
 - Profile boosts and Super likes as one-off M-Pesa purchases
 - Photos in chat, arriving blurred until tapped
-- Google sign-in
 - Claude second-pass check on flagged bios and messages
 
 **Release 1.2 — trust and reach**

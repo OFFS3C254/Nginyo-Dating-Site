@@ -9,6 +9,7 @@ import {
   type MemberPath,
   type MemberProgress,
 } from "@/lib/onboarding/steps";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type Member = {
@@ -31,12 +32,14 @@ export const getMember = cache(async (): Promise<Member | null> => {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [profile, privateDetails, photos] = await Promise.all([
+  const loadProfile = () =>
     supabase
       .from("profiles")
       .select("status, first_name, is_verified, deleted_at")
       .eq("id", user.id)
-      .maybeSingle(),
+      .maybeSingle();
+  const [loaded, privateDetails, photos] = await Promise.all([
+    loadProfile(),
     supabase.from("profile_private").select("user_id").eq("user_id", user.id).maybeSingle(),
     supabase
       .from("photos")
@@ -44,6 +47,14 @@ export const getMember = cache(async (): Promise<Member | null> => {
       .eq("user_id", user.id)
       .neq("status", "rejected"),
   ]);
+  // A 7-day suspension ends when its time is up, not when the hourly job runs
+  let profile = loaded;
+  if (profile.data?.status === "suspended") {
+    const lifted = await createSupabaseAdminClient().rpc("lift_due_suspensions", {
+      p_user_id: user.id,
+    });
+    if (lifted.data) profile = await loadProfile();
+  }
   if (profile.error || privateDetails.error || photos.error) {
     throw new Error("Could not load the member's progress");
   }

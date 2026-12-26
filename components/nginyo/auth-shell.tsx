@@ -6,6 +6,7 @@ import { getMember } from "@/lib/auth/member";
 import { hasNewMatch } from "@/lib/matches";
 import { Blossom } from "./brand-mark";
 import { ChatsDot } from "./chats-dot";
+import { Notices } from "./notices";
 import { TabBar } from "./tab-bar";
 
 async function MemberChatsDot() {
@@ -39,6 +40,11 @@ export async function AppShell({
         </Link>
         {actions}
       </header>
+      {tabs ? (
+        <Suspense fallback={null}>
+          <Notices />
+        </Suspense>
+      ) : null}
       <main className={`flex flex-1 flex-col px-4 pt-4 ${tabs ? "pb-28" : "pb-12"}`}>
         {children}
       </main>

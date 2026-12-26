@@ -37,7 +37,7 @@ Turnstile uses Cloudflare's always-pass test keys, and photos are checked by a s
 
 ## Test accounts
 
-Sign up at `/signup` with a local test number: **0700 000 001** to **0700 000 030**, code
+Sign up at `/signup` with a local test number: **0700 000 001** to **0700 000 033**, code
 **123456**. No SMS is sent to these, and they skip Nginyo's own rate limits in development only. The
 browser tests reset them before each run. Supabase still allows one code per number every 30 seconds.
 
@@ -67,7 +67,11 @@ is a match. It refuses any database that isn't on this computer.
 **Rate limits** use Upstash Redis when it is set up, or memory in development. Under `pnpm start`
 (production mode) without Upstash, sign-up and uploads are refused on purpose.
 
-Moderator and owner accounts arrive with the admin dashboard in Phase 6.
+**Staff dashboard:** make yourself the first owner with
+`pnpm staff:owner 0712345678 "Full Name"`, using a number that can log in here (a test number works
+locally). Log in at `/signup`, open `/admin` and set up an authenticator app. Then add others at
+`/admin/team`, after each has logged in once. The browser tests use 031 to 033 for staff and reset
+them, so pick another number for yourself. What moderators should do is in `docs/moderation.md`.
 
 ## Scripts
 
@@ -83,6 +87,7 @@ Moderator and owner accounts arrive with the admin dashboard in Phase 6.
 | `pnpm format`                        | Prettier                                                             |
 | `pnpm env:local`                     | Fills in `.env.local` with local secrets and Supabase keys           |
 | `pnpm seed:members`                  | Adds made-up members to the local database                           |
+| `pnpm staff:owner <phone> <name>`    | Makes the first owner of the staff dashboard (once per environment)  |
 | `pnpm db:types`                      | Regenerates `lib/supabase/database.types.ts` from the local database |
 | `pnpm supabase start`                | Starts local Supabase in Docker                                      |
 | `pnpm supabase stop`                 | Stops it                                                             |
@@ -103,7 +108,7 @@ For a real KES 1 payment:
 1. Fill in `PAYHERO_API_USERNAME`, `PAYHERO_API_PASSWORD` and `PAYHERO_CHANNEL_ID` in `.env.local`.
 2. Start a tunnel (`ngrok http 3000` or Cloudflare Tunnel) and set `PAYHERO_CALLBACK_URL` to
    `https://<tunnel>/api/payhero/callback`.
-3. In Supabase Studio, set the price of one plan to 1, then restart `pnpm dev` and pay at `/premium`.
+3. At `/admin/plans`, set the price of one plan to 1, then restart `pnpm dev` and pay at `/premium`.
 4. Pay once and cancel once: only the paid one may start Premium. Put the price back.
 
 The hourly job (`/api/cron/premium`) checks payments whose callback never came and sends reminders.

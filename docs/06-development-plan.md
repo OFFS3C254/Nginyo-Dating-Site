@@ -83,7 +83,7 @@ nginyo/
 
 ## Database tables
 
-Twenty-four tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, phone number, verification results) are readable only by the member themselves and staff. Other members see a profile only through `member_profile()`, which gives an age, the area and approved photos.
+Twenty-seven tables in Supabase Postgres, each with row-level security on from its first migration. Sensitive columns (date of birth, phone number, verification results) are readable only by the member themselves and staff. Other members see a profile only through `member_profile()`, which gives an age, the area and approved photos.
 
 | Table | Holds | Key rules |
 | --- | --- | --- |
@@ -100,15 +100,18 @@ Twenty-four tables in Supabase Postgres, each with row-level security on from it
 | `messages` | Match, sender, body, sent at, read at, an ID made by the sender's phone so a retry isn't sent twice | Only the two members, until unmatched or blocked; written by the server, only when the sender is verified |
 | `message_flags` | Copy of a message that broke the rules, the kinds found, status | Server only; erased 90 days after the case is closed |
 | `blocks` | Who blocked whom | Member reads the blocks they made; blocked pairs never appear to each other anywhere |
-| `reports` | Reporter, reported member, reason, details, copy of the last 50 messages, status | Server only until the moderator screens (Phase 6); 10 a day; erased 90 days after the case is closed. The `moderation_queue` view lists reports and flags, under-18 reports first |
+| `reports` | Reporter, reported member, reason, details, copy of the last 50 messages, status | Server only; 10 a day; erased 90 days after the case is closed. The `moderation_queue` view lists reports, flags, waiting photos, unclear selfies and suspected minors, minors first |
 | `plans` | Name, length in days, price in KES, active flag, sort order | Everyone reads active plans; owner and admin edit |
-| `subscriptions` | Member, payment, starts, ends, reminders sent | Member reads own; written only by `settle_payment()`, after PayHero’s own answer |
-| `payments` | Member, plan, price and length as bought, phone, PayHero reference, M-Pesa receipt, status (pending, paid, failed, unconfirmed), reason | Member reads own, except the PayHero reference; server writes; kept without the member when an account is erased; refunds by staff (Phase 6) |
+| `subscriptions` | Member, payment or grant, starts, ends, reminders sent | Member reads own; written by `settle_payment()` after PayHero’s own answer, or by an owner or admin through `staff_grant_premium()` and `staff_match_payment()` |
+| `payments` | Member, plan, price and length as bought, phone, PayHero reference, M-Pesa receipt, status (pending, paid, failed, unconfirmed), reason | Member reads own, except the PayHero reference; server writes; kept without the member when an account is erased; refund date and M-Pesa code added by staff |
 | `app_settings` | Free daily likes, reminder days and other admin-set values | Staff edit |
 | `banned_terms` | Word or phrase and its kind (contact, money, sale). Patterns for phone numbers, links, handles and prices are in `text_rule_break()` | Staff only; checked by the database when a bio is saved |
-| `moderation_actions` | Staff member, target, action, reason, date | Staff read; insert only |
-| `staff` | User, role (owner, admin, moderator) | Owner manages |
-| `audit_log` | Who did what to which record, when | Insert only; owner reads |
+| `moderation_actions` | Member, staff member, action, category, reason, date | Server only, insert only; erased with the account |
+| `member_holds` | Why an account is suspended or banned, its status before, and until when | Server only; members are never told that they are suspected of being a minor |
+| `member_notices` | Warnings and other messages from moderators, and when each was dismissed | Member reads own; written by the server |
+| `premium_grants` | Premium given by hand: member, days, reason, staff name | Server only, insert only |
+| `staff` | User, name, role (owner, admin, moderator) | Server only; the owner manages it at `/admin/team` |
+| `audit_log` | Who did what to which record, when, why, with prices and settings before and after | Insert only, enforced by a trigger; the owner reads it at `/admin/log` |
 | `push_subscriptions` | Member’s device push endpoint and keys | Member only |
 
 ## Environment variables

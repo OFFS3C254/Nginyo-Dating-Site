@@ -146,7 +146,7 @@ Safety is the product’s main selling point. Three rules come before everything
 
 - Community rules ban offering, asking for or hinting at sex for money, gifts or “support”.
 - Bios, photos and early chats are screened for prices, rates, phone numbers, payment requests and known code words; matches go to moderators.
-- First offence: content removed and a warning. Clear selling: permanent ban, with the phone number and device blocked.
+- First offence: content removed and a warning. Clear selling: permanent ban, with the phone number blocked.
 
 **Respect and safety**
 

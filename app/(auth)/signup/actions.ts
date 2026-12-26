@@ -76,7 +76,7 @@ export async function verifyCode(_prev: FormResult, form: FormData): Promise<For
   // person turns 18. Checked only after the code, so the block is never
   // revealed to someone who doesn't hold the phone.
   const admin = createSupabaseAdminClient();
-  const [{ data: block }, { data: profile }] = await Promise.all([
+  const [{ data: block }, { data: profile }, { data: staff }] = await Promise.all([
     admin
       .from("signup_blocks")
       .select("reason")
@@ -84,7 +84,10 @@ export async function verifyCode(_prev: FormResult, form: FormData): Promise<For
       .gt("blocked_until", toIsoDate(nairobiToday()))
       .maybeSingle(),
     admin.from("profiles").select("id").eq("id", data.user.id).maybeSingle(),
+    admin.from("staff").select("user_id").eq("user_id", data.user.id).maybeSingle(),
   ]);
+  // Staff without a member profile go to the dashboard, not to onboarding
+  if (staff && !profile) redirect("/admin");
   if (block && !profile) {
     await supabase.auth.signOut({ scope: "local" });
     await admin.auth.admin.deleteUser(data.user.id);

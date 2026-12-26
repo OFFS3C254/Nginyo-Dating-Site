@@ -57,3 +57,6 @@ public/swe-worker-*.js
 supabase/.temp/
 supabase/.branches/
 supabase/functions/.env
+
+# backups hold personal data
+/backups/

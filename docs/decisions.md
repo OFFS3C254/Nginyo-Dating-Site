@@ -2,6 +2,21 @@
 
 One entry per hard-to-reverse choice, newest first.
 
+## 2026-12-26: Our own small error reporter instead of Sentry's package
+Decision: errors go to Sentry through about 80 lines in `lib/monitoring`. Only the kind of error, a cleaned message, the stack and the route's pattern are sent.
+Why: Sentry's own package adds weight to every page and collects addresses, IPs and clicks unless each is switched off. Here nothing personal can be sent by forgetting a setting.
+Consequence: no session replays, breadcrumbs or source maps, so stacks from the browser are harder to read. PostHog and Resend are left out for now for the same reason: less data to look after.
+
+## 2026-12-26: Content policy allows inline scripts
+Decision: the browser may load scripts, pictures and data only from Nginyo and its database, but inline scripts are allowed.
+Why: Next.js puts inline scripts in pages, and a one-time code for each would mean building every page on every visit, which is slower on budget phones.
+Consequence: the policy limits what injected code could load or send, but doesn't block it. React escapes what members write, and `dangerouslySetInnerHTML` must never be used with it.
+
+## 2026-12-26: Invite code for the private beta
+Decision: while an invite code is set in `/admin/plans`, the database refuses a new profile without it. Emptying it opens Nginyo to everyone.
+Why: a small group first, without a separate list of allowed people to keep.
+Consequence: anyone who has the code can pass it on. Change it if it spreads; people who already joined aren't affected.
+
 ## 2026-12-26: Google login only, and staff approve every member
 Decision: members log in with Google and nothing else. SMS codes, Africa's Talking and Turnstile are gone. Until staff approve a member's selfie, that member isn't shown to anyone and can't like, message or pay. Bans and under-18 blocks go by keyed hashes of the Google account ID and its address. This replaces the phone sign-in decision of 2026-12-18 and the Google decision below.
 Why: there is no money for SMS. Approval by a person is what makes up for losing the phone check.

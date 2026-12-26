@@ -7,6 +7,7 @@ and domain are final.
 - Planning documents: [`docs/`](docs/) (start with [`docs/01-prd.md`](docs/01-prd.md))
 - Design: [`design/style-preview.html`](design/style-preview.html) (open it in a browser), also the
   [live style preview](https://claude.ai/artifact/LVmfAx6rophJ4CUnU3cRP1)
+- Launching: [`docs/launch-checklist.md`](docs/launch-checklist.md) · When something breaks: [`docs/runbooks.md`](docs/runbooks.md)
 - Decisions: [`docs/decisions.md`](docs/decisions.md) · Changes: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Requirements
@@ -92,6 +93,8 @@ login, `test-1@example.com`). Then open `/admin` and set up an authenticator app
 | `pnpm seed:members`                  | Adds made-up members to the local database                           |
 | `pnpm staff:owner <email> <name>`    | Makes the first owner of the staff dashboard (once per environment)  |
 | `pnpm login:test <n>`                | Prints a link that logs in made-up person n, locally only            |
+| `pnpm check:build`                   | Checks and times the production build (after `pnpm build`)           |
+| `pnpm backup`                        | Saves an encrypted copy of the database and photos                   |
 | `pnpm db:types`                      | Regenerates `lib/supabase/database.types.ts` from the local database |
 | `pnpm supabase start`                | Starts local Supabase in Docker                                      |
 | `pnpm supabase stop`                 | Stops it                                                             |

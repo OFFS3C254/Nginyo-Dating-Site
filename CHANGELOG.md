@@ -51,6 +51,15 @@ All notable changes members or moderators would notice. Newest release first.
 - Members see a notice in the app when they get a warning, a photo or bio is removed, their report was reviewed, or someone they matched with was removed for a scam
 - Suspended members see the date their suspension ends
 
+- An invite code for the private beta, which admins set or remove in the dashboard
+- Terms, privacy policy (both drafts) and a help page, linked from the home page and sign-up
+- Add Nginyo to your home screen from Settings, with proper icons on Android and iPhone
+- A page that says you're offline, and clearer pages when something breaks or isn't found
+
 ### Fixed
+
+- Open pages no longer reload by themselves when the signal comes back, which could wipe a half-filled form
+- Answers given while "About you" is still loading are kept
+- The first visit downloads far less in the background
 
 - Your M-Pesa number typed while the payment page is still loading is no longer wiped

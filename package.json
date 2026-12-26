@@ -18,7 +18,8 @@
     "staff:owner": "node scripts/add-owner.mjs",
     "db:types": "supabase gen types typescript --schema public > lib/supabase/database.types.ts",
     "login:test": "node scripts/login-test.mjs",
-    "check:build": "node scripts/check-build.mjs"
+    "check:build": "node scripts/check-build.mjs",
+    "backup": "node scripts/backup.mjs"
   },
   "dependencies": {
     "@serwist/next": "^9.6.0",

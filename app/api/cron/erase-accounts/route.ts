@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { eraseDueAccounts } from "@/lib/account/erase";
+import { eraseDueAccounts, eraseUnfinishedLogins } from "@/lib/account/erase";
 import { isCronRequest } from "@/lib/cron";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
  * Daily clean-up: erases accounts deleted 30 days ago, and reports and message
- * copies whose case closed 90 days ago. Run by Vercel Cron (vercel.json),
+ * copies whose case closed 90 days ago, and Google logins that never confirmed
+ * a phone number. Run by Vercel Cron (vercel.json),
  * which sends the CRON_SECRET.
  */
 export async function GET(request: NextRequest) {
@@ -14,6 +15,10 @@ export async function GET(request: NextRequest) {
   const cases = await createSupabaseAdminClient().rpc("purge_closed_cases");
   if (cases.error) console.error("Removing closed cases failed:", cases.error.code);
   const accounts = await eraseDueAccounts();
-  const failed = accounts.failed > 0 || cases.error !== null;
-  return NextResponse.json({ ...accounts, cases: cases.data }, { status: failed ? 500 : 200 });
+  const unfinished = await eraseUnfinishedLogins();
+  const failed = accounts.failed > 0 || unfinished.failed > 0 || cases.error !== null;
+  return NextResponse.json(
+    { ...accounts, cases: cases.data, unfinished: unfinished.erased },
+    { status: failed ? 500 : 200 },
+  );
 }

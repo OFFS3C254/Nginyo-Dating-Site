@@ -60,6 +60,7 @@ export const getMember = cache(async (): Promise<Member | null> => {
   }
 
   const progress: MemberProgress = {
+    hasPhone: Boolean(user.phone),
     status: profile.data?.status ?? null,
     deleted: Boolean(profile.data?.deleted_at),
     hasDateOfBirth: privateDetails.data !== null,

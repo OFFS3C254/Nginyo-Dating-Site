@@ -12,13 +12,14 @@ export function SignupForm({ siteKey }: { siteKey: string }) {
   const t = useTranslations("Signup");
   const [token, setToken] = useState<string | null>(null);
   const turnstile = useRef<TurnstileHandle>(null);
-  const [state, action, pending] = useActionState<FormResult, FormData>(async (prev, form) => {
-    const result = await sendCode(prev, form);
-    turnstile.current?.reset(); // tokens work once
-    return result;
-  }, {});
-  // Controlled, so the number stays in the box when the form shows an error.
-  const [phone, setPhone] = useState("");
+  const [state, action, pending] = useActionState<FormResult & { typed?: string }, FormData>(
+    async (prev, form) => {
+      const result = await sendCode(prev, form);
+      turnstile.current?.reset(); // tokens work once
+      return { ...result, typed: String(form.get("phone") ?? "") };
+    },
+    {},
+  );
   const phoneError = state.field === "phone" ? state.error : undefined;
   const formError = phoneError ? undefined : state.error;
 
@@ -41,8 +42,9 @@ export function SignupForm({ siteKey }: { siteKey: string }) {
             autoComplete="tel-national"
             placeholder="712 345 678"
             required
-            value={phone}
-            onChange={(e) => setPhone(e.currentTarget.value)}
+            // Keeps the number when the form shows an error. Not a controlled input:
+            // that wipes what was typed before a slow phone finished loading the page.
+            defaultValue={state.typed}
             aria-invalid={phoneError ? true : undefined}
             aria-describedby={phoneError ? "phone-hint phone-error" : "phone-hint"}
             className="min-w-0 flex-1 bg-transparent px-3.5 text-body text-ink outline-none placeholder:text-ink-muted"

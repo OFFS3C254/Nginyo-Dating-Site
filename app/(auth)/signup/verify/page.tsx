@@ -4,8 +4,20 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { AppShell } from "@/components/nginyo/auth-shell";
+import { getMember } from "@/lib/auth/member";
 import { formatKenyanPhone } from "@/lib/phone";
 import { VerifyForm } from "./verify-form";
+
+/** "Change number" goes back to the screen they came from. */
+async function Form() {
+  const member = await getMember();
+  return (
+    <VerifyForm
+      siteKey={process.env.TURNSTILE_SITE_KEY ?? ""}
+      changeHref={member && !member.progress.hasPhone ? "/signup/phone" : "/signup"}
+    />
+  );
+}
 
 async function Intro() {
   const t = await getTranslations("Verify");
@@ -24,7 +36,9 @@ export default async function VerifyPage() {
           <Intro />
         </Suspense>
       </div>
-      <VerifyForm siteKey={process.env.TURNSTILE_SITE_KEY ?? ""} />
+      <Suspense fallback={<div className="h-60" aria-busy="true" />}>
+        <Form />
+      </Suspense>
     </AppShell>
   );
 }

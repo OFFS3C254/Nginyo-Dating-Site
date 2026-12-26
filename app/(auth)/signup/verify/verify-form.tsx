@@ -12,7 +12,7 @@ import { CodeInput } from "@/components/nginyo/code-input";
 
 const RESEND_AFTER_SECONDS = 30;
 
-export function VerifyForm({ siteKey }: { siteKey: string }) {
+export function VerifyForm({ siteKey, changeHref }: { siteKey: string; changeHref: string }) {
   const t = useTranslations("Verify");
   const [secondsLeft, setSecondsLeft] = useState(RESEND_AFTER_SECONDS);
   const [token, setToken] = useState<string | null>(null);
@@ -79,7 +79,7 @@ export function VerifyForm({ siteKey }: { siteKey: string }) {
       </form>
 
       <Link
-        href="/signup"
+        href={changeHref}
         className="flex min-h-11 items-center self-start font-semibold text-jacaranda underline-offset-4 hover:underline"
       >
         {t("changeNumber")}

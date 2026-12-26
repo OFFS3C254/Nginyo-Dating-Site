@@ -57,3 +57,19 @@ export async function eraseDueAccounts(limit = 50): Promise<{ erased: number; fa
   }
   return { erased, failed };
 }
+
+/** Google logins a day old with no phone number: only an email we don't need. */
+export async function eraseUnfinishedLogins(): Promise<{ erased: number; failed: number }> {
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin.rpc("logins_without_phone", { p_limit: 100 });
+  if (error) throw new Error(`Listing unfinished logins failed (${error.code})`);
+  let failed = 0;
+  for (const { user_id } of data) {
+    const removed = await admin.auth.admin.deleteUser(user_id);
+    if (removed.error) {
+      failed++;
+      console.error("Erasing an unfinished login failed:", removed.error.code);
+    }
+  }
+  return { erased: data.length - failed, failed };
+}

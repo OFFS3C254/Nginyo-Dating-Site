@@ -5,6 +5,7 @@
 export type MemberStatus = "onboarding" | "active" | "paused" | "suspended" | "banned";
 
 export type MemberProgress = {
+  hasPhone: boolean; // false: came from Google and hasn't confirmed a number yet
   status: MemberStatus | null; // null: no profile yet
   deleted: boolean; // asked to delete; can restore within 30 days
   hasDateOfBirth: boolean;
@@ -15,6 +16,7 @@ export const MIN_PHOTOS = 2;
 export const MAX_PHOTOS = 6;
 
 export type MemberPath =
+  | "/signup/phone"
   | "/onboarding/basics"
   | "/onboarding/photos"
   | "/onboarding/rules"
@@ -24,6 +26,8 @@ export type MemberPath =
 
 export function nextPath(progress: MemberProgress): MemberPath {
   if (progress.status === "suspended" || progress.status === "banned") return "/blocked";
+  // Bans and under-18 blocks go by phone number, so nobody gets past this
+  if (!progress.hasPhone) return "/signup/phone";
   if (progress.deleted) return "/restore";
   if (progress.status === "active" || progress.status === "paused") return "/discover";
   if (progress.status === null || !progress.hasDateOfBirth) return "/onboarding/basics";

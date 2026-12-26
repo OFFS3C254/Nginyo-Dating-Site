@@ -1096,5 +1096,23 @@
       "noLogin": "Nobody has logged in with that number yet.",
       "failed": "That didn't work. Please try again."
     }
+  },
+  "Google": {
+    "continue": "Continue with Google",
+    "or": "or use your phone number",
+    "cancelled": "Google sign-in was cancelled. Try again, or use your phone number.",
+    "failed": "Google sign-in didn't work. Try again, or use your phone number.",
+    "phoneTitle": "Confirm your phone number",
+    "phoneIntro": "We'll send a 6-digit code by SMS. You only do this once; next time, Google logs you in.",
+    "phoneWhy": "One phone number per person keeps out people who were banned and anyone under 18. Other members never see it.",
+    "title": "Google",
+    "hint": "Connect Google to log in without waiting for an SMS. Other members never see your email.",
+    "connect": "Connect Google",
+    "connected": "Connected as {email}. You can log in with Google or with your phone number.",
+    "disconnect": "Disconnect Google",
+    "existing": "This phone number already has an account, so we logged you in to it. Connect Google below to use it next time.",
+    "done": "Google is connected.",
+    "disconnected": "Google is disconnected. Log in with your phone number.",
+    "taken": "That Google account belongs to another Nginyo account. Choose a different one."
   }
 }

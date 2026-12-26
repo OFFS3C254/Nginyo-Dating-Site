@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { BIO_MAX } from "@/lib/validation/profile";
 import { saveProfile, type ProfileEditResult } from "../actions";
+import { useReady } from "@/lib/use-ready";
 
 export function ProfileForm({
   counties,
@@ -24,6 +25,7 @@ export function ProfileForm({
 }) {
   const t = useTranslations("EditProfile");
   const basics = useTranslations("Basics");
+  const ready = useReady();
   const [state, action, pending] = useActionState<ProfileEditResult, FormData>(saveProfile, {});
   const [bioLength, setBioLength] = useState(defaults.bio.length);
   const formRef = useRef<HTMLFormElement>(null);
@@ -85,7 +87,7 @@ export function ProfileForm({
 
       <ProfileChoiceFields counties={counties} defaults={defaults} errors={errors} />
 
-      <Button type="submit" loading={pending}>
+      <Button type="submit" disabled={!ready} loading={pending}>
         {pending ? basics("saving") : t("submit")}
       </Button>
       <Link

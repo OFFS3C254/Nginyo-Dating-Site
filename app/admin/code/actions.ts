@@ -5,7 +5,6 @@ import { getTranslations } from "next-intl/server";
 
 import { getStaff } from "@/lib/admin/staff";
 import { rateLimit } from "@/lib/rate-limit";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type SetupResult = { error?: string; factorId?: string; qr?: string; secret?: string };
@@ -22,20 +21,6 @@ export async function startSetup(): Promise<SetupResult> {
   for (const factor of factors?.all ?? []) {
     if (factor.status === "unverified") {
       await supabase.auth.mfa.unenroll({ factorId: factor.id });
-    }
-  }
-  // Supabase names the entry in the app after the account's email, and refuses
-  // without one. Ours are phone-only, so staff get an address that can never
-  // receive mail (.invalid). Email sign-in is off, so it can't log anyone in.
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user?.email) {
-    const named = await createSupabaseAdminClient().auth.admin.updateUserById(staff.id, {
-      email: `staff-${staff.id.slice(0, 8)}@nginyo.invalid`,
-      email_confirm: true,
-    });
-    if (named.error) {
-      console.error("Naming a staff login failed:", named.error.code);
-      return { error: t("unavailable") };
     }
   }
   const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", issuer: "Nginyo" });

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getTranslations } from "next-intl/server";
-import type { z } from "zod";
+import { z } from "zod";
 
 import { requireStaff, type Access, type Staff } from "@/lib/admin/staff";
 import {
@@ -19,9 +19,10 @@ import {
   termSchema,
 } from "@/lib/admin/types";
 import { refreshPayment } from "@/lib/payments/service";
-import { normalizeKenyanPhone } from "@/lib/phone";
 import { sendReceipt } from "@/lib/premium/notices";
+import { pushToMember } from "@/lib/push/send";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { deleteDecidedSelfies } from "@/lib/verification/service";
 
 export type StaffResult = { error?: string };
 type Admin = ReturnType<typeof createSupabaseAdminClient>;
@@ -134,13 +135,26 @@ export async function decideSelfie(_prev: StaffResult, form: FormData) {
     "staff",
     selfieSchema,
     form,
-    (db, staff, d) =>
-      db.rpc("staff_decide_selfie", {
+    async (db, staff, d) => {
+      const { data: check } = await db
+        .from("verifications")
+        .select("user_id")
+        .eq("id", d.id)
+        .maybeSingle();
+      const { error } = await db.rpc("staff_decide_selfie", {
         p_staff_id: staff.id,
         p_verification_id: d.id,
         p_pass: d.pass === "yes",
-        p_reason: d.reason,
-      }),
+        p_reason: d.pass === "yes" ? "Matches their photos" : d.reason,
+      });
+      if (!error) {
+        // The images go as soon as there is a decision. If this fails, the
+        // hourly job tries again.
+        await deleteDecidedSelfies().catch((cause: Error) => console.error(cause.message));
+        if (check) after(() => pushToMember(check.user_id, "selfie"));
+      }
+      return { error };
+    },
     (d) => `/admin/selfies?done=${d.pass === "yes" ? "verify" : "refuse_selfie"}`,
   );
 }
@@ -282,16 +296,16 @@ export async function saveTerm(_prev: StaffResult, form: FormData) {
   );
 }
 
-/** Adds someone who has already logged in once with their own phone. */
+/** Adds someone who has already logged in once with their own Google account. */
 export async function addStaff(_prev: StaffResult, form: FormData): Promise<StaffResult> {
   const staff = await requireStaff("owner");
   const t = await getTranslations("Admin.errors");
-  const phone = normalizeKenyanPhone(String(form.get("phone") ?? ""));
+  const email = z.email().safeParse(String(form.get("email") ?? "").trim());
   const name = String(form.get("name") ?? "").trim();
   const role = STAFF_ROLES.find((r) => r === form.get("role"));
-  if (!phone || name.length < 2 || name.length > 60 || !role) return { error: t("form") };
+  if (!email.success || name.length < 2 || name.length > 60 || !role) return { error: t("form") };
   const db = createSupabaseAdminClient();
-  const { data: userId, error } = await db.rpc("login_by_phone", { p_phone: phone });
+  const { data: userId, error } = await db.rpc("login_by_email", { p_email: email.data });
   if (error) return explain(error.code);
   if (!userId) return { error: t("noLogin") };
   const saved = await db.rpc("staff_save_team", {

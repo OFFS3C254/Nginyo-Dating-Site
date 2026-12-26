@@ -4,6 +4,7 @@ import { isCronRequest } from "@/lib/cron";
 import { checkWaitingPayments } from "@/lib/payments/service";
 import { sendExpiryReminders } from "@/lib/premium/notices";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { deleteDecidedSelfies } from "@/lib/verification/service";
 
 /** Suspended members come back when their 7 days are up. */
 async function endSuspensions() {
@@ -14,16 +15,18 @@ async function endSuspensions() {
 
 /**
  * Hourly (vercel.json): payments whose callback never came, and reminders
- * before Premium ends; also ends suspensions that are over. Premium itself ends on time without this job.
+ * before Premium ends; also ends suspensions that are over
+ * and deletes selfies that are no longer needed. Premium itself ends on time without this job.
  */
 export async function GET(request: NextRequest) {
   if (!isCronRequest(request)) return new NextResponse(null, { status: 401 });
-  const [payments, reminders, suspensions] = await Promise.allSettled([
+  const [payments, reminders, suspensions, selfies] = await Promise.allSettled([
     checkWaitingPayments(),
     sendExpiryReminders(),
     endSuspensions(),
+    deleteDecidedSelfies(),
   ]);
-  const jobs = [payments, reminders, suspensions];
+  const jobs = [payments, reminders, suspensions, selfies];
   for (const job of jobs) {
     if (job.status === "rejected") console.error("Hourly job:", (job.reason as Error).message);
   }
@@ -33,6 +36,7 @@ export async function GET(request: NextRequest) {
       payments: payments.status === "fulfilled" ? payments.value : null,
       reminders: reminders.status === "fulfilled" ? reminders.value : null,
       suspensions: suspensions.status === "fulfilled" ? suspensions.value : null,
+      selfies: selfies.status === "fulfilled" ? selfies.value : null,
     },
     { status: ok ? 200 : 500 },
   );

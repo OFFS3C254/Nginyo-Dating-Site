@@ -48,7 +48,10 @@ export const photoSchema = z.union([
   z.object({ id: z.uuid(), approve: z.literal("yes") }),
   z.object({ id: z.uuid(), approve: z.literal("no"), reason }),
 ]);
-export const selfieSchema = z.object({ id: z.uuid(), pass: z.enum(["yes", "no"]), reason });
+export const selfieSchema = z.union([
+  z.object({ id: z.uuid(), pass: z.literal("yes") }),
+  z.object({ id: z.uuid(), pass: z.literal("no"), reason }),
+]);
 export const reasonSchema = z.object({ id: z.uuid(), reason });
 export const grantSchema = z.object({ id: z.uuid(), days: whole(1, 366), reason });
 export const receiptSchema = z.object({ id: z.uuid(), receipt, reason });
@@ -109,7 +112,7 @@ export const recordSchema = z.object({
   joined_at: when,
   last_active_at: when.nullable(),
   deleted_at: when.nullable(),
-  phone: z.string().nullable(),
+  email: z.string().nullable(),
   is_staff: z.boolean(),
   hold: z.object({ category: z.enum(CATEGORIES), until: when.nullable() }).nullable(),
   premium_until: when.nullable(),

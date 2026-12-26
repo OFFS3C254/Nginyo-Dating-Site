@@ -126,7 +126,7 @@ All spacing comes from a 4 px grid, and the member app is designed at 360 px wid
 | check. Pay by M-Pesa, from       |
 | KES 150 a week.                  |
 |                                  |
-| [ Join with your phone number ]  |  one jacaranda button
+| [ Join Nginyo ]                  |  one jacaranda button
 |                                  |
 | +------------------------------+ |
 | |  real app screen: Discover   | |  the product itself, not
@@ -147,7 +147,7 @@ The app is built from about a dozen components, based on shadcn/ui and restyled 
 | Google button | Secondary button with Google’s own four-colour logo, unchanged | The one exception to our colours: Google requires it |
 | Text input | Jacaranda-mist fill, 12 px corners, 48 px tall, label above | Error text below in words, never colour alone |
 | Phone input | Fixed +254 prefix, digits only, spaced as 7XX XXX XXX | Accepts 07… and 7… and normalises both |
-| Code input | Six boxes, auto-advance, paste fills all, reads SMS code on Android | Resend link unlocks after 30 seconds |
+| Code input | Six boxes, auto-advance, paste fills all, fills from a password manager | For the staff authenticator only |
 | Chip | Fully round; selected is jacaranda-mist with jacaranda text | Filters, gender, looking for |
 | Verified seal | Acacia circle with a white tick, beside the name | Tapping it explains what verification means |
 | Profile card | Full-bleed photo, ink scrim at the bottom, name and age in h1 white | Photo dots at the top show how many photos |
@@ -178,8 +178,8 @@ Nginyo talks like a friendly, respectful Kenyan host: plain English, warm, never
 | Payment button | Pay KES 450 with M-Pesa | Submit, Continue |
 | Waiting for payment | Check your phone and enter your M-Pesa PIN | Processing… |
 | Payment failed | The payment was cancelled on your phone. Try again when you’re ready. | Oops! Something went wrong |
-| Wrong code | That code didn’t match. Check the SMS and try again. | Invalid input |
-| Verification needed | Verify your selfie to send messages. It takes about a minute. | Access denied |
+| Wrong code (staff) | That code didn’t match. Check your authenticator app and try again. | Invalid input |
+| Verification needed | One step left: your selfie. Our team compares it with your photos. | Access denied |
 | Like limit | You’ve used today’s 25 likes. They reset at midnight, or get unlimited likes with Premium. | Upgrade now!!! |
 | Report sent | Report sent. We’ll review it, and you won’t see this person again. | Thank you for your feedback |
 

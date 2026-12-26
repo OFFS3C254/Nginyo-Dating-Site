@@ -16,12 +16,12 @@ export function typedText(value: string, previous: string): string {
 }
 
 /**
- * Six boxes for the SMS code (docs/05): typing moves to the next box, paste or
- * the phone's SMS autofill fills them all, Backspace goes back. The joined
+ * Six boxes for the staff authenticator code (docs/05): typing moves to the
+ * next box, paste or autofill fills them all, Backspace goes back. The joined
  * code is sent as one "code" field.
  */
 export function CodeInput({ invalid, describedBy }: { invalid?: boolean; describedBy?: string }) {
-  const t = useTranslations("Verify");
+  const t = useTranslations("CodeInput");
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
 

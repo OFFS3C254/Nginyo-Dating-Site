@@ -16,11 +16,11 @@
     "env:local": "node scripts/setup-env.mjs",
     "seed:members": "node scripts/seed-members.mjs",
     "staff:owner": "node scripts/add-owner.mjs",
-    "db:types": "supabase gen types typescript --schema public > lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --schema public > lib/supabase/database.types.ts",
+    "login:test": "node scripts/login-test.mjs"
   },
   "dependencies": {
     "@serwist/next": "^9.6.0",
-    "@smileid/web-sdk": "12.6.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "class-variance-authority": "^0.7.1",

@@ -14,17 +14,16 @@ import { PageHeading } from "@/components/nginyo/auth-shell";
 import { inputClass } from "@/components/nginyo/form";
 import { Button } from "@/components/ui/button";
 import { requireStaff } from "@/lib/admin/staff";
-import { normalizeKenyanPhone } from "@/lib/phone";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 async function findMembers(staffId: string, q: string) {
   const id = z.uuid().safeParse(q);
-  const phone = normalizeKenyanPhone(q);
+  const email = q.includes("@") ? q : null;
   const { data, error } = await createSupabaseAdminClient().rpc("staff_find_members", {
     p_staff_id: staffId,
     p_id: id.success ? id.data : null!,
-    p_phone: phone ?? null!,
-    p_name: id.success || phone ? null! : q,
+    p_email: email!,
+    p_name: id.success || email ? null! : q,
   });
   if (error) throw new Error(`Could not search members (${error.code})`);
   return data;
@@ -64,7 +63,7 @@ async function MembersContent({ searchParams }: PageProps<"/admin/members">) {
       {members?.length ? (
         <Table
           label={t("results")}
-          head={[t("name"), t("status"), t("phone"), t("town"), t("joined")]}
+          head={[t("name"), t("status"), t("email"), t("town"), t("joined")]}
         >
           {members.map((m) => (
             <tr key={m.id}>
@@ -76,7 +75,7 @@ async function MembersContent({ searchParams }: PageProps<"/admin/members">) {
                   {tStatus(m.deleted ? "deleted" : m.status)}
                 </Status>
               </td>
-              <td className="whitespace-nowrap">{m.phone}</td>
+              <td className="whitespace-nowrap">{m.email}</td>
               <td>{m.town}</td>
               <td>
                 <Stamp at={m.joined_at} />

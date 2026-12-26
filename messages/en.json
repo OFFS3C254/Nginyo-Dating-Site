@@ -1,7 +1,7 @@
 {
   "Metadata": {
     "title": "Nginyo Kenya: meet real, verified people",
-    "description": "A dating app for verified adults in Nairobi, Mombasa and Kisumu. Every member passes a selfie check. Pay by M-Pesa."
+    "description": "A dating app for verified adults in Nairobi, Mombasa and Kisumu. Our team checks every member's selfie. Pay by M-Pesa."
   },
   "Header": {
     "brand": "Nginyo",
@@ -10,11 +10,11 @@
   },
   "Hero": {
     "headline": "Meet real, verified people in Nairobi, Mombasa and Kisumu.",
-    "intro": "Every member passes a selfie check.",
+    "intro": "Our team checks every member's selfie.",
     "price": "Pay by M-Pesa, from KES {price} a week.",
     "priceFrom": "Pay by M-Pesa, from KES {price}.",
     "priceFallback": "Pay by M-Pesa.",
-    "join": "Join with your phone number",
+    "join": "Join Nginyo",
     "adultsOnly": "For adults 18 and over."
   },
   "DemoCard": {
@@ -27,10 +27,10 @@
   },
   "HowItWorks": {
     "title": "How it works",
-    "step1Title": "Join with your phone number",
-    "step1Body": "We send a 6-digit code by SMS. Tell us your date of birth: Nginyo is for adults 18 and over.",
-    "step2Title": "Verify with a selfie",
-    "step2Body": "A quick live selfie earns you the Verified seal. It takes about a minute, and only verified members can send messages.",
+    "step1Title": "Join with Google",
+    "step1Body": "Tell us your date of birth and add at least 2 photos. Nginyo is for adults 18 and over.",
+    "step2Title": "Take a selfie",
+    "step2Body": "Our team compares it with your photos, usually within a day, then deletes it. You meet people once you're approved.",
     "step3Title": "Like, match and chat",
     "step3Body": "When you both like each other, it's a match and a chat opens. Find people in your county or nearby."
   },
@@ -40,18 +40,18 @@
     "adultsTitle": "Adults only",
     "adultsBody": "Anyone under 18 is blocked at sign-up, and moderators suspend any account that may belong to a minor.",
     "realTitle": "Real people only",
-    "realBody": "Every member passes a selfie check before they can send messages. The green seal means a verified person.",
+    "realBody": "Our team compares every member's selfie with their photos before anyone can see them. The green seal means a checked person.",
     "notForSaleTitle": "Nothing is for sale",
     "notForSaleBody": "Members meet as themselves. Anyone who offers or asks for money, gifts or support in exchange for meeting is banned.",
     "controlTitle": "You stay in control",
-    "controlBody": "Block, report or unmatch from any chat in one tap. Your photos are private and your phone number is never shown."
+    "controlBody": "Block, report or unmatch from any chat in one tap. Your photos are private and your email address is never shown."
   },
   "Plans": {
     "title": "Plans",
     "intro": "Nginyo is free to join. Premium gives you unlimited likes, shows you who already liked you, and adds sharper filters. Pay by M-Pesa. Plans never renew on their own.",
     "freeName": "Free",
     "freePrice": "KES 0",
-    "freeBody": "Daily likes, basic filters, chat with your matches and selfie verification.",
+    "freeBody": "Daily likes, basic filters and chat with your matches.",
     "price": "KES {price}",
     "perDay": "KES {perDay} a day",
     "bestRate": "Best rate",
@@ -70,42 +70,16 @@
     "home": "Nginyo home"
   },
   "Signup": {
-    "title": "Join with your phone number",
-    "loginTitle": "Join or log in",
-    "intro": "We'll send a 6-digit code by SMS. It's the same for joining and logging in.",
-    "phoneLabel": "Phone number",
-    "phoneHint": "A Kenyan mobile number, like 0712 345 678.",
-    "send": "Send code",
-    "sending": "Sending code",
-    "botCheck": "Checking you're a person",
+    "title": "Join or log in",
+    "intro": "Use your Google account. It's the same for joining and logging in.",
+    "google": "Continue with Google",
+    "privacy": "Other members never see your email address, and we don't use your Google name or photo.",
+    "browser": "If Google says this browser isn't secure, open Nginyo in Chrome or Safari instead.",
     "adultsOnly": "Nginyo is for adults 18 and over.",
     "rulesLink": "Read the community rules",
-    "errors": {
-      "phone": "Enter a Kenyan mobile number, like 0712 345 678.",
-      "botCheck": "The check that you're a person didn't finish. Wait a moment and try again.",
-      "tooMany": "Too many codes asked for. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
-      "smsFailed": "We couldn't send the SMS. Check the number and try again in a few minutes.",
-      "unavailable": "Sign-up isn't working right now. Please try again in a few minutes."
-    }
-  },
-  "Verify": {
-    "title": "Enter the code",
-    "intro": "We sent a 6-digit code to {phone}.",
-    "codeLabel": "SMS code",
-    "digit": "Digit {n} of 6",
-    "submit": "Continue",
-    "submitting": "Checking the code",
-    "resendIn": "You can ask for a new code in {seconds} seconds.",
-    "resend": "Send a new code",
-    "resent": "New code sent.",
-    "changeNumber": "Change number",
-    "errors": {
-      "code": "Enter the 6 digits from the SMS.",
-      "wrong": "That code didn't match. Check the SMS and try again.",
-      "tooMany": "Too many wrong codes. Wait {minutes, plural, one {# minute} other {# minutes}}, then ask for a new code.",
-      "expired": "That code has expired or was already used. Ask for a new code.",
-      "noPhone": "Your sign-up timed out. Enter your number again."
-    }
+    "cancelled": "Google sign-in was cancelled. You can try again.",
+    "failed": "Google sign-in didn't work. Please try again.",
+    "unavailable": "Logging in isn't working right now. Please try again later."
   },
   "Onboarding": {
     "step": "Step {current} of {total}",
@@ -239,8 +213,6 @@
     "title": "Discover",
     "emptyTitle": "No one new nearby right now",
     "emptyBody": "Change your filters to see more people, or check back later.",
-    "verifyBanner": "Verify your selfie to send messages. It takes about a minute.",
-    "verifyAction": "Verify now",
     "pausedBanner": "Your account is paused, so others can't see you.",
     "pausedAction": "Unpause",
     "pausedTitle": "Discover is paused too",
@@ -261,7 +233,12 @@
     "undo": "Undo pass on {name}",
     "undoTitle": "Bring back your last pass",
     "undoBody": "With Premium you can undo a pass made by mistake.",
-    "seePremium": "See Premium"
+    "seePremium": "See Premium",
+    "selfieTitle": "One step left: your selfie",
+    "selfieBody": "Our team compares it with your photos. Once you're approved you can meet people, and they can see you.",
+    "selfieAction": "Take my selfie",
+    "waitingTitle": "We're checking your selfie",
+    "waitingBody": "Our team looks at each one, usually within a day. Come back soon to meet people."
   },
   "Filters": {
     "title": "Filters",
@@ -273,8 +250,6 @@
     "county": "County",
     "mine": "My county ({county})",
     "all": "All open counties",
-    "verification": "Verification",
-    "verifiedOnly": "Verified members only",
     "bothWays": "You see people who would also want to see you, by gender and age.",
     "submit": "Show people",
     "errors": {
@@ -311,7 +286,7 @@
     "suspendedBody": "A moderator is reviewing your account. You can't use Nginyo until the review is finished.",
     "bannedTitle": "Your account is closed",
     "bannedBody": "Your account broke the community rules and has been closed.",
-    "otherBody": "This number can't be used on Nginyo right now.",
+    "otherBody": "This Google account can't be used on Nginyo.",
     "home": "Back to the home page",
     "logOut": "Log out",
     "deletedTitle": "Your account is deleted",
@@ -319,12 +294,10 @@
     "suspendedUntilBody": "Your account broke the community rules. You can use Nginyo again on {date}."
   },
   "Selfie": {
-    "title": "Verify your selfie",
-    "intro": "Take a quick selfie and we'll check it matches your main photo. It takes about a minute.",
-    "benefits": "Verified members get a green seal on their profile, and only verified members can send messages.",
-    "lastName": "Surname",
-    "lastNameHint": "Only used for this check. It isn't shown on your profile and Nginyo doesn't keep it.",
-    "consent": "I agree that Smile ID, our verification partner, can use my selfie and main photo to check that I'm a real person and that the photos match.",
+    "title": "Take your selfie",
+    "intro": "Our team compares it with your photos to check you're a real person and over 18. It takes about a minute.",
+    "benefits": "Until you're approved, nobody can see you and you can't see them. Only our team sees your selfie, never other members.",
+    "consent": "I agree that Nginyo's team can compare my selfie with my photos to check that I'm a real person. Nginyo deletes the selfie once they've decided.",
     "start": "Take my selfie",
     "sending": "Sending your selfie",
     "notNow": "Not now",
@@ -332,31 +305,27 @@
     "camera": {
       "title": "Your selfie",
       "preview": "Camera preview",
-      "take": "Take selfie",
+      "take": "Take picture",
       "cancel": "Cancel",
       "starting": "Starting the camera",
       "denied": "Allow camera access in your browser settings, then try again.",
-      "missing": "We couldn't find a camera on this device. Try on your phone."
-    },
-    "checking": {
-      "title": "Checking your selfie",
-      "body": "This usually takes under a minute. You can leave this page, and we'll keep checking.",
-      "slow": "This is taking longer than usual. We'll keep checking, so you can carry on and come back later."
+      "missing": "We couldn't find a camera on this device. Try on your phone.",
+      "first": "Picture 1 of 2: look straight at the camera.",
+      "second": "Picture 2 of 2: keep your face in view, with {pose}."
     },
     "passed": {
-      "title": "You're verified",
-      "body": "Your profile now shows the green Verified seal.",
+      "title": "You're approved",
+      "body": "Members can see you now, and your profile has the green Verified seal.",
       "action": "Go to Discover"
     },
     "review": {
-      "title": "A person is checking your selfie",
-      "body": "We couldn't decide automatically, so a moderator will look at it, usually within a day. You can carry on using Nginyo meanwhile.",
+      "title": "We're checking your selfie",
+      "body": "Our team looks at each one, usually within a day. We'll delete it once we've decided.",
       "action": "Go to Discover"
     },
     "refused": {
-      "title": "Your selfie didn't match",
-      "body": "We couldn't match your selfie to your main photo. Use good light, face the camera, and make sure your main photo shows your face clearly.",
-      "spoof": "It looked like a photo of a screen or a printed picture. Take a live selfie of yourself."
+      "title": "Your selfie wasn't approved",
+      "body": "We couldn't match it to your photos. Use good light, copy the hand sign, and make sure your photos show your face clearly."
     },
     "error": {
       "title": "The check didn't finish",
@@ -369,27 +338,27 @@
     },
     "noPhoto": {
       "title": "Your photos are still being checked",
-      "body": "You can verify once one of your photos is approved. A moderator will look at them soon.",
-      "action": "Go to Discover"
-    },
-    "unavailable": {
-      "title": "Selfie checks aren't available right now",
-      "body": "Please try again later.",
+      "body": "You can take your selfie once one of your photos is approved. Our team will look at them soon.",
       "action": "Go to Discover"
     },
     "errors": {
-      "lastName": "Enter your surname using letters only.",
       "consent": "Tick the box to agree, so we can check your selfie.",
       "unreadable": "We couldn't read that selfie. Please take it again.",
       "limit": "You've tried 3 times today. You can try again tomorrow.",
-      "unavailable": "Selfie checks aren't available right now. Please try again later.",
       "sendFailed": "We couldn't send your selfie. Check your connection and try again."
+    },
+    "poses": {
+      "two_fingers": "two fingers held up",
+      "three_fingers": "three fingers held up",
+      "open_palm": "an open hand facing the camera",
+      "thumb_up": "a thumb up",
+      "hand_on_head": "a hand on top of your head"
     }
   },
   "Seal": {
     "label": "Verified",
     "title": "What Verified means",
-    "body": "This member took a live selfie that matched their main photo. It shows they're a real person, but always take care when you meet someone new."
+    "body": "Our team compared this member's selfie with their photos. It shows they're a real person, but always take care when you meet someone new."
   },
   "Tabs": {
     "label": "Main",
@@ -424,8 +393,8 @@
   },
   "Profile": {
     "preview": "This is how others see your profile.",
-    "notVerified": "Verify your selfie to get the Verified seal and send messages.",
-    "verify": "Verify now",
+    "notVerified": "Members can't see your profile until our team has approved your selfie.",
+    "verify": "Go to selfie check",
     "edit": "Edit profile",
     "photos": "Edit photos",
     "photosDone": "Done",
@@ -478,7 +447,7 @@
     "hideDistance": "Hide my distance",
     "hideDistanceHint": "Others see your area, but not how far away you are.",
     "account": "Account",
-    "loggedInAs": "Logged in as {phone}",
+    "loggedInAs": "Logged in as {email}",
     "delete": "Delete my account",
     "blocked": "Blocked people",
     "notifications": "Notifications",
@@ -495,22 +464,14 @@
       "payments": "Payment records are kept for as long as the law requires.",
       "premium": "Any Premium time you have left is lost."
     },
-    "confirmIntro": "To confirm it's you, we'll send a code to {phone}.",
-    "botCheck": "Checking you're a person",
-    "send": "Send me a code",
-    "sending": "Sending the code",
-    "sent": "We sent a 6-digit code to {phone}.",
-    "codeLabel": "SMS code",
     "submit": "Delete my account",
     "deleting": "Deleting your account",
     "cancel": "Keep my account",
     "errors": {
-      "code": "Enter the 6-digit code from the SMS.",
-      "wrong": "That code isn't right. Check the SMS and try again.",
-      "expired": "That code has run out. Go back and ask for a new one.",
-      "tooMany": "Too many tries. Wait 15 minutes, then try again.",
+      "sure": "Tick the box to confirm.",
       "unavailable": "We couldn't delete your account just now. Please try again."
-    }
+    },
+    "sure": "I understand that my profile disappears now and is erased after 30 days."
   },
   "Restore": {
     "title": "Your account is being deleted",
@@ -536,7 +497,7 @@
     "label": "Message to {name}",
     "placeholder": "Write a message",
     "send": "Send",
-    "verify": "Verify to send messages. It takes a short selfie, and keeps fake profiles out.",
+    "verify": "Your selfie has to be approved before you can send messages.",
     "verifyAction": "Verify now",
     "closedTitle": "This chat is closed",
     "closedBody": "One of you ended the match, or the account is no longer available.",
@@ -598,7 +559,9 @@
     "premiumTitle": "Nginyo",
     "premiumBody": "Your payment went through",
     "reminderTitle": "Nginyo",
-    "reminderBody": "Your plan ends soon"
+    "reminderBody": "Your plan ends soon",
+    "selfieTitle": "Nginyo",
+    "selfieBody": "There's news about your account"
   },
   "BlockedPeople": {
     "title": "Blocked people",
@@ -659,7 +622,7 @@
     "perDay": "KES {perDay} a day",
     "bestRate": "Best rate",
     "phone": "M-Pesa number to pay from",
-    "phoneHint": "It can be a different number from the one you log in with.",
+    "phoneHint": "We'll send the M-Pesa request to this number.",
     "pay": "Pay with M-Pesa",
     "noRenewal": "One payment. It never renews on its own.",
     "errors": {
@@ -668,7 +631,8 @@
       "unavailable": "Payments aren't available right now. Please try again later.",
       "tooMany": "Too many payment requests. Try again in an hour.",
       "waiting": "A payment request is already on your phone. Finish it, or wait 2 minutes and try again.",
-      "changed": "The price of this plan has just changed. Reload the page to see the new price."
+      "changed": "The price of this plan has just changed. Reload the page to see the new price.",
+      "notApproved": "You can get Premium once our team has approved your selfie."
     }
   },
   "Payment": {
@@ -696,10 +660,6 @@
       "unknown": "M-Pesa didn't complete it. If you cancelled, you haven't been charged."
     }
   },
-  "PremiumSms": {
-    "receipt": "Nginyo: we received KES {amount}, M-Pesa code {receipt}. Your Premium runs until {date}.",
-    "reminder": "Nginyo: your Premium ends on {date}. Renew with M-Pesa: {link}"
-  },
   "Notices": {
     "dismiss": "OK, I understand",
     "rules": "Read the community rules",
@@ -718,8 +678,13 @@
     "report_reviewed": "Thank you for telling us. We've looked at it and taken any action needed. Anyone you blocked stays blocked.",
     "scam_matchTitle": "{name} was removed from Nginyo",
     "scam_match": "You matched with {name}, whose account was closed for a scam. Don't send them money or share your details. If you already have, call Safaricom on 100 (prepay) or 200 (postpay), and tell the police.",
-    "selfie_refusedTitle": "Your selfie check didn't pass",
-    "selfie_refused": "We couldn't match your selfie to your main photo. Use a clear, recent photo of your face and try again from your profile."
+    "selfie_refusedTitle": "Your selfie wasn't approved",
+    "selfie_refused": "We couldn't match your selfie to your photos. Use clear, recent photos of your face and try again.",
+    "selfie_approvedTitle": "You're approved",
+    "selfie_approved": "Members can see you now. We've deleted your selfie. Have fun, and take care when you meet.",
+    "premium_endingTitle": "Your Premium ends soon",
+    "premium_ending": "It never renews on its own. If you renew early, the new time is added to the end.",
+    "renew": "See Premium"
   },
   "Admin": {
     "brand": "Nginyo staff",
@@ -809,7 +774,7 @@
         "warn": "The member sees a warning next time they open Nginyo.",
         "suspend": "The member can't use Nginyo for 7 days.",
         "minor": "The member can't use Nginyo until the owner has decided.",
-        "ban": "The account closes for good, and this phone number can't join again.",
+        "ban": "The account closes for good, and this Google account can't join again.",
         "lift": "The member can use Nginyo again straight away."
       },
       "categories": {
@@ -855,28 +820,36 @@
     },
     "selfies": {
       "title": "Selfie checks",
-      "intro": "Smile ID wasn't sure about these. Nginyo keeps no selfies, so look the job up in the Smile ID portal and compare it with the member's photos.",
+      "intro": "Nobody meets anybody until you approve them here. The selfie is deleted as soon as you decide.",
       "empty": "No selfie checks are waiting.",
-      "job": "Smile ID job: {id}",
-      "reason": "Their answer: {reason}",
-      "question": "Is it the same person, and clearly an adult?",
-      "pass": "Yes, verify",
-      "refuse": "No, refuse",
-      "submit": "Save decision",
-      "decideOn": "Decide on the selfie from {name}"
+      "look": {
+        "same": "Is it the same person in the selfie and in all their photos?",
+        "pose": "Does the second picture show the hand sign we asked for, taken live and not from a screen or a print?",
+        "adult": "Do they look 18 or over? If you doubt it, don't approve: open their record and suspend them as a possible minor."
+      },
+      "age": "Says they are {age}.",
+      "pose": "We asked for {pose}.",
+      "selfies": "Selfie",
+      "photos": "Their photos",
+      "selfieAlt": "Selfie of {name}",
+      "photoAlt": "Photo of {name}",
+      "approve": "Approve member",
+      "approveFor": "Approve {name}",
+      "refuse": "Refuse selfie",
+      "refuseFor": "Refuse the selfie from {name}"
     },
     "members": {
       "title": "Members",
       "search": "Find a member",
-      "searchHint": "Whole phone number, member ID, or the start of a first name.",
+      "searchHint": "Whole email address, member ID, or the start of a first name.",
       "submit": "Search",
       "empty": "No member found.",
       "results": "Members found",
       "name": "Name",
       "status": "Status",
-      "phone": "Phone",
       "town": "Area",
-      "joined": "Joined"
+      "joined": "Joined",
+      "email": "Email"
     },
     "member": {
       "titleAge": "{name}, {age}",
@@ -888,7 +861,6 @@
       "yes": "Yes",
       "no": "No",
       "none": "None",
-      "phone": "Phone",
       "gender": "Gender",
       "lookingFor": "Looking for",
       "town": "Area",
@@ -921,7 +893,7 @@
       "selfies": "Selfie checks",
       "noSelfies": "No selfie checks.",
       "selfie": {
-        "submitted": "Waiting for Smile ID",
+        "submitted": "Waiting",
         "passed": "Passed",
         "review": "Waiting for staff",
         "refused": "Refused",
@@ -936,7 +908,8 @@
       "grant": "{days, plural, one {# day} other {# days}} given by {name} on {date}:",
       "grantSubmit": "Give Premium",
       "grantDays": "Days of Premium to give",
-      "grantHint": "Up to 366. It starts now, or when their current Premium ends."
+      "grantHint": "Up to 366. It starts now, or when their current Premium ends.",
+      "email": "Email"
     },
     "payments": {
       "title": "Payments",
@@ -1004,7 +977,7 @@
     },
     "team": {
       "title": "Team",
-      "intro": "Everyone here logs in with their phone and an authenticator app.",
+      "intro": "Everyone here logs in with Google and an authenticator app.",
       "people": "People",
       "you": "You",
       "reset": "Reset authenticator",
@@ -1012,11 +985,11 @@
       "remove": "Remove",
       "removeFor": "Remove {name}",
       "add": "Add or change someone",
-      "addHint": "They must log in to Nginyo once with their phone number first. Adding someone who is already here changes their name and role.",
+      "addHint": "They must log in to Nginyo once with Google first. Adding someone who is already here changes their name and role.",
       "name": "Name",
-      "phone": "Phone number",
       "role": "Role",
-      "addSubmit": "Save"
+      "addSubmit": "Save",
+      "email": "Their Google email address"
     },
     "log": {
       "title": "Audit log",
@@ -1039,7 +1012,7 @@
         "remove_bio": "Removed the bio",
         "remove_photo": "Removed a photo",
         "approve_photo": "Approved a photo",
-        "verify": "Verified the selfie",
+        "verify": "Approved the member",
         "refuse_selfie": "Refused the selfie",
         "open_record": "Opened a member",
         "grant_premium": "Gave Premium",
@@ -1066,7 +1039,7 @@
       "remove_bio": "Bio removed.",
       "approve_photo": "Photo approved.",
       "remove_photo": "Photo removed.",
-      "verify": "Member verified.",
+      "verify": "Member approved.",
       "refuse_selfie": "Selfie refused.",
       "grant_premium": "Premium given.",
       "refund": "Refund recorded.",
@@ -1093,26 +1066,11 @@
       "category": "Choose what it is about.",
       "receipt": "An M-Pesa code has 10 letters and digits.",
       "provider": "PayHero didn't answer. Try again in a few minutes.",
-      "noLogin": "Nobody has logged in with that number yet.",
+      "noLogin": "Nobody has logged in with that address yet.",
       "failed": "That didn't work. Please try again."
     }
   },
-  "Google": {
-    "continue": "Continue with Google",
-    "or": "or use your phone number",
-    "cancelled": "Google sign-in was cancelled. Try again, or use your phone number.",
-    "failed": "Google sign-in didn't work. Try again, or use your phone number.",
-    "phoneTitle": "Confirm your phone number",
-    "phoneIntro": "We'll send a 6-digit code by SMS. You only do this once; next time, Google logs you in.",
-    "phoneWhy": "One phone number per person keeps out people who were banned and anyone under 18. Other members never see it.",
-    "title": "Google",
-    "hint": "Connect Google to log in without waiting for an SMS. Other members never see your email.",
-    "connect": "Connect Google",
-    "connected": "Connected as {email}. You can log in with Google or with your phone number.",
-    "disconnect": "Disconnect Google",
-    "existing": "This phone number already has an account, so we logged you in to it. Connect Google below to use it next time.",
-    "done": "Google is connected.",
-    "disconnected": "Google is disconnected. Log in with your phone number.",
-    "taken": "That Google account belongs to another Nginyo account. Choose a different one."
+  "CodeInput": {
+    "digit": "Digit {n} of 6"
   }
 }

@@ -14,7 +14,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type Member = {
   id: string;
-  phone: string; // E.164, for the member's own screens only
+  email: string; // for the member's own screens only
   firstName: string | null;
   isVerified: boolean;
   progress: MemberProgress;
@@ -60,7 +60,6 @@ export const getMember = cache(async (): Promise<Member | null> => {
   }
 
   const progress: MemberProgress = {
-    hasPhone: Boolean(user.phone),
     status: profile.data?.status ?? null,
     deleted: Boolean(profile.data?.deleted_at),
     hasDateOfBirth: privateDetails.data !== null,
@@ -68,7 +67,7 @@ export const getMember = cache(async (): Promise<Member | null> => {
   };
   return {
     id: user.id,
-    phone: user.phone ? `+${user.phone.replace(/^\+/, "")}` : "",
+    email: user.email ?? "",
     firstName: profile.data?.first_name ?? null,
     isVerified: profile.data?.is_verified ?? false,
     progress,

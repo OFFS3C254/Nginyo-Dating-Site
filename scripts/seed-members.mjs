@@ -1,9 +1,9 @@
 // Fills the local database with made-up members, so Discover has people in it:
 //   pnpm seed:members              30 members in Nairobi, Mombasa and Kisumu
-//   pnpm seed:members 0700000001   ...who all like that member where they can,
+//   pnpm seed:members you@gmail.com   ...who all like that member where they can,
 //                                  so liking them back shows the match screen
 // Local only: it refuses to touch any other database. Safe to run again; it
-// replaces the members it made before (phone numbers +254 700 000 1xx).
+// replaces the members it made before (made-up-NN@example.com).
 import { randomUUID } from "node:crypto";
 import nextEnv from "@next/env";
 import { createClient } from "@supabase/supabase-js";
@@ -24,7 +24,7 @@ if (
   console.error("Made-up members are for the local database only.");
   process.exit(1);
 }
-const likedNumber = process.argv[2]?.replace(/\D/g, "").replace(/^0/, "254");
+const likedEmail = process.argv[2]?.trim().toLowerCase();
 
 const db = createClient(url, key, { auth: { persistSession: false } });
 const must = ({ data, error }) => {
@@ -38,10 +38,10 @@ async function inBatches(items, run, size = 5) {
   }
 }
 
-const SEEDED = /^2547000001\d\d$/;
+const SEEDED = /^made-up-\d\d@example\.com$/;
 const { users } = must(await db.auth.admin.listUsers({ perPage: 1000 }));
 await inBatches(
-  users.filter((u) => SEEDED.test(u.phone ?? "")),
+  users.filter((u) => SEEDED.test(u.email ?? "")),
   async (user) => {
     const files = must(await db.storage.from("photos").list(user.id));
     if (files.length) {
@@ -111,8 +111,13 @@ const ids = [];
 await inBatches(
   members.map((m, n) => ({ ...m, n })),
   async ({ name, gender, described, showMe, n }) => {
-    const phone = `2547000001${String(n).padStart(2, "0")}`;
-    const { user } = must(await db.auth.admin.createUser({ phone, phone_confirm: true }));
+    const { user } = must(
+      await db.auth.admin.createUser({
+        email: `made-up-${String(n).padStart(2, "0")}@example.com`,
+        email_confirm: true,
+        app_metadata: { provider: "google", providers: ["google"] },
+      }),
+    );
     const [town, county] = AREAS[n % AREAS.length];
     const year = new Date().getFullYear() - 21 - ((n * 7) % 24);
     must(
@@ -143,7 +148,7 @@ await inBatches(
         .from("profiles")
         .update({
           bio: BIOS[n % BIOS.length],
-          is_verified: n % 3 !== 0,
+          is_verified: true, // staff approved, or nobody would see them
           last_active_at: new Date(Date.now() - (n % 12) * 86_400_000).toISOString(),
         })
         .eq("id", user.id),
@@ -153,10 +158,10 @@ await inBatches(
 );
 console.log(`Added ${ids.length} made-up members.`);
 
-if (likedNumber) {
-  const target = users.find((u) => u.phone === likedNumber);
+if (likedEmail) {
+  const target = users.find((u) => u.email === likedEmail);
   if (!target) {
-    console.error("No member has that number yet. Sign up with it first, then run this again.");
+    console.error("No member has that address yet. Sign up with it first, then run this again.");
     process.exit(1);
   }
   let likes = 0;

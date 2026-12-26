@@ -1,18 +1,25 @@
-import { createHmac } from "node:crypto";
 import { loadEnvConfig } from "@next/env";
-import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import sharp from "sharp";
 
+import { keyedHash } from "../../lib/hash";
+
 loadEnvConfig(process.cwd());
 
-/** Local test numbers with the fixed code 123456 (supabase/config.jsonc). */
-export const TEST_CODE = "123456";
-export const testNumber = (n: number) => `0700${String(n).padStart(6, "0")}`;
-/** 1 to 37 can log in (31 to 33 are for staff, 34 to 37 for Google); 200 to 299 are for members who only need to exist (220 on: the like limit; 280 on: staff tests). */
-const e164 = (n: number) => `+254700${String(n).padStart(6, "0")}`;
+/**
+ * Made-up people by number. 1 to 37 log in (31 to 33 are staff); 200 to 299
+ * only need to exist (220 on: the like limit; 280 on: staff tests).
+ */
+export const testEmail = (n: number) => `e2e-${n}@example.com`;
+/** What the Auth server records for someone who came from Google. */
+const FROM_GOOGLE = {
+  email_confirm: true,
+  app_metadata: { provider: "google", providers: ["google"] },
+};
+export const emailHash = (n: number) =>
+  keyedHash(`email:${testEmail(n)}`, process.env.HASH_SECRET!);
 
 export function admin() {
   return createClient(
@@ -22,29 +29,45 @@ export function admin() {
   );
 }
 
-/** Deletes the test logins, their photos and any under-18 block on the numbers. */
-export async function resetTestNumbers(numbers: number[]) {
+/** Makes a login, as Google would. */
+export async function createLogin(n: number) {
+  const { data, error } = await admin().auth.admin.createUser({
+    email: testEmail(n),
+    ...FROM_GOOGLE,
+  });
+  if (error) throw error;
+  return data.user.id;
+}
+
+/** Deletes the test logins, their images and any block on them. */
+export async function resetTestLogins(numbers: number[]) {
   const db = admin();
   const { data, error } = await db.auth.admin.listUsers({ perPage: 1000 });
   if (error) throw error;
-  const phones = new Set(numbers.map((n) => e164(n).slice(1)));
+  const emails = new Set(numbers.map(testEmail));
   for (const user of data.users) {
-    if (!user.phone || !phones.has(user.phone)) continue;
+    if (!user.email || !emails.has(user.email)) continue;
     const { data: files } = await db.storage.from("photos").list(user.id);
     if (files?.length) {
       await db.storage.from("photos").remove(files.map((f) => `${user.id}/${f.name}`));
     }
+    const { data: checks } = await db.from("verifications").select("job_id").eq("user_id", user.id);
+    if (checks?.length) {
+      await db.storage
+        .from("selfies")
+        .remove(
+          checks.flatMap((c) => ["face", "pose"].map((f) => `${user.id}/${c.job_id}/${f}.jpg`)),
+        );
+    }
     await db.auth.admin.deleteUser(user.id);
   }
-  const hashes = numbers.map((n) =>
-    createHmac("sha256", process.env.PHONE_HASH_SECRET!).update(e164(n)).digest("hex"),
-  );
+  const hashes = numbers.map(emailHash);
   // In parts: the list goes in the URL, which has a length limit
   for (let i = 0; i < hashes.length; i += 50) {
     const { error: blockError } = await db
       .from("signup_blocks")
       .delete()
-      .in("phone_hash", hashes.slice(i, i + 50));
+      .in("login_hash", hashes.slice(i, i + 50));
     if (blockError) throw blockError;
   }
 }
@@ -52,7 +75,7 @@ export async function resetTestNumbers(numbers: number[]) {
 export async function profileFor(n: number) {
   const db = admin();
   const { data } = await db.auth.admin.listUsers({ perPage: 1000 });
-  const user = data.users.find((u) => u.phone === e164(n).slice(1));
+  const user = data.users.find((u) => u.email === testEmail(n));
   if (!user) return null;
   const { data: profile } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
   return profile;
@@ -71,67 +94,32 @@ export async function photo(kind: "approved" | "explicit" | "pending") {
   return { name: `${kind}.jpg`, mimeType: "image/jpeg", buffer };
 }
 
-export async function signIn(page: Page, n: number) {
-  await page.goto("/signup");
-  await page.getByLabel("Phone number").fill(testNumber(n));
-  const send = page.getByRole("button", { name: "Send code" });
-  await expect(send).toBeEnabled({ timeout: 20_000 }); // bot check finished
-  await send.click();
-  await expect(page).toHaveURL(/\/signup\/verify$/);
-  // Part-typed first, then the whole code arrives (as SMS autofill does).
-  await page.getByLabel("Digit 1 of 6").fill("1");
-  await page.getByLabel("Digit 1 of 6").fill(TEST_CODE);
-  await page.getByRole("button", { name: "Continue" }).click();
-  // Logged in once the code screen is left behind
-  await page.waitForURL((url) => !url.pathname.startsWith("/signup"));
-}
-
 /**
- * Stand-in for coming back from Google: a login with an email and no phone
- * number. Google's own login page can't be used in automated tests.
+ * Stands in for coming back from Google, whose own login page can't be used
+ * in automated tests. Makes the login if there isn't one yet.
  */
-export async function arriveFromGoogle(page: Page, email: string) {
+export async function signIn(page: Page, n: number, waitUntil: "load" | "commit" = "load") {
   const db = admin();
-  const { data: users } = await db.auth.admin.listUsers({ perPage: 1000 });
-  const old = users.users.find((u) => u.email === email);
-  if (old) await db.auth.admin.deleteUser(old.id);
-  const { data, error } = await db.auth.admin.createUser({ email, email_confirm: true });
-  if (error) throw error;
-  const link = await db.auth.admin.generateLink({ type: "magiclink", email });
+  const made = await db.auth.admin.createUser({ email: testEmail(n), ...FROM_GOOGLE });
+  if (made.error && made.error.code !== "email_exists") throw made.error;
+  const link = await db.auth.admin.generateLink({ type: "magiclink", email: testEmail(n) });
   if (link.error) throw link.error;
-
-  const jar = new Map<string, string>();
-  const browser = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-        setAll: (all) => all.forEach(({ name, value }) => jar.set(name, value)),
-      },
-    },
-  );
-  const login = await browser.auth.verifyOtp({
-    token_hash: link.data.properties.hashed_token,
-    type: "magiclink",
-  });
-  if (login.error) throw login.error;
-  await expect.poll(() => jar.size).toBeGreaterThan(0);
-  await page
-    .context()
-    .addCookies(
-      [...jar]
-        .filter(([, value]) => value)
-        .map(([name, value]) => ({ name, value, url: "http://localhost:3000" })),
-    );
-  return data.user.id;
+  await page.goto(`/auth/test?token=${link.data.properties.hashed_token}`, { waitUntil });
 }
 
 export async function expectNoA11yViolations(page: Page) {
   await expect(page).toHaveTitle(/Nginyo/); // arrives just after a navigation
+  // Colours halfway through a fade would be measured as poor contrast
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished),
+    ),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .exclude("iframe") // Cloudflare's bot check
     .analyze();
   expect(
     results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
@@ -162,6 +150,7 @@ export async function seedLiveMember(
     gender = "woman",
     showMe = ["man"],
     age,
+    approved = true,
   }: {
     firstName?: string;
     town?: string;
@@ -170,15 +159,12 @@ export async function seedLiveMember(
     showMe?: string[];
     /** Also the only age they want to meet, so parallel tests never meet each other. */
     age?: number;
+    /** Whether staff have approved their selfie. */
+    approved?: boolean;
   } = {},
 ) {
   const db = admin();
-  const { data: created, error } = await db.auth.admin.createUser({
-    phone: e164(n).slice(1),
-    phone_confirm: true,
-  });
-  if (error) throw error;
-  const id = created.user.id;
+  const id = await createLogin(n);
   const { data: townRow } = await db.from("towns").select("id").eq("name", town).limit(1).single();
   const check = (r: { error: unknown }) => {
     if (r.error) throw r.error;
@@ -216,6 +202,7 @@ export async function seedLiveMember(
     check(await db.rpc("add_photo", { p_user_id: id, p_photo_id: photoId, p_status: "approved" }));
   }
   check(await db.rpc("finish_onboarding", { p_user_id: id, p_rules_version: "test" }));
+  if (approved) check(await db.from("profiles").update({ is_verified: true }).eq("id", id));
   if (age) {
     check(
       await db.rpc("save_filters", {

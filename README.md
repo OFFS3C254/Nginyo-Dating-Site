@@ -27,24 +27,20 @@ pnpm env:local                      # adds the local Supabase URL and keys
 pnpm dev                            # http://localhost:3000
 ```
 
-`pnpm env:local` only fills blanks and never prints a value. It also copies the SMS settings to
-`supabase/functions/.env` for the send-sms function. Add your own keys to `.env.local` (Africa's
-Talking, Sightengine and so on), run `pnpm env:local` again, then restart Supabase. Never commit
-`.env.local`, and never paste real keys into chats or issues.
+`pnpm env:local` only fills blanks and never prints a value. Add your own
+keys to `.env.local` (Google, Sightengine and so on), run `pnpm env:local` again, then restart
+Supabase. Never commit `.env.local`, and never paste real keys into chats or issues.
 
-Without outside accounts everything still works locally: the fixed test numbers below need no SMS,
-Turnstile uses Cloudflare's always-pass test keys, and photos are checked by a stand-in (see below).
+Without outside accounts almost everything still works locally: test logins need no Google keys, and
+photos and payments use stand-ins (see below).
 
 ## Test accounts
 
-Sign up at `/signup` with a local test number: **0700 000 001** to **0700 000 037**, code
-**123456**. No SMS is sent to these, and they skip Nginyo's own rate limits in development only. The
-browser tests reset them before each run. Supabase still allows one code per number every 30 seconds.
+`pnpm login:test 1` prints a link that logs you in as made-up person 1, without Google, while
+`pnpm dev` is running. Use other numbers for more people, each in their own browser or private
+window. It works only with the local database, and the page behind it doesn't exist in production.
 
-Any other number gets a real SMS through the Africa's Talking sandbox once `AT_USERNAME=sandbox` and
-`AT_API_KEY` are set; the code shows in their phone simulator.
-
-**Continue with Google:** the button shows once `GOOGLE_CLIENT_ID` is set.
+**Google login:** the only way in for real members. The button shows once `GOOGLE_CLIENT_ID` is set.
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project. Under Google
    Auth Platform, fill in the branding, choose "External", and add your own Gmail as a test user.
@@ -54,36 +50,31 @@ Any other number gets a real SMS through the Africa's Talking sandbox once `AT_U
 4. Run `pnpm env:local`, then `pnpm supabase stop` and `pnpm supabase start`, and restart
    `pnpm dev`. Open the site as `http://localhost:3000`, not 127.0.0.1.
 
-Someone new from Google confirms a test number once. Automated tests never contact Google.
+Automated tests never contact Google.
 
 **Photos without Sightengine:** in development a stand-in checks photos by their main colour: mostly
 red is refused as explicit, mostly blue is refused as having no face, mostly green waits for a
 moderator, anything else is approved. With `SIGHTENGINE_API_USER` and `SIGHTENGINE_API_SECRET` set,
 the real check runs. In production without them, every photo waits for a moderator.
 
-**Selfie checks without Smile ID:** in development a stand-in uses a plain camera and decides by test
-number: **0700 000 005** is refused, **006** goes to a moderator, **007** fails with an error, and
-any other number passes. With `SMILEID_PARTNER_ID` and `SMILEID_API_KEY` set, Smile ID's own camera
-and the real check run. Its sandbox only accepts its test identities (for example first name
-"Amina Fatou", surname "Clearwater"). In production without keys the selfie screen says checks
-aren't available.
+**Selfie checks** are done by staff at `/admin/selfies`. Until you approve a member there, they see
+nobody and nobody sees them. The pictures are deleted as soon as you decide.
 
 **Erasing deleted accounts** runs daily in production (Vercel Cron). Locally, call it yourself:
 `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/erase-accounts`.
 
 **People in Discover:** `pnpm seed:members` adds 30 made-up members with drawn photos to the local
-database (phone numbers +254 700 000 1xx, no login). To see a match, sign up with a test number, then
-run `pnpm seed:members 0700000001` with that number: everyone who fits likes you, so liking them back
+database (all approved, no login). To see a match, sign up,
+then run `pnpm seed:members test-1@example.com` with your address: everyone who fits likes you, so liking them back
 is a match. It refuses any database that isn't on this computer.
 
 **Rate limits** use Upstash Redis when it is set up, or memory in development. Under `pnpm start`
 (production mode) without Upstash, sign-up and uploads are refused on purpose.
 
 **Staff dashboard:** make yourself the first owner with
-`pnpm staff:owner 0712345678 "Full Name"`, using a number that can log in here (a test number works
-locally). Log in at `/signup`, open `/admin` and set up an authenticator app. Then add others at
-`/admin/team`, after each has logged in once. The browser tests use 031 to 033 for staff and reset
-them, so pick another number for yourself. What moderators should do is in `docs/moderation.md`.
+`pnpm staff:owner name@gmail.com "Full Name"`, after logging in once with that address (for a test
+login, `test-1@example.com`). Then open `/admin` and set up an authenticator app. Add others at
+`/admin/team`, after each has logged in once. What moderators should do is in `docs/moderation.md`.
 
 ## Scripts
 
@@ -99,7 +90,8 @@ them, so pick another number for yourself. What moderators should do is in `docs
 | `pnpm format`                        | Prettier                                                             |
 | `pnpm env:local`                     | Fills in `.env.local` with local secrets and Supabase keys           |
 | `pnpm seed:members`                  | Adds made-up members to the local database                           |
-| `pnpm staff:owner <phone> <name>`    | Makes the first owner of the staff dashboard (once per environment)  |
+| `pnpm staff:owner <email> <name>`    | Makes the first owner of the staff dashboard (once per environment)  |
+| `pnpm login:test <n>`                | Prints a link that logs in made-up person n, locally only            |
 | `pnpm db:types`                      | Regenerates `lib/supabase/database.types.ts` from the local database |
 | `pnpm supabase start`                | Starts local Supabase in Docker                                      |
 | `pnpm supabase stop`                 | Stops it                                                             |
@@ -123,7 +115,8 @@ For a real KES 1 payment:
 3. At `/admin/plans`, set the price of one plan to 1, then restart `pnpm dev` and pay at `/premium`.
 4. Pay once and cancel once: only the paid one may start Premium. Put the price back.
 
-The hourly job (`/api/cron/premium`) checks payments whose callback never came and sends reminders.
+The hourly job (`/api/cron/premium`) checks payments whose callback never came, sends
+reminders and deletes decided selfies.
 Locally, call it with `Authorization: Bearer <CRON_SECRET>`. Hourly jobs need a paid Vercel plan.
 
 ## Project rules

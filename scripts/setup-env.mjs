@@ -2,7 +2,6 @@
 // Safe to run again: it only fills blanks, and never prints a value.
 //   1st run, before `pnpm supabase start`: creates .env.local and makes secrets
 //   2nd run, after it: adds the local Supabase URL and keys
-// It also copies the SMS settings to supabase/functions/.env.
 import { execSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,8 +22,7 @@ function fill(key, value) {
   filled.push(key);
 }
 
-fill("SEND_SMS_HOOK_SECRET", `v1,whsec_${randomBytes(32).toString("base64")}`);
-fill("PHONE_HASH_SECRET", randomBytes(32).toString("hex"));
+fill("HASH_SECRET", randomBytes(32).toString("hex"));
 fill("CRON_SECRET", randomBytes(32).toString("hex"));
 // Push notifications: the two keys belong together
 if (!get("VAPID_PUBLIC_KEY") && !get("VAPID_PRIVATE_KEY")) {
@@ -33,9 +31,6 @@ if (!get("VAPID_PUBLIC_KEY") && !get("VAPID_PRIVATE_KEY")) {
   fill("VAPID_PRIVATE_KEY", keys.privateKey);
 }
 fill("NEXT_PUBLIC_SITE_URL", "http://localhost:3000");
-// Cloudflare's public "always passes" test keys
-fill("TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
-fill("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA");
 
 // Local Supabase reads the Google keys under its own names, and won't start
 // without a value. These two follow GOOGLE_CLIENT_*, so they are always set.
@@ -60,12 +55,6 @@ try {
 }
 
 writeFileSync(FILE, text);
-writeFileSync(
-  "supabase/functions/.env",
-  ["SEND_SMS_HOOK_SECRET", "AT_USERNAME", "AT_API_KEY", "AT_SENDER_ID"]
-    .map((key) => `${key}=${get(key)}\n`)
-    .join(""),
-);
 
 console.log(filled.length ? `Filled in: ${filled.join(", ")}` : "Nothing to fill in.");
 if (!get("SUPABASE_SERVICE_ROLE_KEY")) {

@@ -1,13 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import {
-  birthDate,
-  expectNoA11yViolations,
-  photo,
-  profileFor,
-  signIn,
-  testNumber,
-} from "./support";
+import { birthDate, expectNoA11yViolations, photo, profileFor, signIn } from "./support";
 
 async function fillBasics(page: Page, dob: { day: string; month: string; year: string }) {
   await page.getByLabel("First name").fill("Wanjiru");
@@ -23,7 +16,7 @@ async function fillBasics(page: Page, dob: { day: string; month: string; year: s
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-test("an adult gets from phone number to Discover", async ({ page }) => {
+test("an adult gets from Google to Discover", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/signup");
   await expectNoA11yViolations(page);
@@ -64,15 +57,12 @@ test("an adult gets from phone number to Discover", async ({ page }) => {
 
   // Next comes the selfie check, which can wait.
   await expect(page).toHaveURL(/\/verify$/);
-  await expect(page.getByRole("heading", { name: "Verify your selfie" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Take your selfie" })).toBeVisible();
   await page.getByRole("link", { name: "Not now" }).click();
   await expect(page).toHaveURL(/\/discover$/);
-  // Empty, or the first card if the local database has seeded members
-  await expect(
-    page
-      .getByRole("heading", { name: "No one new nearby right now" })
-      .or(page.getByRole("button", { name: /^Like / })),
-  ).toBeVisible();
+  // Nobody to see until staff approve them
+  await expect(page.getByRole("heading", { name: "One step left: your selfie" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Like / })).toHaveCount(0);
   await expectNoA11yViolations(page);
 
   const profile = await profileFor(1);
@@ -86,8 +76,6 @@ test("an adult gets from phone number to Discover", async ({ page }) => {
   await expect(page).toHaveURL("/");
   await page.goto("/discover");
   await expect(page).toHaveURL(/\/signup$/);
-  // Supabase sends one code per number every 30 seconds.
-  await page.waitForTimeout(31_000);
   await signIn(page, 1);
   await expect(page).toHaveURL(/\/discover$/);
 });
@@ -104,7 +92,7 @@ test("an under-18 date of birth is blocked and leaves no account", async ({ page
   await expectNoA11yViolations(page);
   expect(await profileFor(2)).toBeNull();
 
-  // The same number can't start again until the person turns 18.
+  // The same Google account can't start again until the person turns 18.
   await signIn(page, 2);
   await expect(page).toHaveURL(/\/blocked\?reason=age$/);
   expect(await profileFor(2)).toBeNull();
@@ -117,42 +105,52 @@ test("someone who turns 18 today can join", async ({ page }) => {
   await expect(page).toHaveURL(/\/onboarding\/photos$/);
 });
 
-test("a wrong code is refused with a written reason", async ({ page }) => {
-  await page.goto("/signup");
-  await page.getByLabel("Phone number").fill(testNumber(24));
-  await expect(page.getByRole("button", { name: "Send code" })).toBeEnabled({ timeout: 20_000 });
-  await page.getByRole("button", { name: "Send code" }).click();
-  await page.getByLabel("Digit 1 of 6").fill("000000");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(
-    page.getByText("That code didn't match. Check the SMS and try again."),
-  ).toBeVisible();
-  await expect(page.getByLabel("Digit 1 of 6")).toHaveAttribute("aria-invalid", "true");
-  await expectNoA11yViolations(page);
-});
-
-test("a number that isn't Kenyan is refused before any SMS", async ({ page }) => {
-  await page.goto("/signup");
-  await page.getByLabel("Phone number").fill("0212345678");
-  await expect(page.getByRole("button", { name: "Send code" })).toBeEnabled({ timeout: 20_000 });
-  await page.getByRole("button", { name: "Send code" }).click();
-  await expect(page.getByText("Enter a Kenyan mobile number, like 0712 345 678.")).toBeVisible();
-  await expect(page.getByLabel("Phone number")).toHaveValue("0212345678");
-});
-
-test("a number typed while the page is still loading is kept", async ({ page }) => {
-  // Holds every script back, as on a slow connection
+test("answers given while the page is still loading are kept", async ({ page }) => {
+  // A slow phone: the page shows, its scripts arrive later
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
-  await page.route("**/_next/static/**/*.js*", async (route) => {
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
     await held;
     await route.continue();
   });
-  await page.goto("/signup", { waitUntil: "commit" });
-  await page.getByLabel("Phone number").fill("712 345 678");
+  await signIn(page, 6, "commit");
+  await page.getByLabel("First name").fill("Wanjiru");
+  await page.getByLabel("County").selectOption({ label: "Nairobi" });
+  await page.getByText("Let me describe it").click();
+  const submit = page.getByRole("button", { name: "Continue" });
+  await expect(submit).toBeDisabled(); // or the browser would put the answers in the address
   release();
-  await expect(page.getByRole("button", { name: "Send code" })).toBeEnabled({ timeout: 20_000 });
-  await expect(page.getByLabel("Phone number")).toHaveValue("712 345 678");
+  await expect(submit).toBeEnabled();
+  await expect(page.getByLabel("First name")).toHaveValue("Wanjiru");
+  await expect(page.getByLabel("Describe your gender")).toBeVisible();
+  await page.getByLabel("Area").selectOption({ label: "Westlands" });
+});
+
+test("the button goes to Google, and coming back without a login is explained", async ({
+  page,
+}) => {
+  // Nothing reaches Google: caught at our own auth server, or just before Google
+  let asked: URL | undefined;
+  await page.route(/\/auth\/v1\/authorize|^https:\/\/accounts\.google\.com/, async (route) => {
+    asked = new URL(route.request().url());
+    await route.fulfill({ contentType: "text/html", body: "<title>Google</title>" });
+  });
+  await page.goto("/signup");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page).toHaveTitle("Google");
+  expect(asked!.searchParams.get("provider")).toBe("google");
+  expect(asked!.searchParams.get("redirect_to")).toMatch(/\/auth\/callback$/);
+  expect(asked!.searchParams.get("code_challenge")).toBeTruthy();
+
+  await page.goto("/auth/callback?error=access_denied");
+  await expect(page).toHaveURL(/\/signup\?google=cancelled$/);
+  await expect(page.getByText("Google sign-in was cancelled.")).toBeVisible();
+  await expectNoA11yViolations(page);
+  // A code from somebody else's browser logs nobody in
+  await page.goto("/auth/callback?code=00000000-0000-0000-0000-000000000000");
+  await expect(page).toHaveURL(/\/signup\?google=failed$/);
+  await page.goto("/auth/test?token=made-up");
+  await expect(page).toHaveURL(/\/signup\?google=failed$/);
 });
 
 test("member pages need a login", async ({ page }) => {

@@ -5,7 +5,6 @@ import { basicsSchema } from "@/lib/validation/onboarding";
 
 describe("nextPath (saved progress)", () => {
   const base = {
-    hasPhone: true,
     status: "onboarding" as const,
     deleted: false,
     hasDateOfBirth: true,
@@ -15,22 +14,12 @@ describe("nextPath (saved progress)", () => {
   it("starts with the basics", () => {
     expect(
       nextPath({
-        hasPhone: true,
         status: null,
         deleted: false,
         hasDateOfBirth: false,
         usablePhotos: 0,
       }),
     ).toBe("/onboarding/basics");
-  });
-
-  it("asks for a phone number first, whatever else is saved", () => {
-    expect(nextPath({ ...base, hasPhone: false, status: null })).toBe("/signup/phone");
-    expect(nextPath({ ...base, hasPhone: false, status: "active" })).toBe("/signup/phone");
-    expect(nextPath({ ...base, hasPhone: false, status: "banned" })).toBe("/blocked");
-    for (const page of ["/onboarding/basics", "/onboarding/rules", "/discover"] as const) {
-      expect(canOpen("/signup/phone", page)).toBe(false);
-    }
   });
 
   it("needs 2 photos before the rules", () => {

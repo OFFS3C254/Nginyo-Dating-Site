@@ -1,46 +1,37 @@
 "use client";
 
-import { useActionState, useRef, useState, startTransition } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { FieldError, FormAlert } from "@/components/nginyo/form";
 import { Button } from "@/components/ui/button";
-import { FieldError, FieldHint, FormAlert, inputClass } from "@/components/nginyo/form";
+import type { Pose } from "@/lib/verification/pose";
 import { submitSelfie, type SelfieResult } from "./actions";
-import { SimpleCamera } from "./simple-camera";
-import { SmileCamera } from "./smile-camera";
+import { SelfieCamera } from "./selfie-camera";
 
-export type Capture = { selfie: string; liveness: string[] };
+export type Capture = { face: string; pose: string };
 
-export function SelfieForm({ camera }: { camera: "smileid" | "simple" }) {
+export function SelfieForm({ pose }: { pose: Pose }) {
   const t = useTranslations("Selfie");
   const formRef = useRef<HTMLFormElement>(null);
   const [state, action, pending] = useActionState<SelfieResult, FormData>(submitSelfie, {});
   const [cameraOpen, setCameraOpen] = useState(false);
-  const [localError, setLocalError] = useState<SelfieResult | null>(null);
-
-  const shown = localError ?? state;
-  const lastNameError = shown.field === "lastName" ? shown.error : undefined;
-  const consentError = shown.field === "consent" ? shown.error : undefined;
-  const formError = shown.field ? undefined : shown.error;
+  const [missingConsent, setMissingConsent] = useState(false);
+  const consentError =
+    missingConsent || state.field === "consent" ? t("errors.consent") : undefined;
 
   function openCamera() {
-    const form = new FormData(formRef.current!);
-    if (String(form.get("lastName") ?? "").trim().length < 2) {
-      setLocalError({ field: "lastName", error: t("errors.lastName") });
-    } else if (form.get("consent") !== "on") {
-      setLocalError({ field: "consent", error: t("errors.consent") });
-    } else {
-      setLocalError(null);
-      setCameraOpen(true);
-    }
+    const agreed = new FormData(formRef.current!).get("consent") === "on";
+    setMissingConsent(!agreed);
+    setCameraOpen(agreed);
   }
 
   function send(capture: Capture) {
     setCameraOpen(false);
     const form = new FormData(formRef.current!);
-    form.set("selfie", capture.selfie);
-    for (const frame of capture.liveness) form.append("liveness", frame);
+    form.set("face", capture.face);
+    form.set("pose", capture.pose);
     startTransition(() => action(form));
   }
 
@@ -51,23 +42,7 @@ export function SelfieForm({ camera }: { camera: "smileid" | "simple" }) {
       onSubmit={(e) => e.preventDefault()}
       className="flex flex-col gap-6"
     >
-      <FormAlert>{formError}</FormAlert>
-
-      <div className="flex flex-col gap-2">
-        <label htmlFor="lastName" className="font-semibold">
-          {t("lastName")}
-        </label>
-        <input
-          id="lastName"
-          name="lastName"
-          autoComplete="family-name"
-          className={inputClass}
-          aria-invalid={lastNameError ? true : undefined}
-          aria-describedby={lastNameError ? "lastName-hint lastName-error" : "lastName-hint"}
-        />
-        <FieldHint id="lastName-hint">{t("lastNameHint")}</FieldHint>
-        <FieldError id="lastName-error">{lastNameError}</FieldError>
-      </div>
+      <FormAlert>{state.field ? undefined : state.error}</FormAlert>
 
       <div className="flex flex-col gap-2">
         <label className="flex cursor-pointer items-start gap-3">
@@ -86,11 +61,7 @@ export function SelfieForm({ camera }: { camera: "smileid" | "simple" }) {
       <p className="text-small text-ink-muted">{t("tips")}</p>
 
       {cameraOpen ? (
-        camera === "smileid" ? (
-          <SmileCamera onCapture={send} onCancel={() => setCameraOpen(false)} />
-        ) : (
-          <SimpleCamera onCapture={send} onCancel={() => setCameraOpen(false)} />
-        )
+        <SelfieCamera pose={pose} onCapture={send} onCancel={() => setCameraOpen(false)} />
       ) : (
         <Button type="button" onClick={openCamera} loading={pending}>
           {pending ? t("sending") : t("start")}

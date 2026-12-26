@@ -41,19 +41,27 @@ export function ProfileChoiceFields({
 
   return (
     <>
-      <ChipGroup id="gender" legend={t("gender")} error={errors.gender}>
-        {GENDERS.map((g) => (
-          <Chip
-            key={g}
-            type="radio"
-            name="gender"
-            value={g}
-            label={t(`genders.${g}`)}
-            defaultChecked={defaults?.gender === g}
-            onChange={(checked) => checked && setGender(g)}
-          />
-        ))}
-      </ChipGroup>
+      <div
+        // Picks up a choice made before the page finished loading
+        ref={(el) => {
+          const chosen = el?.querySelector<HTMLInputElement>("input:checked")?.value;
+          if (chosen && chosen !== gender) setGender(chosen);
+        }}
+      >
+        <ChipGroup id="gender" legend={t("gender")} error={errors.gender}>
+          {GENDERS.map((g) => (
+            <Chip
+              key={g}
+              type="radio"
+              name="gender"
+              value={g}
+              label={t(`genders.${g}`)}
+              defaultChecked={defaults?.gender === g}
+              onChange={(checked) => checked && setGender(g)}
+            />
+          ))}
+        </ChipGroup>
+      </div>
 
       {gender === "self_described" ? (
         <div className="flex flex-col gap-2">
@@ -111,7 +119,10 @@ export function ProfileChoiceFields({
           </label>
           <select
             id="county"
-            value={countyCode}
+            ref={(el) => {
+              if (el && el.value !== countyCode) setCountyCode(el.value);
+            }}
+            defaultValue={countyCode}
             onChange={(e) => setCountyCode(e.currentTarget.value)}
             aria-invalid={errors.town ? true : undefined}
             className={inputClass}

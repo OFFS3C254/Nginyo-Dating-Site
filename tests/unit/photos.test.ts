@@ -1,10 +1,9 @@
 // @vitest-environment node
 import sharp from "sharp";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { DevPhotoChecker, verdictFromSightengine } from "@/lib/moderation/photo-check";
 import { processPhoto } from "@/lib/photos/process";
-import { sendSms } from "../../supabase/functions/_shared/africastalking";
 
 const solid = (r: number, g: number, b: number, width = 800, height = 1000) =>
   sharp({ create: { width, height, channels: 3, background: { r, g, b } } });
@@ -101,32 +100,5 @@ describe("DevPhotoChecker (local stand-in)", () => {
     });
     expect(await checker.check(await webp(20, 230, 20))).toEqual({ status: "pending" });
     expect(await checker.check(await webp(150, 120, 100))).toEqual({ status: "approved" });
-  });
-});
-
-describe("Africa's Talking sendSms", () => {
-  const config = { username: "sandbox", apiKey: "test-key" };
-  const answer = (statusCode: number, status = "Success") =>
-    vi.fn(async () =>
-      Response.json({ SMSMessageData: { Recipients: [{ statusCode, status }] } }),
-    ) as unknown as typeof fetch;
-
-  it("posts to the sandbox for the sandbox user", async () => {
-    const fetchImpl = answer(101);
-    await sendSms(config, "+254712345678", "123456 is your code", fetchImpl);
-    const [url, init] = vi.mocked(fetchImpl).mock.calls[0];
-    expect(url).toBe("https://api.sandbox.africastalking.com/version1/messaging");
-    expect(new URLSearchParams(String(init?.body)).get("to")).toBe("+254712345678");
-  });
-
-  it("throws on a refused message without leaking the number", async () => {
-    const error = await sendSms(
-      config,
-      "+254712345678",
-      "x",
-      answer(403, "InvalidPhoneNumber"),
-    ).catch((e: Error) => e);
-    expect(error).toBeInstanceOf(Error);
-    expect(String(error)).not.toContain("712345678");
   });
 });

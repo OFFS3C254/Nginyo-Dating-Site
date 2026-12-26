@@ -6,8 +6,8 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
  * Daily clean-up: erases accounts deleted 30 days ago, and reports and message
- * copies whose case closed 90 days ago, and Google logins that never confirmed
- * a phone number. Run by Vercel Cron (vercel.json),
+ * copies whose case closed 90 days ago, and logins that never
+ * became a member. Run by Vercel Cron (vercel.json),
  * which sends the CRON_SECRET.
  */
 export async function GET(request: NextRequest) {

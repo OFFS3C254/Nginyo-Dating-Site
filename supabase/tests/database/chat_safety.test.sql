@@ -26,12 +26,14 @@ create function pg_temp.member(p_key text, p_name text, p_gender public.gender, 
 returns void language plpgsql as $$
 declare v_id uuid := pg_temp.uid(p_key);
 begin
-  insert into auth.users (id, phone) values (v_id, '2547000098' || p_key);
+  insert into auth.users (id, email, raw_app_meta_data)
+    values (v_id, 'chat_safety-' || p_key || '@example.com', '{"provider":"google"}');
   perform public.save_basics(v_id, p_name, '1995-03-04', p_gender, null, p_show, '{relationship}',
     (select id from public.towns where name = 'Westlands'), 'v1');
   perform public.add_photo(v_id, gen_random_uuid(), 'approved');
   perform public.add_photo(v_id, gen_random_uuid(), 'approved');
   perform public.finish_onboarding(v_id, 'v1');
+  update public.profiles set is_verified = true where id = v_id;
 end;
 $$;
 create function pg_temp.say(p_from text, p_match uuid, p_body text) returns bigint language sql as $$
@@ -45,6 +47,7 @@ create temp table t as select public.send_like(pg_temp.uid('0b'), pg_temp.uid('0
 grant select on t to authenticated;
 
 -- Sending ----------------------------------------------------------------------
+update public.profiles set is_verified = false where id = pg_temp.uid('0a');
 select throws_ok($$select pg_temp.say('0a', (select match from t), 'Hi')$$,
   'NG020', null, 'an unverified member cannot send');
 update public.profiles set is_verified = true where id in (pg_temp.uid('0a'), pg_temp.uid('0b'), pg_temp.uid('0c'));

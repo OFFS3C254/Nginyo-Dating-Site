@@ -471,14 +471,14 @@ isOneToOne: false
                   ]
                 },"signup_blocks": {
                   Row: {
-                    "blocked_until": string,"created_at": string,"phone_hash": string,"reason": string
+                    "blocked_until": string,"created_at": string,"login_hash": string,"reason": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "blocked_until": string,"created_at"?: string,"phone_hash": string,"reason"?: string
+                    "blocked_until": string,"created_at"?: string,"login_hash": string,"reason"?: string
                   }
                   Update: {
-                    "blocked_until"?: string,"created_at"?: string,"phone_hash"?: string,"reason"?: string
+                    "blocked_until"?: string,"created_at"?: string,"login_hash"?: string,"reason"?: string
                   }
                   Relationships: [
                     
@@ -551,14 +551,14 @@ isOneToOne: false
                   ]
                 },"verifications": {
                   Row: {
-                    "compared_photo_id": string | null,"completed_at": string | null,"created_at": string,"id": string,"job_id": string,"provider": string,"reason": string | null,"status": Database["public"]['Enums']["verification_status"],"user_id": string
+                    "compared_photo_id": string | null,"completed_at": string | null,"created_at": string,"id": string,"images_deleted_at": string | null,"job_id": string,"pose": string | null,"provider": string,"reason": string | null,"status": Database["public"]['Enums']["verification_status"],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "compared_photo_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"id"?: string,"job_id": string,"provider": string,"reason"?: string | null,"status"?: Database["public"]['Enums']["verification_status"],"user_id": string
+                    "compared_photo_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"id"?: string,"images_deleted_at"?: string | null,"job_id": string,"pose"?: string | null,"provider": string,"reason"?: string | null,"status"?: Database["public"]['Enums']["verification_status"],"user_id": string
                   }
                   Update: {
-                    "compared_photo_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"id"?: string,"job_id"?: string,"provider"?: string,"reason"?: string | null,"status"?: Database["public"]['Enums']["verification_status"],"user_id"?: string
+                    "compared_photo_id"?: string | null,"completed_at"?: string | null,"created_at"?: string,"id"?: string,"images_deleted_at"?: string | null,"job_id"?: string,"pose"?: string | null,"provider"?: string,"reason"?: string | null,"status"?: Database["public"]['Enums']["verification_status"],"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -591,7 +591,7 @@ isOneToOne: false
           Functions: {
             "accounts_to_erase":
 { Args: { "p_limit": number }; Returns: {
-              "keep_phone_blocked": boolean,"user_id": string
+              "keep_blocked": boolean,"user_id": string
             }[]
                            },
 "add_photo":
@@ -607,7 +607,7 @@ isOneToOne: false
 { Args: { "p_member_id": string,"p_user_id": string }; Returns: undefined
                            },
 "block_underage_signup":
-{ Args: { "p_date_of_birth": string,"p_phone_hash": string,"p_user_id": string }; Returns: undefined
+{ Args: { "p_date_of_birth": string,"p_login_hashes": (string)[],"p_user_id": string }; Returns: undefined
                            },
 "blocked_between":
 { Args: { "p_a": string,"p_b": string }; Returns: boolean
@@ -662,6 +662,9 @@ isOneToOne: false
               "age": number,"county": string,"distance_km": number,"first_name": string,"id": string,"is_verified": boolean,"photo_paths": (string)[],"town": string
             }[]
                            },
+"email_for":
+{ Args: { "p_email": string,"p_role": Database["public"]['Enums']["staff_role"] }; Returns: string
+                           },
 "finish_onboarding":
 { Args: { "p_rules_version": string,"p_user_id": string }; Returns: undefined
                            },
@@ -683,16 +686,11 @@ isOneToOne: false
 "likes_used_today":
 { Args: { "p_user_id": string }; Returns: number
                            },
-"login_by_phone":
-{ Args: { "p_phone": string }; Returns: string
+"login_by_email":
+{ Args: { "p_email": string }; Returns: string
                            },
-"login_phone":
+"login_email":
 { Args: { "p_user_id": string }; Returns: string
-                           },
-"logins_without_phone":
-{ Args: { "p_limit": number }; Returns: {
-              "user_id": string
-            }[]
                            },
 "mark_chat_read":
 { Args: { "p_match_id": string,"p_user_id": string }; Returns: undefined
@@ -740,9 +738,6 @@ isOneToOne: false
               "age": number,"first_name": string,"is_verified": boolean,"member_id": string,"photo_path": string,"town": string
             }[]
                            },
-"phone_for":
-{ Args: { "p_phone": string,"p_role": Database["public"]['Enums']["staff_role"] }; Returns: string
-                           },
 "purge_closed_cases":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -753,6 +748,9 @@ isOneToOne: false
                            },
 "record_verification_result":
 { Args: { "p_job_id": string,"p_provider": string,"p_reason": string,"p_status": Database["public"]['Enums']["verification_status"] }; Returns: boolean
+                           },
+"remind_premium_ending":
+{ Args: { "p_user_id": string }; Returns: undefined
                            },
 "report_member":
 { Args: { "p_block": boolean,"p_details": string,"p_member_id": string,"p_reason": Database["public"]['Enums']["report_reason"],"p_user_id": string }; Returns: string
@@ -771,6 +769,11 @@ isOneToOne: false
                            },
 "save_push_subscription":
 { Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_id": string }; Returns: undefined
+                           },
+"selfies_to_delete":
+{ Args: { "p_limit": number }; Returns: {
+              "id": string,"job_id": string,"user_id": string
+            }[]
                            },
 "send_like":
 { Args: { "p_from_id": string,"p_to_id": string }; Returns: string
@@ -832,8 +835,8 @@ isOneToOne: false
 { Args: { "p_pass": boolean,"p_reason": string,"p_staff_id": string,"p_verification_id": string }; Returns: undefined
                            },
 "staff_find_members":
-{ Args: { "p_id": string,"p_name": string,"p_phone": string,"p_staff_id": string }; Returns: {
-              "deleted": boolean,"first_name": string,"id": string,"is_verified": boolean,"joined_at": string,"phone": string,"status": Database["public"]['Enums']["member_status"],"town": string
+{ Args: { "p_email": string,"p_id": string,"p_name": string,"p_staff_id": string }; Returns: {
+              "deleted": boolean,"email": string,"first_name": string,"id": string,"is_verified": boolean,"joined_at": string,"status": Database["public"]['Enums']["member_status"],"town": string
             }[]
                            },
 "staff_grant_premium":
@@ -878,6 +881,9 @@ isOneToOne: false
 "start_payment":
 { Args: { "p_phone": string,"p_plan_id": string,"p_provider": string,"p_shown_price": number,"p_user_id": string }; Returns: string
                            },
+"start_staff_check":
+{ Args: { "p_consent_version": string,"p_job_id": string,"p_photo_id": string,"p_pose": string,"p_user_id": string }; Returns: string
+                           },
 "start_verification":
 { Args: { "p_consent_version": string,"p_job_id": string,"p_photo_id": string,"p_provider": string,"p_user_id": string }; Returns: string
                            },
@@ -898,6 +904,11 @@ isOneToOne: false
                            },
 "unmatch":
 { Args: { "p_match_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"unused_logins":
+{ Args: { "p_limit": number }; Returns: {
+              "user_id": string
+            }[]
                            },
 "update_profile":
 { Args: { "p_bio": string,"p_first_name": string,"p_gender": Database["public"]['Enums']["gender"],"p_gender_self_described": string,"p_looking_for": (Database["public"]['Enums']["looking_for"])[],"p_show_me": (Database["public"]['Enums']["gender"])[],"p_town_id": string,"p_user_id": string }; Returns: undefined

@@ -24,7 +24,8 @@ create function pg_temp.member(
 ) returns void language plpgsql as $$
 declare v_id uuid := pg_temp.uid(p_key);
 begin
-  insert into auth.users (id, phone) values (v_id, '2547000099' || p_key);
+  insert into auth.users (id, email, raw_app_meta_data)
+    values (v_id, 'discovery-' || p_key || '@example.com', '{"provider":"google"}');
   perform public.save_basics(v_id, p_name,
     (public.nairobi_today() - make_interval(years => p_age, days => 40))::date, p_gender,
     case when p_gender = 'self_described' then 'Genderfluid' end, p_show, '{relationship}',
@@ -32,6 +33,7 @@ begin
   perform public.add_photo(v_id, gen_random_uuid(), 'approved');
   perform public.add_photo(v_id, gen_random_uuid(), 'pending');
   perform public.finish_onboarding(v_id, 'v1');
+  update public.profiles set is_verified = true where id = v_id;
 end;
 $$;
 create function pg_temp.deck(p_key text) returns text[] language sql as $$
@@ -71,12 +73,17 @@ select is(
   (select distance_km from public.discovery_deck(pg_temp.uid('01'), 20) where first_name = 'Achieng'),
   null, 'a hidden distance is not on the card');
 
+-- Staff approve members by selfie before they meet anyone
+update public.profiles set is_verified = false where id = pg_temp.uid('02');
+select is(pg_temp.deck('01'), array['Achieng'], 'a member waiting for approval is hidden');
+select is(pg_temp.deck('02'), array[]::text[], 'and sees nobody');
+select throws_ok($$select public.send_like(pg_temp.uid('02'), pg_temp.uid('01'))$$, 'NG016', null, 'or likes anybody');
+select throws_ok($$select public.send_like(pg_temp.uid('01'), pg_temp.uid('02'))$$, 'NG016', null, 'or is liked');
+select is_empty($$select 1 from public.member_profile(pg_temp.uid('01'), pg_temp.uid('02'))$$, 'their profile is hidden');
+select is_empty($$select 1 from public.member_profile(pg_temp.uid('02'), pg_temp.uid('01'))$$, 'and other profiles from them');
 update public.profiles set is_verified = true where id = pg_temp.uid('02');
-select is(pg_temp.deck('01'), array['Wanjiru', 'Achieng'], 'verified profiles come first');
 update public.profiles set last_active_at = now() - interval '20 days' where id = pg_temp.uid('03');
-update public.profiles set is_verified = true, last_active_at = now() - interval '20 days'
-  where id = pg_temp.uid('02');
-select is(pg_temp.deck('01'), array['Wanjiru', 'Achieng'], 'activity counts on both sides');
+select is(pg_temp.deck('01'), array['Wanjiru', 'Achieng'], 'recently active members come first');
 
 select public.set_paused(pg_temp.uid('03'), true);
 select is(pg_temp.deck('01'), array['Wanjiru'], 'paused members are hidden');
@@ -96,8 +103,6 @@ select lives_ok($$select public.save_filters(pg_temp.uid('01'), '{woman}', 18, 1
 select is((select count(*)::integer from public.discovery_deck(pg_temp.uid('01'), 20)), 3, 'other counties show');
 select lives_ok($$select public.save_filters(pg_temp.uid('01'), '{woman}', 18, 100, false, 1, false)$$, 'one other county');
 select is(pg_temp.deck('01'), array['Fatuma'], 'a chosen county applies');
-select lives_ok($$select public.save_filters(pg_temp.uid('01'), '{woman}', 18, 100, false, null, true)$$, 'verified only');
-select is(pg_temp.deck('01'), array['Wanjiru'], 'verified only applies');
 select lives_ok($$select public.save_filters(pg_temp.uid('01'), '{woman}', 18, 100, false, null, false)$$, 'back to defaults');
 select lives_ok($$select public.save_filters(pg_temp.uid('02'), '{man}', 18, 25, false, null, false)$$, 'Wanjiru wants 18 to 25');
 select is(pg_temp.deck('01'), array['Achieng'], 'their age range counts too');

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldHint, FormAlert, inputClass } from "@/components/nginyo/form";
 import { ProfileChoiceFields, type County } from "@/components/nginyo/profile-fields";
+import { useReady } from "@/lib/use-ready";
 import { saveBasics, type BasicsResult } from "../actions";
 
 export type { County };
@@ -46,6 +47,7 @@ export function BasicsForm({
   const [state, action] = useActionState<BasicsResult, FormData>(saveBasics, {});
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
+  const ready = useReady();
   const confirmRef = useRef<HTMLDivElement>(null);
   // The confirm panel shows for a "confirm" answer until "Change it" is pressed.
   const [dismissed, setDismissed] = useState<BasicsResult | null>(null);
@@ -222,7 +224,7 @@ export function BasicsForm({
           </Button>
         </div>
       ) : (
-        <Button type="submit" loading={pending}>
+        <Button type="submit" loading={pending} disabled={!ready}>
           {pending ? t("saving") : t("submit")}
         </Button>
       )}

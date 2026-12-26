@@ -156,16 +156,6 @@ function FiltersForm({ filters, onSaved }: { filters: FiltersData; onSaved: () =
         </select>
       </div>
 
-      <ChipGroup id="filterVerified" legend={t("verification")}>
-        <Chip
-          type="checkbox"
-          name="verifiedOnly"
-          value="on"
-          label={t("verifiedOnly")}
-          defaultChecked={values.verifiedOnly}
-        />
-      </ChipGroup>
-
       {premium ? (
         <>
           <div className="flex flex-col gap-2">

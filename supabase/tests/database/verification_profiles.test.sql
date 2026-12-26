@@ -8,10 +8,10 @@ select policies_are('public', 'verifications', array['Members can read their own
 select policies_are('public', 'banned_terms', array[]::name[]);
 
 -- Fixtures: A and B are live in Nairobi, C is still onboarding --------------
-insert into auth.users (id, phone) values
-  ('00000000-0000-0000-0000-0000000000a1', '254700000911'),
-  ('00000000-0000-0000-0000-0000000000b1', '254700000912'),
-  ('00000000-0000-0000-0000-0000000000c1', '254700000913');
+insert into auth.users (id, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-0000000000a1', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000b1', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000c1', '{"provider":"google"}');
 
 create function pg_temp.member(p_user uuid, p_town text, p_live boolean) returns void
 language plpgsql as $$
@@ -29,6 +29,8 @@ $$;
 select pg_temp.member('00000000-0000-0000-0000-0000000000a1', 'Westlands', true);
 select pg_temp.member('00000000-0000-0000-0000-0000000000b1', 'Karen', true);
 select pg_temp.member('00000000-0000-0000-0000-0000000000c1', 'Westlands', false);
+
+update public.profiles set is_verified = true where id::text like '00000000-0000-0000-0000-0000000000_1';
 
 -- Bio rules -------------------------------------------------------------------
 select is(public.text_rule_break('I love hiking in Ngong and good chai.'), null, 'an ordinary bio passes');
@@ -100,6 +102,7 @@ select throws_ok($$select public.set_paused('00000000-0000-0000-0000-0000000000c
   'NG006', null, 'onboarding members cannot pause');
 
 -- Verification ------------------------------------------------------------------
+update public.profiles set is_verified = false where id::text like '00000000-0000-0000-0000-0000000000_1';
 select lives_ok(
   $$select public.start_verification('00000000-0000-0000-0000-0000000000a1', 'dev', 'job-1', null, 'v1')$$,
   'a check can start');
@@ -145,6 +148,8 @@ select throws_ok(
   $$select public.start_verification('00000000-0000-0000-0000-0000000000c1', 'dev', 'c-1', null, 'v1')$$,
   'NG006', null, 'members still onboarding cannot start a check');
 
+update public.profiles set is_verified = true where id = '00000000-0000-0000-0000-0000000000b1';
+
 -- Deleting an account -------------------------------------------------------------
 select lives_ok($$select public.request_account_deletion('00000000-0000-0000-0000-0000000000a1')$$, 'a member can delete');
 select is_empty(
@@ -159,9 +164,9 @@ update public.profiles set deleted_at = now() - interval '31 days', status = 'ba
   where id = '00000000-0000-0000-0000-0000000000a1';
 select throws_ok($$select public.restore_account('00000000-0000-0000-0000-0000000000a1')$$,
   'NG014', null, 'it cannot be restored after 30 days');
-select results_eq('select user_id, keep_phone_blocked from public.accounts_to_erase(10)',
+select results_eq('select user_id, keep_blocked from public.accounts_to_erase(10)',
   $$values ('00000000-0000-0000-0000-0000000000a1'::uuid, true)$$,
-  'it is due for erasing, keeping a banned number blocked');
+  'it is due for erasing, keeping a banned login blocked');
 
 -- What members can touch ------------------------------------------------------------
 set local role anon;

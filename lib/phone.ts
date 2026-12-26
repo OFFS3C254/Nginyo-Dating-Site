@@ -1,5 +1,3 @@
-import { createHmac } from "node:crypto";
-
 /**
  * Kenyan mobile numbers: 07XX XXX XXX and 01XX XXX XXX, typed with or
  * without the leading 0, or with +254 / 254. Returns +2547XXXXXXXX
@@ -20,13 +18,4 @@ export function normalizeKenyanPhone(input: string): string | null {
 export function formatKenyanPhone(e164: string): string {
   const local = e164.replace(/^\+?254/, "");
   return `+254 ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
-}
-
-/**
- * Keyed hash of a phone number. Kenyan numbers are too few to hash plainly
- * (anyone could hash them all), so a secret key goes in. Hex, 64 characters.
- */
-export function phoneHash(e164: string, secret: string): string {
-  if (secret.length < 32) throw new Error("PHONE_HASH_SECRET must be at least 32 characters");
-  return createHmac("sha256", secret).update(e164).digest("hex");
 }

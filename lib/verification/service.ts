@@ -2,105 +2,118 @@ import "server-only";
 import sharp from "sharp";
 
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-
-import { getVerifier } from "./index";
-import type { VerificationResult } from "./types";
+import { requireEnv } from "@/lib/server-env";
+import { poseFor, type Pose } from "./pose";
 
 type Admin = ReturnType<typeof createSupabaseAdminClient>;
 
-/** Saves a result from the provider. Safe to call more than once. */
-export async function recordResult(
-  admin: Admin,
-  provider: string,
-  jobId: string,
-  result: VerificationResult,
-) {
-  const { error } = await admin.rpc("record_verification_result", {
-    p_provider: provider,
-    p_job_id: jobId,
-    p_status: result.status,
-    p_reason: result.reason ?? null!,
-  });
-  if (error) throw new Error(`Recording a verification result failed (${error.code})`);
-}
+/** The two images of one check: the face, then the face with the pose. */
+export const selfiePaths = (userId: string, jobId: string) =>
+  [`${userId}/${jobId}/face.jpg`, `${userId}/${jobId}/pose.jpg`] as const;
 
-/**
- * Asks the provider about a member's check that is still waiting and saves
- * the answer. Returns the status now stored.
- */
-export async function refreshPendingCheck(userId: string) {
-  const admin = createSupabaseAdminClient();
-  const { data: row } = await admin
+export async function nextPose(admin: Admin, userId: string): Promise<Pose> {
+  const { count, error } = await admin
     .from("verifications")
-    .select("provider, job_id, status")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (!row || row.status !== "submitted") return row?.status ?? null;
-
-  const verifier = getVerifier();
-  if (!verifier || verifier.name !== row.provider) return row.status;
-  const result = await verifier.fetchResult(row.job_id);
-  if (!result) return row.status;
-  await recordResult(admin, row.provider, row.job_id, result);
-  return result.status;
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId);
+  if (error) throw new Error(`Counting selfie checks failed (${error.code})`);
+  return poseFor(userId, count ?? 0, requireEnv("HASH_SECRET"));
 }
 
-/** The member's comparison photo: their first approved photo, as JPEG. */
-export async function comparisonPhoto(
-  admin: Admin,
-  userId: string,
-): Promise<{ id: string; jpeg: Buffer } | null> {
-  const { data: photo } = await admin
+/** The member's main approved photo, which staff compare the selfie with. */
+export async function mainPhotoId(admin: Admin, userId: string): Promise<string | null> {
+  const { data, error } = await admin
     .from("photos")
-    .select("id, storage_path")
+    .select("id")
     .eq("user_id", userId)
     .eq("status", "approved")
     .order("position")
     .limit(1)
     .maybeSingle();
-  if (!photo) return null;
-  const { data: file, error } = await admin.storage.from("photos").download(photo.storage_path);
-  if (error || !file) throw new Error("Could not read the comparison photo");
-  const jpeg = await sharp(Buffer.from(await file.arrayBuffer()))
-    .jpeg({ quality: 90 })
-    .toBuffer();
-  return { id: photo.id, jpeg };
+  if (error) throw new Error(`Finding the main photo failed (${error.code})`);
+  return data?.id ?? null;
 }
 
-const MAX_SELFIE_BYTES = 3 * 1024 * 1024;
-const MAX_FRAME_BYTES = 1024 * 1024;
+const MAX_BYTES = 3 * 1024 * 1024;
 
 /**
- * Turns base64 images from the browser into clean JPEGs (no metadata).
- * Returns null if anything isn't a readable image.
+ * Turns an image from the browser into a clean JPEG (no metadata), or null if
+ * it isn't a readable image.
  */
-export async function selfieImages(
-  selfieBase64: string,
-  framesBase64: string[],
-): Promise<{ selfie: Buffer; liveness: Buffer[] } | null> {
-  const decode = (value: string, max: number) => {
-    const data = Buffer.from(value.replace(/^data:image\/\w+;base64,/, ""), "base64");
-    return data.length > 0 && data.length <= max ? data : null;
-  };
-  const toJpeg = (data: Buffer) =>
-    sharp(data, { limitInputPixels: 4096 * 4096 })
-      .rotate()
-      .resize({ width: 1280, height: 1280, fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 90 })
-      .toBuffer();
-
-  const selfie = decode(selfieBase64, MAX_SELFIE_BYTES);
-  if (!selfie || framesBase64.length > 8) return null;
-  const frames = framesBase64.map((f) => decode(f, MAX_FRAME_BYTES));
-  if (frames.some((f) => f === null)) return null;
+export async function selfieImage(value: FormDataEntryValue | null): Promise<Buffer | null> {
+  if (typeof value !== "string") return null;
+  const data = Buffer.from(value.replace(/^data:image\/\w+;base64,/, ""), "base64");
+  if (data.length === 0 || data.length > MAX_BYTES) return null;
   try {
-    return {
-      selfie: await toJpeg(selfie),
-      liveness: await Promise.all((frames as Buffer[]).map(toJpeg)),
-    };
+    return await sharp(data, { limitInputPixels: 4096 * 4096 })
+      .rotate()
+      .resize({ width: 1024, height: 1024, fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: 85 })
+      .toBuffer();
   } catch {
     return null;
   }
+}
+
+/** Saves the images, then the check. Leaves no images behind if either fails. */
+export async function startCheck(
+  admin: Admin,
+  check: { userId: string; photoId: string; pose: Pose; consent: string; images: Buffer[] },
+): Promise<{ error: string | null }> {
+  const jobId = crypto.randomUUID();
+  const paths = selfiePaths(check.userId, jobId);
+  const bucket = admin.storage.from("selfies");
+  const saved = await Promise.all(
+    paths.map((path, i) => bucket.upload(path, check.images[i], { contentType: "image/jpeg" })),
+  );
+  let error = saved.some((s) => s.error) ? "storage" : null;
+  if (!error) {
+    const started = await admin.rpc("start_staff_check", {
+      p_user_id: check.userId,
+      p_job_id: jobId,
+      p_photo_id: check.photoId,
+      p_pose: check.pose,
+      p_consent_version: check.consent,
+    });
+    error = started.error?.code ?? null;
+  }
+  if (error) await bucket.remove([...paths]);
+  return { error };
+}
+
+/**
+ * Deletes the images of every check that is decided or no longer needed.
+ * Runs right after each decision, and hourly in case that failed.
+ */
+export async function deleteDecidedSelfies(): Promise<{ deleted: number; failed: number }> {
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin.rpc("selfies_to_delete", { p_limit: 100 });
+  if (error) throw new Error(`Listing selfies to delete failed (${error.code})`);
+  let failed = 0;
+  for (const check of data) {
+    const removed = await admin.storage
+      .from("selfies")
+      .remove([...selfiePaths(check.user_id, check.job_id)]);
+    const marked = removed.error
+      ? null
+      : await admin
+          .from("verifications")
+          .update({ images_deleted_at: new Date().toISOString() })
+          .eq("id", check.id);
+    if (removed.error || marked?.error) {
+      failed++;
+      console.error("Deleting a selfie failed:", removed.error?.message ?? marked?.error?.code);
+    }
+  }
+  return { deleted: data.length - failed, failed };
+}
+
+/** Every selfie of one member, before their account is erased. */
+export async function deleteAllSelfies(admin: Admin, userId: string) {
+  const { data, error } = await admin.from("verifications").select("job_id").eq("user_id", userId);
+  if (error) throw error;
+  const paths = data.flatMap((v) => [...selfiePaths(userId, v.job_id)]);
+  if (paths.length === 0) return;
+  const removed = await admin.storage.from("selfies").remove(paths);
+  if (removed.error) throw removed.error;
 }

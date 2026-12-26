@@ -13,7 +13,6 @@ const valid = {
   minAge: "18",
   maxAge: "100",
   county: "mine",
-  verifiedOnly: false,
   maxDistanceKm: null,
   lookingFor: [],
   activeRecently: false,
@@ -57,7 +56,6 @@ it("reads the form, with the top age meaning no upper limit", () => {
   form.set("minAge", "25");
   form.set("maxAge", String(MAX_AGE_CHOICES.at(-1)));
   form.set("county", "all");
-  form.set("verifiedOnly", "on");
   form.set("maxDistanceKm", "25");
   form.append("lookingFor", "friendship");
   expect(filtersSchema.parse(filtersFromForm(form))).toEqual({
@@ -65,7 +63,6 @@ it("reads the form, with the top age meaning no upper limit", () => {
     minAge: 25,
     maxAge: MAX_AGE,
     county: "all",
-    verifiedOnly: true,
     maxDistanceKm: 25,
     lookingFor: ["friendship"],
     activeRecently: false,

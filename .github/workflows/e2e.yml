@@ -21,7 +21,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # Local-only secrets (hook signing, phone hashing, Turnstile test keys)
+      # Local-only secrets (login hashing, scheduled jobs)
       - run: pnpm env:local
       - run: pnpm supabase start
       - run: pnpm env:local # adds the local Supabase URL and keys

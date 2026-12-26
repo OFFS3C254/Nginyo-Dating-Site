@@ -27,20 +27,22 @@ create function pg_temp.member(p_key text, p_name text, p_gender public.gender, 
 returns void language plpgsql as $$
 declare v_id uuid := pg_temp.uid(p_key);
 begin
-  insert into auth.users (id, phone) values (v_id, '2547000096' || p_key);
+  insert into auth.users (id, email, raw_app_meta_data)
+    values (v_id, 'admin-' || p_key || '@example.com', '{"provider":"google"}');
   perform public.save_basics(v_id, p_name, '1995-03-04', p_gender, null, p_show, '{relationship}',
     (select id from public.towns where name = 'Westlands'), 'v1');
   perform public.add_photo(v_id, gen_random_uuid(), 'approved');
   perform public.add_photo(v_id, gen_random_uuid(), 'pending');
   perform public.finish_onboarding(v_id, 'v1');
+  update public.profiles set is_verified = true where id = v_id;
 end;
 $$;
 select pg_temp.member('01', 'Kamau', 'man', '{woman}');
 select pg_temp.member('02', 'Wanjiru', 'woman', '{man}');
 select pg_temp.member('03', 'Achieng', 'woman', '{man}');
 select pg_temp.member('04', 'Otieno', 'man', '{woman}');
-insert into auth.users (id, phone) values
-  (pg_temp.uid('0a'), '254700009691'), (pg_temp.uid('0b'), '254700009692'), (pg_temp.uid('0c'), '254700009693');
+insert into auth.users (id, email) values (pg_temp.uid('0a'), 'olive@example.com'),
+  (pg_temp.uid('0b'), 'adam@example.com'), (pg_temp.uid('0c'), 'mo@example.com');
 insert into public.staff (user_id, name, role) values
   (pg_temp.uid('0a'), 'Olive Owner', 'owner'), (pg_temp.uid('0b'), 'Adam Admin', 'admin'),
   (pg_temp.uid('0c'), 'Mo Moderator', 'moderator');
@@ -62,7 +64,7 @@ $$;
 -- Members can't reach any of it ------------------------------------------------------
 select is((select count(*)::integer from pg_proc p
   where p.pronamespace = 'public'::regnamespace
-    and (p.proname like 'staff\_%' or p.proname in ('audit', 'login_phone', 'login_by_phone',
+    and (p.proname like 'staff\_%' or p.proname in ('audit', 'login_email', 'login_by_email',
          'notify_member', 'lift_due_suspensions', 'mark_notices_seen'))
     and (has_function_privilege('authenticated', p.oid, 'execute')
          or has_function_privilege('anon', p.oid, 'execute'))),
@@ -184,6 +186,7 @@ update public.profiles set bio = 'Something rude' where id = pg_temp.uid('02');
 select public.staff_remove_bio(pg_temp.uid('0c'), pg_temp.uid('02'), 'Rude words');
 select is((select bio from public.profiles where id = pg_temp.uid('02')), null, 'a bio is removed');
 
+update public.profiles set is_verified = false where id = pg_temp.uid('02');
 insert into public.verifications (id, user_id, provider, job_id, status) values
   (pg_temp.uid('e1'), pg_temp.uid('02'), 'dev', 'admin-test-1', 'review'),
   (pg_temp.uid('e2'), pg_temp.uid('03'), 'dev', 'admin-test-2', 'refused');
@@ -265,10 +268,10 @@ insert into public.staff (user_id, name, role) values (pg_temp.uid('0c'), 'Mo Mo
 -- What each role sees -----------------------------------------------------------------------------------------
 select ok(public.staff_overview(pg_temp.uid('0b')) ? 'revenue_today', 'an admin sees revenue');
 select ok(not public.staff_overview(pg_temp.uid('0c')) ? 'revenue_today', 'a moderator does not');
-select is((select phone from public.staff_find_members(pg_temp.uid('0b'), '+254700009602', null, null)),
-  '+254700009602', 'an admin finds a member by phone');
-select is((select phone from public.staff_find_members(pg_temp.uid('0c'), '+254700009602', null, null)),
-  '+254 ••• ••• 602', 'a moderator sees the last three digits');
+select is((select email from public.staff_find_members(pg_temp.uid('0b'), 'Admin-02@example.com', null, null)),
+  'admin-02@example.com', 'an admin finds a member by email');
+select is((select email from public.staff_find_members(pg_temp.uid('0c'), 'admin-02@example.com', null, null)),
+  'a•••@example.com', 'a moderator sees only part of it');
 select ok(not (public.staff_member_record(pg_temp.uid('0c'), pg_temp.uid('02')) ? 'payments'), 'and no payments');
 select is(jsonb_array_length(public.staff_member_record(pg_temp.uid('0b'), pg_temp.uid('02')) -> 'payments'), 3,
   'an admin sees payments');

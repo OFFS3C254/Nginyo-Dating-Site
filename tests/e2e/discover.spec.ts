@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { admin, expectNoA11yViolations, seedLiveMember, signIn, testNumber } from "./support";
+import { admin, createLogin, expectNoA11yViolations, seedLiveMember, signIn } from "./support";
 
 // Each test uses its own age, and its members only want to meet that age, so
 // tests running at the same time (and seeded members) never see each other.
@@ -159,11 +159,9 @@ test("the daily like limit stops at the number in the database", async ({ page }
   const limit = settings!.free_daily_likes as number;
   const { data: town } = await db.from("towns").select("id").limit(1).single();
   const fill = async (n: number) => {
-    const phone = testNumber(n).replace(/^0/, "254");
-    const { data, error } = await db.auth.admin.createUser({ phone, phone_confirm: true });
-    if (error) throw error;
+    const userId = await createLogin(n);
     const basics = await db.rpc("save_basics", {
-      p_user_id: data.user.id,
+      p_user_id: userId,
       p_first_name: "Rehema",
       p_date_of_birth: "1990-01-01",
       p_gender: "woman",
@@ -174,7 +172,7 @@ test("the daily like limit stops at the number in the database", async ({ page }
       p_consent_version: "test",
     });
     if (basics.error) throw basics.error;
-    return data.user.id;
+    return userId;
   };
   const others: string[] = [];
   for (let n = 220; n < 220 + limit; n += 5) {
@@ -202,7 +200,7 @@ test("the daily like limit stops at the number in the database", async ({ page }
 test("filters change who is in the deck, and are kept", async ({ page }) => {
   const age = 74;
   await seedLiveMember(7, { firstName: "Makena", age });
-  await seedLiveMember(213, {
+  const hassan = await seedLiveMember(213, {
     firstName: "Hassan",
     town: "Nyali",
     gender: "man",
@@ -233,11 +231,11 @@ test("filters change who is in the deck, and are kept", async ({ page }) => {
 
   await page.getByRole("button", { name: "Filters", exact: true }).click();
   await expect(sheet.getByLabel("County")).toHaveValue("1");
-  await sheet.getByText("Verified members only").click();
-  await sheet.getByRole("button", { name: "Show people" }).click();
-  await expect(page.getByRole("heading", { name: "No one new nearby right now" })).toBeVisible();
-
+  // Hassan's approval is taken back: nobody sees him
+  await admin().from("profiles").update({ is_verified: false }).eq("id", hassan);
   await page.reload();
+  await expect(page.getByRole("heading", { name: "No one new nearby right now" })).toBeVisible();
   await page.getByRole("button", { name: "Filters", exact: true }).click();
-  await expect(sheet.getByRole("checkbox", { name: "Verified members only" })).toBeChecked();
+  await expect(sheet.getByLabel("County")).toHaveValue("1");
+  await expect(sheet.getByLabel("From")).toHaveValue("65");
 });
